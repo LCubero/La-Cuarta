@@ -2,7 +2,9 @@
 
 Juego web 3D inspirado en las cuartas, el juego costarricense de tirar monedas contra una pared. Ganas la moneda rival si la tocas después de la pared o si quedas a una cuarta o menos.
 
-**Estado:** investigación. Todavía no hay una versión jugable.
+**Estado:** primera versión jugable, con Práctica y Duelo para dos personas en el mismo dispositivo. Todavía no está publicada.
+
+Para jugar: `npm install` y `npm run play`. Para abrirlo en un celular de la misma red: `npm run play -- --host`.
 
 - [Reglas y fuentes](docs/reglas.md)
 - [Investigación de física](docs/investigacion-fisica.md)

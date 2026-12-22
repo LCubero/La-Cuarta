@@ -6,12 +6,14 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. Hay un banco de física y un prototipo gris en la rama `research/coin-physics`, sin fusionar; todavía no hay código del juego definitivo. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en la rama `feat/juego-base`, sin fusionar ni publicar: patio, monedas con relieve, Práctica, Duelo, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0004 y RH-W-0006, avance: primera versión jugable con Práctica y Duelo, patio y monedas. Falta confirmar un celular real.
+- RH-W-0003, avance: 1.000 tiros sin atravesar superficies y mismo resultado a 30, 60 y 120 Hz.
 - RH-W-0002, avance: Luis Diego aprobó los dos controles, con la barra de fuerza junto a la pared y más rango en el modo de un gesto.
 - RH-W-0002, avance: prototipo con dos controles, tiro desde los costados, zoom, vista movible, puntos y aro de pulso en tiros difíciles. Probado en Chromium, WebKit y Firefox emulando pantallas; falta confirmar un celular real.
 - RH-W-0002, avance: Rapier validado numéricamente a escala real. Ver [investigación](../investigacion-fisica.md).
@@ -22,11 +24,11 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:pending-work -->
 
-- RH-W-0002 está activo. El resto está en [roadmap.md](roadmap.md).
+- RH-W-0002, RH-W-0003, RH-W-0004 y RH-W-0006 están activos. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: años en que jugaba y celular de referencia.
 
 ## Siguiente paso
 
 <!-- doc-role:next-step -->
 
-Proponer direcciones visuales para el patio y las monedas, y hacer la moneda de prueba. Falta que Luis Diego confirme si el rebote es creíble (`npm run play -- --host`).
+Luis Diego juega un duelo con otra persona en un celular (`npm run play -- --host`) y dice si le gusta el estilo. Con eso se cierra RH-W-0002 y sigue la primera publicación, RH-W-0005.

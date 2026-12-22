@@ -14,3 +14,4 @@ Este archivo registra los cambios completados en orden cronológico.
 
 - Se agregó un prototipo jugable para juzgar la física, con dos controles, tiros de costado, zoom, puntos y pulso en los tiros difíciles.
 - Se mejoraron los controles del prototipo: barra de fuerza grande junto a la pared, más rango de fuerza en el modo de un gesto y el aro de pulso se quita al volver a un tiro sencillo con teclado.
+- El prototipo pasó a ser el juego: patio de barrio, monedas ficticias con relieve, modos Práctica y Duelo, pausa, guardado y sonido.

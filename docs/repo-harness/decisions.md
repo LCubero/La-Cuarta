@@ -9,7 +9,7 @@
 - **Reglas:** `docs/reglas.md` es la referencia y distingue lo documentado, lo recordado y las reglas de la casa.
 - **Modos iniciales:** Práctica y Duelo. Proximidad y la raya quedan para después.
 - **Moneda ficticia:** el Banco Central regula la reproducción de sus diseños.
-- **Técnica propuesta:** TypeScript, Vite, Three.js con WebGL 2 y Rapier, sin React ni backend. Se confirma al cerrar RH-W-0002.
+- **Técnica:** JavaScript, Vite, Three.js con WebGL 2 y Rapier, sin React ni backend. No se pasa a TypeScript: el código es pequeño, está probado y convertirlo no mejora el juego.
 - **Dominio:** `l4.ld9.dev`; `dl9.dev` no resolvía el 21 de diciembre de 2026.
 - **Sin licencia abierta** (`UNLICENSED`). Antes de publicar el repositorio hay que revisar la guía de Sculta, que es GPL-3.0.
 - La documentación del repositorio permanece como fuente visible del estado del proyecto.

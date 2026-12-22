@@ -21,24 +21,24 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, define si la base técnica sirve. **Estado:** `active`. **Dependencias:** RH-W-0001.
 - **Completado:** ejemplos, fuentes costarricenses, documentación oficial, banco de física a escala real y prototipo con puntos y pulso. Luis Diego aprobó los dos controles el 22 de diciembre de 2026.
-- **Restante:** que Luis Diego confirme si la física es creíble, direcciones visuales y moneda de prueba.
+- **Restante:** que Luis Diego vea el patio y las monedas y diga si ese es el estilo. La física le pareció bien el 22 de diciembre de 2026.
 - **Evidencia:** `docs/reglas.md`, `docs/investigacion-fisica.md` y `src/`.
-- **Condición del siguiente avance:** la física es creíble para Luis Diego y hay estilo elegido.
+- **Condición del siguiente avance:** Luis Diego acepta el estilo.
 
 ### RH-W-0003: Física definitiva
 
-- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, sostiene todo el juego. **Estado:** `proposed`. **Dependencias:** RH-W-0002.
-- **Completado:** ninguno.
-- **Restante:** moneda, pared, piso y pruebas.
-- **Evidencia:** ninguna todavía.
+- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, sostiene todo el juego. **Estado:** `active`. **Dependencias:** RH-W-0002.
+- **Completado:** moneda, pared y piso. De 1.000 tiros al azar, ninguno atravesó superficies y todos terminaron; 200 comparados a 30, 60 y 120 Hz dieron el mismo resultado.
+- **Restante:** cerrar RH-W-0002.
+- **Evidencia:** `src/physics.js`, `src/shot.test.js` y [investigación](../investigacion-fisica.md).
 - **Condición del siguiente avance:** 1.000 tiros sin atravesar superficies, todos terminan, y el mismo tiro da el mismo resultado a 30, 60 y 120 Hz.
 
 ### RH-W-0004: Reto jugable
 
-- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, primera experiencia completa. **Estado:** `proposed`. **Dependencias:** RH-W-0003.
-- **Completado:** ninguno.
-- **Restante:** puntería, reglas, medición, pausa, guardado, teclado, Práctica y Duelo.
-- **Evidencia:** ninguna todavía.
+- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, primera experiencia completa. **Estado:** `active`. **Dependencias:** RH-W-0003.
+- **Completado:** puntería, reglas, medición, pausa, guardado, teclado, sonido, Práctica y Duelo.
+- **Restante:** que Luis Diego juegue un duelo real en un celular.
+- **Evidencia:** `src/match.js`, `src/match.test.js` y `src/main.js`.
 - **Condición del siguiente avance:** pasan las pruebas de reglas, incluidas 19,9, 20 y 20,1 cm, y la pausa en pleno vuelo.
 
 ### RH-W-0005: Primera publicación
@@ -51,10 +51,10 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 ### RH-W-0006: Arte y sonido
 
-- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, da identidad. **Estado:** `proposed`. **Dependencias:** RH-W-0005.
-- **Completado:** ninguno.
-- **Restante:** patio, monedas, mano, luz e impactos.
-- **Evidencia:** ninguna todavía.
+- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, da identidad. **Estado:** `active`. **Dependencias:** RH-W-0005; se adelantó una primera versión para elegir el estilo.
+- **Completado:** primera versión del patio, las monedas con relieve, la luz y los sonidos de impacto. Carga: 1,8 MB.
+- **Restante:** mano y medir 60 fps en el celular de referencia.
+- **Evidencia:** `src/scene.js`, `src/textures.js` y `src/sound.js`.
 - **Condición del siguiente avance:** la moneda siempre se distingue, la carga es de 3 MB o menos y hay 60 fps en el celular de referencia.
 
 ### RH-W-0007: Pulido
