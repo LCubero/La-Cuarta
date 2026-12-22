@@ -1,0 +1,35 @@
+import { bonuses, judge, points } from './shot.js';
+
+export function duel(draw) {
+  const starter = draw < 0.5 ? 1 : 2;
+  return { starter, turn: starter, scores: [0, 0], spot: null, target: null, winner: null };
+}
+
+export function practice(target, score) {
+  return { solo: true, turn: 1, scores: [score, 0], target, paid: false };
+}
+
+export function play(game, shot, coin, from) {
+  if (game.winner) return game;
+  const { target, turn, starter } = game;
+  const kind = judge(shot);
+  const next = { ...game, kind, award: 0 };
+  if (kind === 'repeat' || kind === 'timeout') return next;
+  const other = 3 - turn;
+  if (!target) {
+    if (kind === 'left') return { ...next, starter: other, turn: other };
+    return { ...next, kind: 'opened', turn: other, target: coin, spot: { x: from.x, z: from.z } };
+  }
+
+  const award = game.paid ? 0 : points(kind, bonuses(game.spot ?? from, target.p));
+  if (!award) {
+    if (game.solo) return next;
+    return { ...next, turn: other, target: kind === 'left' ? target : coin };
+  }
+  const scores = [...game.scores];
+  scores[turn - 1] += award;
+  const won = { ...next, scores, award };
+  if (game.solo) return { ...won, paid: true };
+  if (scores[turn - 1] >= 10) return { ...won, winner: turn };
+  return { ...won, starter: 3 - starter, turn: 3 - starter, target: null, spot: null };
+}
