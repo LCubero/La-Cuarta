@@ -16,6 +16,7 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 | 8 | Si falla, su moneda se queda y sigue el otro. | Regla de la casa |
 | 9 | Si la moneda se sale del patio, se pierde el tiro. | Regla de la casa |
 | 10 | Inicia quien gana un sorteo; después se alternan. | Regla de la casa |
+| 11 | Los tiros ganados dan puntos: 1 a una cuarta, 2 por tocar, y +1 por cada dificultad. | Regla de la casa |
 
 ## Cómo se aplican
 
@@ -24,6 +25,8 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 - La cuarta mide 20 cm virtuales para todos. Es ajustable y no es una medida oficial tica.
 - Con las monedas planas se mide entre bordes: `max(0, distancia entre centros - radio A - radio B)`. Exactamente 20 cm gana.
 - La distancia de tiro se muestra en pasos.
+- Dificultades: tirar desde 3 m o más, tirar a 50 cm o más del centro, o que la moneda rival esté a 80 cm o más de la pared.
+- Los puntos no tienen valor real. Repetir un tiro contra una moneda ya ganada no suma.
 - Las monedas son ficticias y no hay apuestas, compras ni premios.
 
 ## Modos

@@ -4,6 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "license": "UNLICENSED",
+  "scripts": {
+    "test": "vitest run",
+    "prototype": "vite build research/prototype --outDir ../../dist/prototype --emptyOutDir && vite preview research/prototype --outDir ../../dist/prototype"
+  },
   "dependencies": {
     "@dimforge/rapier3d": "0.21.0",
     "three": "0.188.0"

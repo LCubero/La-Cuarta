@@ -6,12 +6,13 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. Hay un banco de pruebas de física en la rama `research/coin-physics`, sin fusionar; todavía no hay código del juego. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. Hay un banco de física y un prototipo gris en la rama `research/coin-physics`, sin fusionar; todavía no hay código del juego definitivo. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0002, avance: prototipo con dos controles, tiro desde los costados, zoom, vista movible, puntos y aro de pulso en tiros difíciles. Probado en Chromium, WebKit y Firefox emulando pantallas; falta confirmar un celular real.
 - RH-W-0002, avance: Rapier validado numéricamente a escala real. Ver [investigación](../investigacion-fisica.md).
 - RH-W-0001: base del proyecto completada.
 - Se creó el harness mínimo de IA del repositorio y su documentación visible de continuidad.
@@ -27,4 +28,4 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Crear el prototipo gris en pantalla con la receta medida y dos controles, para que Luis Diego lo pruebe en su celular: marcar el punto y jalar, contra un solo gesto.
+Luis Diego juega la última versión (`npm run prototype -- --host`) y dice si los controles ya le agradan y si la física es creíble. Si algo no convence, la alternativa en espera es la moneda en la mano, como resortera. Después: dirección visual y moneda de prueba.

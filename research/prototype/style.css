@@ -1,0 +1,469 @@
+:root {
+  color-scheme: dark;
+  --bg: #1c1f24;
+  --line: #7d8796;
+  --text: #f4f5f7;
+  --muted: #c3c9d3;
+  --accent: #ffb454;
+  --gap: 12px;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Bars and play area are separate grid cells, so nothing ever covers the coins. */
+body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+header,
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: var(--gap) 16px;
+}
+
+h1 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+h1 small {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.modes legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.modes label {
+  position: relative;
+  display: grid;
+}
+
+.modes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.modes span,
+button {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600; /* same weight in every state, so selecting never rewraps */
+  text-align: center;
+}
+
+.modes input:checked + span,
+#next:enabled {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1c1f24;
+}
+
+:is(button, canvas):focus-visible,
+.modes input:focus-visible + span {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+canvas:focus-visible {
+  outline-offset: -3px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  border-color: #4a515c;
+  color: #a3abb8;
+  cursor: default;
+}
+
+main {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.zoom {
+  display: flex;
+  gap: 8px;
+}
+
+.zoom button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.375rem;
+  line-height: 1;
+}
+
+.message {
+  display: grid;
+  gap: 4px;
+}
+
+#focus {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+#focus > div {
+  position: absolute;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #14181d, inset 0 0 0 2px #14181d;
+}
+
+#focus .target {
+  inset: -34px;
+  width: 68px;
+  height: 68px;
+  border-style: dashed;
+}
+
+#ring {
+  inset: -64px;
+  width: 128px;
+  height: 128px;
+}
+
+/* Colour and thickness both say "now", not colour alone. */
+#focus.steady > div {
+  border-color: #7dffa8;
+}
+
+#focus.steady .target {
+  border-style: solid;
+  border-width: 9px;
+}
+
+/* Both hints share one cell and keep their size, so switching never moves the play area. */
+.hints {
+  display: grid;
+}
+
+.hints p {
+  grid-area: 1 / 1;
+}
+
+.off {
+  visibility: hidden;
+}
+
+@media not (any-hover: hover) {
+  #keys {
+    display: none;
+  }
+}
+
+h1,
+#score,
+#data {
+  white-space: nowrap;
+}
+
+#status {
+  min-height: 1.4em;
+  text-wrap: balance;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hints,
+#keys,
+#score,
+#data,
+.rules {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+#score,
+#data,
+.rules {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.power {
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+#power {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tune {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px 16px;
+  align-items: end;
+  min-height: 0;
+  max-height: 26dvh;
+  overflow-y: auto; /* only the sliders scroll: the buttons stay in reach */
+  scrollbar-width: thin;
+}
+
+.tune[hidden] {
+  display: none;
+}
+
+.tune label {
+  display: grid;
+  align-content: end;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.tune label > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+
+.tune output {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.rules {
+  grid-column: 1 / -1;
+}
+
+.tune input {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--accent);
+  touch-action: pan-y;
+}
+
+/* Tuning takes the place of the instructions. */
+footer:has(#tune:not([hidden])) :is(.hints, #keys) {
+  display: none;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 479px) {
+  h1 small {
+    display: none;
+  }
+
+  #status {
+    min-height: 2.8em;
+  }
+}
+
+@media (max-width: 379px) {
+  .title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .zoom button {
+    flex: 1;
+  }
+}
+
+/* Low landscape screens: controls move beside the play area. */
+@media (orientation: landscape) and (max-height: 600px) {
+  body {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(250px, 34vw, 320px);
+  }
+
+  main {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  h1 small {
+    display: none;
+  }
+
+  .title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .zoom button {
+    flex: 1;
+    width: auto;
+  }
+
+  #score,
+  #data {
+    font-size: 0.8125rem;
+  }
+
+  header {
+    grid-area: 1 / 2;
+    gap: 8px;
+  }
+
+  footer {
+    grid-area: 2 / 2;
+    align-content: end;
+    gap: 8px;
+    padding-top: 0;
+    overflow-y: auto;
+  }
+
+  footer:has(#tune:not([hidden])) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+
+  .tune {
+    max-height: none;
+    align-content: start;
+  }
+
+  footer:has(#tune:not([hidden])) .power {
+    display: none;
+  }
+
+  .modes span,
+  button {
+    min-height: 44px;
+    padding: 4px;
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  #status {
+    min-height: 2.8em;
+    font-size: 1rem;
+  }
+
+  .hints,
+  #keys {
+    font-size: 0.875rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 340px) {
+  header {
+    gap: 6px;
+    padding-block: 6px;
+  }
+
+  footer {
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+
+  .hints {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+}
+
+/* The keyboard help gives way first when height is short. */
+@media (orientation: landscape) and (max-height: 420px) {
+  #keys {
+    display: none;
+  }
+}
+
+/* Short portrait phones: keep the yard in view while tuning. */
+@media (orientation: portrait) and (max-height: 600px) {
+  .tune {
+    max-height: 21dvh;
+  }
+
+  footer:has(#tune:not([hidden])) .power {
+    display: none;
+  }
+}

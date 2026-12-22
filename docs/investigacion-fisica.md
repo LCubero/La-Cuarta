@@ -46,3 +46,35 @@ Tiros de 4 a 9 m/s; los fuertes, de 6,4 a 14,4 m/s.
 ## Repetir
 
 `npm install` y luego `node research/physics/bench.mjs 1000`
+
+## Prototipo gris
+
+Usa la receta candidata, con pared y piso de colores provisionales y sin sonido, para juzgar la física y comparar dos controles:
+
+- **A, marcar y jalar:** el punto de la pared fija la dirección. Al jalar, el lado del dedo decide desde dónde se tira y el largo decide la fuerza. Si el tiro da bono, se suelta con el aro de concentración cerrado.
+- **B, un gesto:** empieza desde donde se tira, termina hacia donde va la moneda, y la rapidez es la fuerza.
+
+### Concentración
+
+El primer prototipo daba a cada tiro un giro fijo que desviaba la moneda. En 150 tiros suaves y rectos por caso, el desvío lateral típico fue de 35 cm con ese giro y de 1 cm con la moneda plana y sin giro.
+
+- **Tiro sencillo, sin bono:** no hay aro y la moneda siempre sale plana. Lo pidió Luis Diego.
+- **Aro cerrado:** sale plana y sin giro, y vuelve recta.
+- **Aro abierto:** el temblor de la mano agrega inclinación y giro al azar. El rebote nunca se altera.
+- **B** es muy rápido para el aro: siempre sale plana.
+
+La ventaja es pequeña: en unos 450 tiros por caso hacia la moneda, con fuerza al azar, se ganó cerca del 26 % con el aro cerrado y del 22 % abierto. La distancia a la pared todavía varía bastante.
+
+El patio, 4 × 4 m, es provisional.
+
+Luis Diego se queda con los dos controles. El lado y la dirección salen del arrastre, no de barras, porque así lo pidió. Se puede tirar hasta 1,9 m a cada lado, casi en la línea del patio; la cámara gira con el tirador y la fuerza no cambia con el ángulo. **Ajustar** deja solo distancia (inicial 2,5 m), altura de la mano e inclinación de la moneda.
+
+El punto se puede marcar en toda la pared del patio, hasta 2,4 m de alto. El zoom va de 0,6 a 5 veces: dos dedos, rueda, botones o teclas + y −. La vista se mueve a los lados con ← y →, dos dedos, botón derecho del mouse o Shift y rueda; al tirar vuelve al centro.
+
+Los puntos siguen la regla 11 de [reglas](reglas.md). La moneda rival queda a 80 cm o más de la pared en cerca del 17 % de los casos.
+
+Tirar de costado es más difícil pero posible. Con 24 monedas y 81 tiros planos por moneda y posición, desde 2,5 m, se ganó el 31 % de frente, el 22 % a 50 cm, el 12 % a 1 m y el 7 % a 1,9 m. Todas las monedas tuvieron al menos un tiro ganador desde cada posición.
+
+Abrir en esta computadora: `npm run prototype`. Para un celular en la misma red: `npm run prototype -- --host`. Pruebas: `npm test`.
+
+Referencia sobre controles: [Swipe or Pull Back?](https://nesimapps.com/blog/swipe-or-pull-back-mobile-bowling-throw-control-first-playtest/) cambió el deslizamiento por jalar y soltar en un juego de bolos. Se basa en la prueba de una sola persona, así que no decide por nosotros.

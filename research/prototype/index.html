@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1c1f24" />
+    <title>La Cuarta: prototipo</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title">
+        <div class="name">
+          <h1>La Cuarta <small>prototipo</small></h1>
+          <p id="score">0 pts</p>
+        </div>
+        <div class="zoom" role="group" aria-label="Vista">
+          <button id="left" type="button" aria-label="Mover la vista a la izquierda">←</button>
+          <button id="right" type="button" aria-label="Mover la vista a la derecha">→</button>
+          <button id="out" type="button" aria-label="Alejar">−</button>
+          <button id="in" type="button" aria-label="Acercar">+</button>
+        </div>
+      </div>
+      <fieldset class="modes">
+        <legend>Control</legend>
+        <label><input type="radio" name="mode" value="aim" checked /><span>A: marcar y jalar</span></label>
+        <label><input type="radio" name="mode" value="flick" /><span>B: un gesto</span></label>
+      </fieldset>
+    </header>
+
+    <main>
+      <canvas id="view" tabindex="0" role="application" aria-label="Patio de juego" aria-describedby="hint-aim keys"></canvas>
+      <div id="focus" aria-hidden="true" hidden><div class="target"></div><div id="ring"></div></div>
+    </main>
+
+    <footer>
+      <div class="message">
+        <p id="status" role="status">Cargando…</p>
+        <div class="hints">
+          <p id="hint-aim">Marca la pared. Luego jala desde el piso y suelta. Si es difícil, espera el aro verde.</p>
+          <p id="hint-flick" class="off">Empieza abajo, desde donde quieres tirar, y desliza hacia donde quieres que pegue. Rápido es fuerte.</p>
+        </div>
+        <p id="keys">Teclado: flechas para apuntar, Shift y flechas para moverte, espacio para tirar. + y − para zoom.</p>
+      </div>
+      <div class="tune" id="tune" hidden>
+        <label id="row-dist"><span>Distancia <output id="out-dist"></output></span><input id="dist" type="range" min="1.5" max="3.5" step="0.1" value="2.5" /></label>
+        <label id="row-hand"><span>Altura <output id="out-hand"></output></span><input id="hand" type="range" min="0.5" max="1.5" step="0.05" value="1" /></label>
+        <label id="row-tilt"><span>Inclinación <output id="out-tilt"></output></span><input id="tilt" type="range" min="-90" max="90" step="5" value="0" /></label>
+        <p class="rules">Bono de +1 por cada una: tirar desde 3 m, tirar desde un costado (50 cm), moneda blanca a 80 cm de la pared.</p>
+        <p id="data">&nbsp;</p>
+        <button id="defaults" type="button">Reiniciar</button>
+      </div>
+      <div class="power" aria-hidden="true"><div id="power"></div></div>
+      <div class="actions">
+        <button id="adjust" type="button" aria-expanded="false" aria-controls="tune">Ajustar</button>
+        <button id="again" type="button" disabled>Repetir</button>
+        <button id="next" type="button" disabled>Nueva</button>
+      </div>
+    </footer>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
