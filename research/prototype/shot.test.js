@@ -147,7 +147,17 @@ describe('swipePower', () => {
   };
 
   it.each([8, 16, 60, 120])('reads the same strength with samples every %s ms', (ms) => {
-    expect(swipePower(swipe(ms), 800)).toBeCloseTo((2 - 0.4) / 2.6, 2);
+    expect(swipePower(swipe(ms), 800)).toBeCloseTo((2 - 0.4) / 7, 2);
+  });
+
+  it('leaves room above a natural flick and still reaches full strength', () => {
+    // Half the play area in the given time.
+    const flick = (ms) => swipePower([{ x: 0, y: 800, t: 0 }, { x: 0, y: 400, t: ms }], 800);
+    expect(flick(400)).toBeLessThan(0.25);
+    expect(flick(150)).toBeGreaterThan(0.3);
+    expect(flick(150)).toBeLessThan(0.6);
+    expect(flick(100)).toBeLessThan(0.8);
+    expect(flick(60)).toBe(1);
   });
 
   it('aims where the finger leaves the screen, however few samples arrive', () => {
@@ -204,7 +214,8 @@ describe('physics', () => {
     table.throwCoin(aimedVelocity(mark, 0.5, from), from, 0.5);
     expect(table.coin.now.p.x).toBeCloseTo(from.x, 5);
     expect(table.coin.now.p.z).toBeCloseTo(from.z, 5);
-    while (!table.shot.wall) table.step();
+    while (!table.shot.wall && !table.shot.done) table.step();
+    expect(table.shot.wall).toBe(true);
     expect(Math.hypot(table.coin.prev.p.x - mark.x, table.coin.prev.p.y - mark.y)).toBeLessThan(0.04);
   });
 

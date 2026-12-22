@@ -470,8 +470,14 @@ canvas.addEventListener('keydown', (e) => {
     state.power = 0;
     state.charging = true;
     say('Suelta espacio para tirar. Escape cancela.');
-  } else if (e.shiftKey) setup.from.x = clamp(setup.from.x + step[0] * 0.05, -SIDE, SIDE);
-  else moveMark(mark.x + step[0] * 0.03, mark.y + step[1] * 0.03);
+  } else if (e.shiftKey) {
+    setup.from.x = clamp(setup.from.x + step[0] * 0.05, -SIDE, SIDE);
+    // Back in an easy place there is nothing to concentrate on: charge again.
+    if (state.focus !== null && !isHard()) {
+      Object.assign(state, { power: 0, focus: null });
+      say('Tiro sencillo: mantén espacio para cargar.');
+    }
+  } else moveMark(mark.x + step[0] * 0.03, mark.y + step[1] * 0.03);
 });
 canvas.addEventListener('keyup', (e) => {
   if (e.key !== ' ' || !state.charging) return;

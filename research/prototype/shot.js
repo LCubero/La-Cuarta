@@ -61,7 +61,7 @@ export function swipePower(trail, height) {
   if (dt <= 0) return null;
   const vy = (start.y - end.y) / height / dt;
   if (vy < 0.4) return null;
-  return clamp((vy - 0.4) / 2.6, 0, 1);
+  return clamp((vy - 0.4) / 7, 0, 1); // a natural flick, near 3 to 4, lands mid-scale
 }
 
 /** Strength and wall point of a swipe, both read from where the finger leaves the screen. */
