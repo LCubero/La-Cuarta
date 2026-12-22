@@ -52,7 +52,9 @@ Tiros de 4 a 9 m/s; los fuertes, de 6,4 a 14,4 m/s.
 Usa la receta candidata, con pared y piso de colores provisionales y sin sonido, para juzgar la física y comparar dos controles:
 
 - **A, marcar y jalar:** el punto de la pared fija la dirección. Al jalar, el lado del dedo decide desde dónde se tira y el largo decide la fuerza. Si el tiro da bono, se suelta con el aro de concentración cerrado.
-- **B, un gesto:** empieza desde donde se tira, termina hacia donde va la moneda, y la rapidez es la fuerza.
+- **B, un gesto:** empieza desde donde se tira, termina hacia donde va la moneda, y la rapidez es la fuerza. Llega al máximo con 7,4 alturas de pantalla por segundo; con 3, un deslizamiento normal ya salía al máximo.
+
+La fuerza se ve en una barra vertical junto a la pared, con color, marcas cada 25 % y porcentaje. Sigue visible durante el vuelo.
 
 ### Concentración
 

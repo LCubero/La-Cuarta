@@ -254,18 +254,63 @@ h1,
   font-variant-numeric: tabular-nums;
 }
 
-.power {
-  height: 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 5px;
+/* Beside the wall, where the player looks: above the finger and, before any zoom, clear of the coins. */
+#power {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 6px;
+  width: 64px;
+  height: 52%;
+  min-height: 124px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: rgb(20 24 29 / 0.85);
+  pointer-events: none;
 }
 
-#power {
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
+#power.right {
+  right: 12px;
+  left: auto;
+}
+
+#power[hidden] {
+  display: none;
+}
+
+.track {
+  position: relative;
+  width: 30px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 8px;
+}
+
+#fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #5fe08c, #ffd54a 50%, #ff6b4a);
+  clip-path: inset(100% 0 0);
+}
+
+/* Quarter marks help repeat a strength. */
+.track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#14181d, #14181d) 0 25% / 100% 2px no-repeat, linear-gradient(#14181d, #14181d) 0 50% / 100% 2px no-repeat,
+    linear-gradient(#14181d, #14181d) 0 75% / 100% 2px no-repeat;
+}
+
+#percent {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .tune {
@@ -410,10 +455,6 @@ footer:has(#tune:not([hidden])) :is(.hints, #keys) {
     align-content: start;
   }
 
-  footer:has(#tune:not([hidden])) .power {
-    display: none;
-  }
-
   .modes span,
   button {
     min-height: 44px;
@@ -461,9 +502,5 @@ footer:has(#tune:not([hidden])) :is(.hints, #keys) {
 @media (orientation: portrait) and (max-height: 600px) {
   .tune {
     max-height: 21dvh;
-  }
-
-  footer:has(#tune:not([hidden])) .power {
-    display: none;
   }
 }

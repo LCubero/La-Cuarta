@@ -552,6 +552,23 @@ function drawFocus() {
   $('ring').style.transform = `scale(${(RING.closed + open * (RING.open - RING.closed)) / RING.open})`;
 }
 
+// Stays up during the flight, so the strength just used can be read.
+function drawPower() {
+  const on = (state.phase === 'aim' && (state.power > 0 || state.charging || drag?.kind === 'pull')) || state.phase === 'fly';
+  $('power').hidden = !on;
+  if (!on) return;
+  // Changes sides only when the finger and its ring come close.
+  if (drag?.kind === 'pull') {
+    const r = canvas.getBoundingClientRect();
+    const reach = 76 + RING.open + 4; // the bar's far edge plus the ring
+    if (drag.x - r.left < reach) $('power').classList.add('right');
+    else if (r.right - drag.x < reach) $('power').classList.remove('right');
+  }
+  $('fill').style.clipPath = `inset(${(1 - state.power) * 100}% 0 0)`;
+  const text = `${Math.round(state.power * 100)} %`;
+  if ($('percent').textContent !== text) $('percent').textContent = text;
+}
+
 let last = 0;
 let debt = 0;
 let frames = 0;
@@ -602,7 +619,7 @@ function frame(now) {
   const bonus = (aiming ? bonuses(setup.from, rivalStart.p) : state.bonus).length;
   const score = `${state.score} pts${bonus ? ` · bono +${bonus}` : ''}`;
   if ($('score').textContent !== score) $('score').textContent = score;
-  $('power').style.transform = `scaleX(${state.power})`;
+  drawPower();
 
   frameCamera(false);
   const ease = 1 - Math.exp(-dt * 5);
