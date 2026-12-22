@@ -9,3 +9,7 @@ Este archivo registra los cambios completados en orden cronológico.
 - Se inició el repositorio privado con las skills `l4-deploy`, `codex-imagegen` y `sculta-modeling`, los perfiles de Playwright y las reglas del juego con sus fuentes.
 - Se midió la física de una moneda a escala real con Rapier y se documentó una receta candidata.
 - Se creó el harness mínimo de IA del repositorio y su documentación visible de continuidad.
+
+## 2026-12-22
+
+- Se agregó un prototipo jugable para juzgar la física, con dos controles, tiros de costado, zoom, puntos y pulso en los tiros difíciles.
