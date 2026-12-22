@@ -36,6 +36,10 @@ Load when: sizing a change, deciding when to stop, or agreeing how work is done 
 - Feel comes before polish; the owner judges it.
 - Docs in Spanish; code and commits in English.
 - Deploy only through `l4-deploy`.
+- Less is more, done well: read the relevant code and docs, measure, and keep the project's purpose in view.
+- No personal data or personal paths; use generic paths or placeholders. Keep the owner's GitHub username and commit email.
+- The owner always reviews results himself and adjusts from there; make them easy to open.
+- Never bury an unanswered question or must-read notice; repeat it in the last block.
 
 ## Budget
 

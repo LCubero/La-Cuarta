@@ -1,6 +1,6 @@
 # Game Rules
 
-Load when: changing physics, rendering, controls, art, audio, or saved state.
+Load when: changing physics, rendering, interface, controls, art, audio, or saved state.
 
 ## Physics
 
@@ -26,3 +26,10 @@ Load when: changing physics, rendering, controls, art, audio, or saved state.
 ## Controls
 
 - Every action works with touch, mouse, and keyboard. Respect reduced motion. Start muted.
+
+## Interface
+
+- Before designing, research similar games and interfaces (web, GitHub, images) for ideas.
+- Keep it friendly, ordered, aligned, and readable: consistent margins and spacing, nothing overlapping or touching, no layout jumps.
+- Measure in the browser, never assume: alignment, overflow, overlap, layout shift, and WCAG AA contrast, on phone, tablet, laptop, and large screens, in portrait and landscape.
+- Cover the main browser engines (Chromium, WebKit, Firefox). Name every device or system not tested; emulation is not a real device.
