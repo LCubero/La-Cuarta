@@ -12,6 +12,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0002, avance: Luis Diego aprobó los dos controles, con la barra de fuerza junto a la pared y más rango en el modo de un gesto.
 - RH-W-0002, avance: prototipo con dos controles, tiro desde los costados, zoom, vista movible, puntos y aro de pulso en tiros difíciles. Probado en Chromium, WebKit y Firefox emulando pantallas; falta confirmar un celular real.
 - RH-W-0002, avance: Rapier validado numéricamente a escala real. Ver [investigación](../investigacion-fisica.md).
 - RH-W-0001: base del proyecto completada.
@@ -28,4 +29,4 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Luis Diego juega la última versión (`npm run prototype -- --host`) y dice si los controles ya le agradan y si la física es creíble. Si algo no convence, la alternativa en espera es la moneda en la mano, como resortera. Después: dirección visual y moneda de prueba.
+Proponer direcciones visuales para el patio y las monedas, y hacer la moneda de prueba. Falta que Luis Diego confirme si el rebote es creíble (`npm run prototype -- --host`).

@@ -20,10 +20,10 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0002: Investigación
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, define si la base técnica sirve. **Estado:** `active`. **Dependencias:** RH-W-0001.
-- **Completado:** ejemplos, fuentes costarricenses, documentación oficial, banco de física a escala real y prototipo con dos controles, puntos y pulso.
-- **Restante:** que Luis Diego juzgue la física y elija los valores de tiro en su celular (se quedan los dos controles), direcciones visuales y moneda de prueba.
+- **Completado:** ejemplos, fuentes costarricenses, documentación oficial, banco de física a escala real y prototipo con puntos y pulso. Luis Diego aprobó los dos controles el 22 de diciembre de 2026.
+- **Restante:** que Luis Diego confirme si la física es creíble, direcciones visuales y moneda de prueba.
 - **Evidencia:** `docs/reglas.md`, `docs/investigacion-fisica.md` y `research/prototype/`.
-- **Condición del siguiente avance:** la física es creíble para Luis Diego y hay control y estilo elegidos.
+- **Condición del siguiente avance:** la física es creíble para Luis Diego y hay estilo elegido.
 
 ### RH-W-0003: Física definitiva
 
