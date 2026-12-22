@@ -29,4 +29,4 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Proponer direcciones visuales para el patio y las monedas, y hacer la moneda de prueba. Falta que Luis Diego confirme si el rebote es creíble (`npm run prototype -- --host`).
+Proponer direcciones visuales para el patio y las monedas, y hacer la moneda de prueba. Falta que Luis Diego confirme si el rebote es creíble (`npm run play -- --host`).

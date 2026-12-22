@@ -6,7 +6,9 @@
   "license": "UNLICENSED",
   "scripts": {
     "test": "vitest run",
-    "prototype": "vite build research/prototype --outDir ../../dist/prototype --emptyOutDir && vite preview research/prototype --outDir ../../dist/prototype"
+    "dev": "vite src",
+    "build": "vite build src --outDir ../dist --emptyOutDir",
+    "play": "npm run build && vite preview src --outDir ../dist"
   },
   "dependencies": {
     "@dimforge/rapier3d": "0.21.0",

@@ -77,6 +77,6 @@ Los puntos siguen la regla 11 de [reglas](reglas.md). La moneda rival queda a 80
 
 Tirar de costado es más difícil pero posible. Con 24 monedas y 81 tiros planos por moneda y posición, desde 2,5 m, se ganó el 31 % de frente, el 22 % a 50 cm, el 12 % a 1 m y el 7 % a 1,9 m. Todas las monedas tuvieron al menos un tiro ganador desde cada posición.
 
-Abrir en esta computadora: `npm run prototype`. Para un celular en la misma red: `npm run prototype -- --host`. Pruebas: `npm test`.
+Abrir en esta computadora: `npm run play`. Para un celular en la misma red: `npm run play -- --host`. Pruebas: `npm test`.
 
 Referencia sobre controles: [Swipe or Pull Back?](https://nesimapps.com/blog/swipe-or-pull-back-mobile-bowling-throw-control-first-playtest/) cambió el deslizamiento por jalar y soltar en un juego de bolos. Se basa en la prueba de una sola persona, así que no decide por nosotros.
