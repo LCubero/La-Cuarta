@@ -1,0 +1,47 @@
+# Reglas de La Cuarta
+
+Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficial: existen variantes locales y familiares.
+
+## Reglas del juego
+
+| # | Regla | Origen |
+|---|---|---|
+| 1 | El primero elige desde dónde se tira y todos tiran desde ahí. | Combinación: la UCR documenta una distancia común; Luis Diego recuerda distancia libre |
+| 2 | El primero intenta dejar su moneda difícil de alcanzar. | Recuerdo de Luis Diego |
+| 3 | La moneda debe pegar en la pared. Si no, se repite el tiro. | Documentado [1] |
+| 4 | Se lanza una moneda por turno. | Documentado [1] |
+| 5 | Gana quien toca la moneda rival después de la pared, aunque luego se separen. | Jugar a tocarla está documentado [1]; el detalle es de Luis Diego |
+| 6 | Sin toque, gana quien queda a una cuarta o menos. | Documentado [1][2] |
+| 7 | Quien gana se queda con la moneda, siempre virtual. | Quedarse con las monedas está documentado [1][2] |
+| 8 | Si falla, su moneda se queda y sigue el otro. | Regla de la casa |
+| 9 | Si la moneda se sale del patio, se pierde el tiro. | Regla de la casa |
+| 10 | Inicia quien gana un sorteo; después se alternan. | Regla de la casa |
+
+## Cómo se aplican
+
+- Tocar el piso o la moneda rival antes de la pared invalida el tiro: se repite y nunca cuenta como victoria.
+- El toque tiene prioridad sobre la medición. Cada captura se concede una sola vez.
+- La cuarta mide 20 cm virtuales para todos. Es ajustable y no es una medida oficial tica.
+- Con las monedas planas se mide entre bordes: `max(0, distancia entre centros - radio A - radio B)`. Exactamente 20 cm gana.
+- La distancia de tiro se muestra en pasos.
+- Las monedas son ficticias y no hay apuestas, compras ni premios.
+
+## Modos
+
+- **Práctica:** el compañero virtual deja su moneda con un tiro real de la misma física. Se puede repetir sin castigo.
+- **Duelo:** dos jugadores por turnos en el mismo dispositivo.
+- **Después:** proximidad para tres o más jugadores, y la raya si se confirma su regla.
+
+## Pendiente
+
+- Años en que se jugaba, para definir el patio y las monedas.
+- Qué pasaba realmente cuando fallaba el segundo.
+- Distancia mínima a la pared y tamaño del patio: se definen probando.
+- Qué era la raya. *¡Qué pulso!* [1, p. 88] usa una línea desde 5 a 10 pasos; la relación es solo una hipótesis.
+
+## Fuentes consultadas
+
+1. Matamoros Sánchez, M. (coord.). *Matarilerilerón. Aprendo y juego con mis abuelitos*. UCR. «Cuartas-pezetas», p. 86, San Pedro de Montes de Oca, 15/12/2014. [Copia](https://es.scribd.com/document/592711347/Libro-Juegos-Tradicionales)
+2. UCR, TCU-486 (2012). «Chapas o cuartas», p. 57. [Copia](https://es.scribd.com/document/371068963/ASC-CRC)
+3. Morera (2008). *MHSalud* 5(1), UNA. Incluye «Cuartas» en su inventario, sin reglas. [PDF](https://dialnet.unirioja.es/descarga/articulo/3579671.pdf)
+4. Banco Central de Costa Rica. [Lineamientos para uso de imágenes](https://www.bccr.fi.cr/cr/es/billetes-y-monedas/lineamientos-para-uso-de-imagenes.html)

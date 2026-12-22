@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.local
+
+# Local tools and private state
+.ld9/
+.craft/
+.atl/
+.codegraph/
+.engram/
+/design/
+/odd/
+
+# Playwright: version the profiles, never the captures
+!.playwright/
+.playwright/*
+!.playwright/*.json
+.playwright-cli/
+
+# Pi: version project skills and prompts, never mcp.json (machine paths)
+!.pi/
+.pi/*
+!.pi/skills/
+!.pi/prompts/
+.pi/skills/repo-harness-builder/
+
+# Harness local state
+/.repo-harness/tmp/
+/.repo-harness/archive/
+/.repo-harness/state/
+/.repo-harness/memory-bk/
