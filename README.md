@@ -5,6 +5,7 @@ Juego web 3D inspirado en las cuartas, el juego costarricense de tirar monedas c
 **Estado:** investigación. Todavía no hay una versión jugable.
 
 - [Reglas y fuentes](docs/reglas.md)
+- [Investigación de física](docs/investigacion-fisica.md)
 - [Estado actual](docs/repo-harness/current-state.md)
 - [Hoja de ruta](docs/repo-harness/roadmap.md)
 - [Decisiones](docs/repo-harness/decisions.md)

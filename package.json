@@ -1,0 +1,17 @@
+{
+  "name": "la-cuarta",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@dimforge/rapier3d": "0.21.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

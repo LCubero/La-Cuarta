@@ -33,7 +33,7 @@ Load when: sizing a change, deciding when to stop, or agreeing how work is done 
 
 ## Project Agreements
 
-- Feel comes before polish; the owner judges it, measurements support it.
+- Feel comes before polish; the owner judges it.
 - Docs in Spanish; code and commits in English.
 - Deploy only through `l4-deploy`.
 

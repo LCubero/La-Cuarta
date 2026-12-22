@@ -6,12 +6,13 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. Todavía no hay código del juego. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. Hay un banco de pruebas de física en la rama `research/coin-physics`, sin fusionar; todavía no hay código del juego. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0002, avance: Rapier validado numéricamente a escala real. Ver [investigación](../investigacion-fisica.md).
 - RH-W-0001: base del proyecto completada.
 - Se creó el harness mínimo de IA del repositorio y su documentación visible de continuidad.
 
@@ -26,4 +27,4 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Medir la física de una moneda a escala real con Rapier y registrar el resultado en RH-W-0002.
+Crear el prototipo gris en pantalla con la receta medida y dos controles, para que Luis Diego lo pruebe en su celular: marcar el punto y jalar, contra un solo gesto.
