@@ -1,0 +1,23 @@
+# La Cuarta
+
+Juego web 3D inspirado en las cuartas, el juego costarricense de tirar monedas contra una pared. Ganas la moneda rival si la tocas después de la pared o si quedas a una cuarta o menos.
+
+**Estado:** investigación. Todavía no hay una versión jugable.
+
+- [Reglas y fuentes](docs/reglas.md)
+- [Estado actual](docs/repo-harness/current-state.md)
+- [Hoja de ruta](docs/repo-harness/roadmap.md)
+- [Decisiones](docs/repo-harness/decisions.md)
+
+Repositorio privado, sin licencia de uso abierta. La guía de Sculta incluida en `.pi/skills/sculta-modeling` conserva su licencia GPL-3.0.
+
+
+
+<!-- repo-harness-builder:start -->
+<!-- doc-role:repository-harness -->
+## Harness del repositorio
+
+Este repositorio usa un harness generado de documentación y continuidad. Comience con [`REPO-HARNESS.md`](REPO-HARNESS.md) para las reglas operativas y con [`docs/repo-harness/usage.md`](docs/repo-harness/usage.md) para el flujo humano en español.
+
+El contenido entre los marcadores `repo-harness-builder` es administrado por el constructor. El contenido fuera de los marcadores pertenece a quienes mantienen el repositorio.
+<!-- repo-harness-builder:end -->
