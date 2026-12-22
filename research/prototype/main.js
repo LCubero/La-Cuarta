@@ -1,6 +1,6 @@
 // Gray prototype: judge the physics and compare two throwing controls. Not the final game.
 import * as THREE from 'three';
-import { COIN, CUARTA, FROM, MARK, SIDE, TILT, aimedVelocity, arcPoint, bonuses, clamp, focusOpen, judge, launch, panBy, points, pullPower, sideAt, swipePower, zoomAt } from './shot.js';
+import { COIN, CUARTA, FROM, MARK, SIDE, TILT, aimedVelocity, arcPoint, bonuses, clamp, focusOpen, judge, launch, panBy, points, pullPower, sideAt, swipeThrow, zoomAt } from './shot.js';
 import { YARD, createTable, initPhysics, rivalShot } from './physics.js';
 
 const $ = (id) => document.getElementById(id);
@@ -435,9 +435,11 @@ canvas.addEventListener('pointerup', (e) => {
     if (state.power) throwCoin(velocity());
     else say('Tiro cancelado. Jala hacia abajo para tirar.');
   } else if (kind === 'swipe') {
-    const power = swipePower([...trail, { x: e.clientX, y: e.clientY, t: e.timeStamp }], canvas.clientHeight);
-    if (power === null) return say('Muy suave. Desliza más rápido hacia arriba.');
-    state.power = power;
+    const end = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    const thrown = swipeThrow([...trail, end], canvas.clientHeight, () => wallPoint(e));
+    if (!thrown) return say('Muy suave. Desliza más rápido hacia arriba.');
+    if (thrown.mark) moveMark(thrown.mark.x, thrown.mark.y);
+    state.power = thrown.power;
     throwCoin(velocity());
   }
 });

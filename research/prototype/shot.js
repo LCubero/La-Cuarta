@@ -64,6 +64,12 @@ export function swipePower(trail, height) {
   return clamp((vy - 0.4) / 2.6, 0, 1);
 }
 
+/** Strength and wall point of a swipe, both read from where the finger leaves the screen. */
+export function swipeThrow(trail, height, wallAt) {
+  const power = swipePower(trail, height);
+  return power === null ? null : { power, mark: wallAt(trail.at(-1)) };
+}
+
 /** docs/reglas.md: the wall comes first, a touch beats measuring, exactly 20 cm wins. */
 export function judge(s) {
   if (!s.wall || s.invalid) return 'repeat';

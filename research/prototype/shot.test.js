@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { FROM, MARK, arcPoint, aimedVelocity, bonuses, focusOpen, judge, launch, panBy, points, pullPower, sideAt, swipePower, zoomAt } from './shot.js';
+import { FROM, MARK, arcPoint, aimedVelocity, bonuses, focusOpen, judge, launch, panBy, points, pullPower, sideAt, swipePower, swipeThrow, zoomAt } from './shot.js';
 import { createTable, initPhysics, rivalShot } from './physics.js';
 
 const hit = { wall: true, invalid: false, touch: false, left: false, stopped: true, gap: 1 };
@@ -148,6 +148,17 @@ describe('swipePower', () => {
 
   it.each([8, 16, 60, 120])('reads the same strength with samples every %s ms', (ms) => {
     expect(swipePower(swipe(ms), 800)).toBeCloseTo((2 - 0.4) / 2.6, 2);
+  });
+
+  it('aims where the finger leaves the screen, however few samples arrive', () => {
+    const wallAt = ({ x, y }) => ({ x: x / 100, y: y / 400 });
+    const start = { x: 0, y: 800, t: 0 };
+    const end = { x: 50, y: 400, t: 250 };
+    const middle = { x: 25, y: 600, t: 125 };
+    const sparse = swipeThrow([start, end], 800, wallAt);
+    expect(sparse).toEqual(swipeThrow([start, middle, end], 800, wallAt));
+    expect(sparse.mark).toEqual({ x: 0.5, y: 1 });
+    expect(swipeThrow([end, { ...start, t: 500 }], 800, wallAt)).toBe(null);
   });
 
   it('rejects a tap, a downward swipe and a finger that stopped before release', () => {
