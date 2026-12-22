@@ -27,7 +27,7 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 - El toque tiene prioridad sobre la medición. Cada captura se concede una sola vez.
 - La cuarta mide 20 cm virtuales para todos. Es ajustable y no es una medida oficial tica.
 - Con las monedas planas se mide entre bordes: `max(0, distancia entre centros - radio A - radio B)`. Exactamente 20 cm gana.
-- La distancia de tiro se muestra en pasos.
+- La distancia de tiro se muestra en pasos de 50 cm y en metros. El largo del paso es una regla de la casa.
 - Dificultades: tirar desde 3 m o más, tirar a 50 cm o más del centro, o que la moneda rival esté a 80 cm o más de la pared.
 - Los puntos no tienen valor real. Repetir un tiro contra una moneda ya ganada no suma.
 - Las monedas son ficticias y no hay apuestas, compras ni premios.

@@ -226,6 +226,11 @@ function resize() {
   camera.aspect = w / h;
   applyView();
   frameCamera(true);
+  // Resizing clears the canvas, and a paused game draws no more frames.
+  if (paused) {
+    camera.lookAt(look);
+    renderer.render(scene, camera);
+  }
 }
 
 // --- Input -----------------------------------------------------------------
@@ -470,8 +475,9 @@ for (const input of document.getElementsByName('mode')) {
 
 // --- Tuning ----------------------------------------------------------------
 const num = (v, digits) => v.toLocaleString('es-CR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const STEP = 0.5; // metres, docs/reglas.md
 const SLIDERS = {
-  dist: (v) => { setup.from.z = v; return `${num(v, 1)} m`; },
+  dist: (v) => { setup.from.z = v; return `${(v / STEP).toLocaleString('es-CR', { maximumFractionDigits: 1 })} pasos (${num(v, 1)} m)`; },
   hand: (v) => { setup.from.y = v; return `${num(v, 2)} m`; },
   tilt: (v) => { setup.tilt = (v * Math.PI) / 180; return `${v}°`; },
 };
