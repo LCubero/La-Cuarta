@@ -1,41 +1,12 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
+import { paint, cement, plaster, relief } from './textures.js';
 import * as THREE from 'three';
 import { COIN, CUARTA } from './shot.js';
 import { YARD } from './physics.js';
 
 export const scene = new THREE.Scene();
-scene.background = new THREE.Color('#9aa1ab');
+scene.background = new THREE.Color('#a3dce7');
 export const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 30);
-
-function paint(size, draw) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  draw(c.getContext('2d'));
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-/** Pale tile with darker joints, tinted by the material. Two rows when the joints alternate. */
-function tiles(bond) {
-  const t = paint(256, (g) => {
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, 256, 256);
-    g.fillStyle = '#a9a9a9';
-    if (bond) {
-      g.fillRect(0, 0, 256, 7);
-      g.fillRect(0, 128, 256, 7);
-      g.fillRect(0, 0, 4, 128);
-      g.fillRect(128, 128, 4, 128);
-    } else {
-      g.fillRect(0, 0, 256, 4);
-      g.fillRect(0, 0, 4, 256);
-    }
-  });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 8;
-  return t;
-}
 
 // White with a dark rim: readable over the wall and the floor.
 const dotTexture = () =>
@@ -53,30 +24,57 @@ const dotTexture = () =>
 export function buildScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
-  scene.add(new THREE.HemisphereLight('#ffffff', '#6b7078', 1.6));
-  const sun = new THREE.DirectionalLight('#ffffff', 2.4);
-  sun.position.set(1.5, 4, 3);
+  scene.add(new THREE.HemisphereLight('#fffafa', '#b1a1aa', 1.75));
+  const sun = new THREE.DirectionalLight('#ffe1ae', 2.3);
+  sun.position.set(3.6, 4, 3.5);
   sun.target.position.set(0, 0, 0.8);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 9 });
-  sun.shadow.normalBias = 0.002;
+  sun.shadow.normalBias = 0.00015;
+  sun.shadow.radius = 2;
   scene.add(sun, sun.target);
 
-  // Painted block wall with a darker base, and cement slabs: they show depth and scale.
-  const surface = (w, h, color, tileW, tileH, bond) => {
-    const map = tiles(bond);
-    map.repeat.set(w / tileW, h / tileH);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color, map, roughness: 0.95 }));
+  const surface = (w, h, map) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.82 }));
     m.receiveShadow = true;
     scene.add(m);
     return m;
   };
-  const ground = surface(40, 10, '#5d554d', 1, 1, false);
+  const ground = surface(40, 10, cement());
   ground.rotation.x = -Math.PI / 2;
   ground.position.z = 5;
-  surface(40, 5, '#4f8f94', 0.4, 0.4, true).position.y = 2.5;
-  surface(40, 0.8, '#2c5560', 0.4, 0.4, true).position.set(0, 0.4, 0.0005);
+  surface(40, 4, plaster()).position.y = 2;
+
+  // Wooden casements with painted iron grilles, beyond the sidelines.
+  const windowMap = paint(512, (g) => {
+    g.fillStyle = '#573120';
+    g.fillRect(0, 0, 512, 512);
+    g.fillStyle = '#a66338';
+    g.fillRect(7, 7, 498, 495);
+    g.fillStyle = '#233c40';
+    g.fillRect(29, 29, 454, 454);
+    g.fillStyle = '#497476';
+    for (const x of [36, 272]) {
+      g.fillRect(x, 36, 204, 114);
+      g.fillRect(x, 178, 204, 296);
+    }
+    g.fillStyle = '#814726';
+    g.fillRect(243, 28, 26, 456);
+    g.fillRect(26, 153, 460, 22);
+    g.strokeStyle = '#1b2c32';
+    g.lineWidth = 8;
+    for (let x = 46; x < 500; x += 70) {
+      g.beginPath();
+      g.moveTo(x, 15);
+      g.lineTo(x, 496);
+      g.stroke();
+      g.beginPath();
+      g.arc(x, 324, 34, 0, 7);
+      g.stroke();
+    }
+  });
+  for (const x of [-2.99, 2.99]) surface(1.5, 1.2, windowMap).position.set(x, 1.46, 0.004);
 
   // Yard limits, drawn where the rule applies.
   const { x, z } = YARD;
@@ -89,21 +87,42 @@ export function buildScene(canvas) {
   return renderer;
 }
 
-// The bar on each face makes the spin readable. Faces are fictional and plain.
-function coinMesh(color, bar) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(COIN.radius, COIN.radius, 2 * COIN.half, 48),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.2 }),
-  );
-  body.castShadow = body.receiveShadow = true;
-  const mark = new THREE.Mesh(
-    new THREE.BoxGeometry(COIN.radius * 1.3, 2 * COIN.half + 0.0004, COIN.radius * 0.35),
-    new THREE.MeshStandardMaterial({ color: bar, roughness: 0.6 }),
-  );
-  g.add(body, mark);
-  scene.add(g);
-  return g;
+const faces = [relief(true), relief(false)];
+const reeds = paint(512, (g) => {
+  g.canvas.height = 8;
+  g.fillStyle = '#eeeeee';
+  g.fillRect(0, 0, 512, 8);
+  g.fillStyle = '#686868';
+  for (let i = 0; i < 512; i += 4) g.fillRect(i, 0, 1, 8);
+});
+
+function coinMesh(color, emissive) {
+  const group = new THREE.Group();
+  const { radius: r, half: h } = COIN;
+  const bevel = h * 0.32;
+  const profile = [
+    new THREE.Vector2(r - bevel, -h), new THREE.Vector2(r, bevel - h),
+    new THREE.Vector2(r, h - bevel), new THREE.Vector2(r - bevel, h),
+  ];
+  const metal = (geometry, map) => {
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+      color, emissive, map, emissiveMap: map, bumpMap: map, bumpScale: 0.00025,
+      roughness: 0.34, metalness: 0.28,
+    }));
+    mesh.castShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+  const rim = metal(new THREE.LatheGeometry(profile, 64), reeds);
+  rim.material.emissiveIntensity = 0.45;
+  for (const [index, map] of faces.entries()) {
+    const sign = index ? -1 : 1;
+    const face = metal(new THREE.CircleGeometry(r - bevel, 64), map);
+    face.rotation.x = -sign * Math.PI / 2;
+    face.position.y = sign * h;
+  }
+  scene.add(group);
+  return group;
 }
 
 const flatRing = (inner, outer, color) => {
@@ -112,8 +131,8 @@ const flatRing = (inner, outer, color) => {
   return m;
 };
 
-export const mine = coinMesh('#ff9f2e', '#3a2200');
-export const theirs = coinMesh('#f2f5fa', '#16324f');
+export const mine = coinMesh('#ffac54', '#ff9433');
+export const theirs = coinMesh('#f2f5fa', '#a7bdd8');
 // Touching this ring with the edge of your coin means a gap of 20 cm.
 export const cuartaRing = flatRing(CUARTA + COIN.radius - 0.007, CUARTA + COIN.radius, '#ffffff');
 cuartaRing.rotation.x = -Math.PI / 2;
