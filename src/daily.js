@@ -33,7 +33,7 @@ export function dailyLevel(day) {
     const x = side * between(0, 0.9);
     const touch = random() < 0.35;
     coins = [{ x, z: touch ? between(0.2, 0.4) : between(0.45, 0.85) }];
-    throws = touch ? 9 : 5;
+    throws = touch ? 11 : 6;
     if (touch) Object.assign(base, { need: 'touch', hint: 'Hoy tienes que tocarla.' });
     else if (random() < 0.5) Object.assign(base, { place: { x, z: 3.2 }, hint: 'Hoy se tira desde lejos.' });
     else {
@@ -42,13 +42,13 @@ export function dailyLevel(day) {
     }
   } else if (count === 2) {
     const blocked = random() < 0.6;
-    coins = [side, -side].map((s) => ({ x: s * between(0.8, 1.1), z: between(0.3, 0.75) }));
-    throws = 8;
+    coins = [side, -side].map((s) => ({ x: s * between(0.8, 1.1), z: between(0.3, 0.58) }));
+    throws = 9;
     if (blocked) base.obstacles = [{ kind: 'banco', x: 0, z: 0.45, w: 1, h: 0.45, d: 0.32 }];
     base.hint = blocked ? 'Una a cada lado del banco.' : 'Una a cada lado.';
   } else {
-    coins = [-0.7, 0, 0.7].map((x) => ({ x: side * (x + between(-0.15, 0.15)), z: between(0.25, 0.65) }));
-    throws = 11;
+    coins = [-0.7, 0, 0.7].map((x) => ({ x: side * (x + between(-0.15, 0.15)), z: between(0.22, 0.5) }));
+    throws = 12;
     base.hint = 'Tres monedas, una por una.';
   }
   return { ...base, ...placed(coins, base.place), throws, stars: starLimits(coins.length, throws) };
