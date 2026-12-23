@@ -1,7 +1,7 @@
 // Things that only help to read the throw. They never touch the physics.
 import * as THREE from 'three';
 
-import { camera, scene } from './scene.js';
+import { camera, mine, theirs, scene } from './scene.js';
 import { COIN, CUARTA } from './shot.js';
 import { paint } from './textures.js';
 
@@ -159,8 +159,71 @@ export function measure(a, b, gap, touched) {
   map.needsUpdate = true;
 }
 
+const burst = new THREE.InstancedMesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({
+  transparent: true, depthWrite: false, depthTest: false,
+  map: paint(128, g => {
+    const star = new Path2D('M64 9L80 45L119 49L90 77L98 115L64 95L30 115L38 77L9 49L48 45Z');
+    g.lineJoin = 'round';
+    g.lineWidth = 11;
+    g.strokeStyle = '#873711';
+    g.stroke(star);
+    g.fillStyle = '#ffca42';
+    g.fill(star);
+    g.fillStyle = '#fffbe3';
+    g.fill(new Path2D('M64 25L68 55L98 60L69 66L64 91L59 66L30 60L59 55Z'));
+  }),
+}), 15);
+burst.visible = burst.frustumCulled = false;
+burst.renderOrder = 3;
+scene.add(burst);
+const origin = new THREE.Vector3();
+const center = new THREE.Vector3();
+const coins = [mine, theirs].map(coin => ({ coin, pos: new THREE.Vector3(), radius: 0 }));
+const spark = new THREE.Object3D();
+let elapsed = 1, amount = 0;
+
+export function celebrate(point, big) {
+  origin.copy(point);
+  amount = big ? 15 : 7;
+  elapsed = 0;
+}
+
+function stars(dt, calm) {
+  if (elapsed >= 1) return;
+  elapsed = Math.min(1, elapsed + dt / (calm ? 0.45 : 0.85));
+  burst.visible = elapsed < 1;
+  if (!burst.visible) return;
+  camera.updateMatrixWorld();
+  center.copy(origin).project(camera);
+  const w = Math.min(1, 1 / camera.aspect), h = w * camera.aspect;
+  const t = calm ? 0.35 : elapsed;
+  for (const item of coins) {
+    item.pos.copy(item.coin.position).project(camera);
+    item.radius = COIN.radius * camera.projectionMatrix.elements[5] / (h * camera.position.distanceTo(item.coin.position));
+  }
+  burst.count = 0;
+  for (let i = 0; i < (calm ? 3 : amount); i++) {
+    const angle = (i / (calm ? 2 : amount - 1) - 0.5) * (calm ? 2 : 2.6);
+    const distance = calm ? 0.29 : 0.14 + (i % 2 ? 0.27 : 0.47) * (1 - (1 - t) ** 3);
+    const spread = w * Math.sin(angle) * distance;
+    const room = 1 - Math.sign(spread) * center.x - 0.08 * w;
+    const x = center.x + spread * THREE.MathUtils.clamp(room / (0.61 * w), 0, 1);
+    const y = center.y + h * (0.13 + Math.cos(angle) * distance - 0.14 * t * t);
+    if (tag.visible && Math.abs(x) < w * 0.64 && Math.abs(y - h * 0.72) < h * 0.2) continue;
+    if (coins.some(({ coin, pos, radius }) => coin.visible &&
+      Math.hypot((x - pos.x) / w, (y - pos.y) / h) < radius + 0.08)) continue;
+    inView(spark, camera, x, y, 1);
+    spark.scale.setScalar(w / camera.projectionMatrix.elements[0] * (i % 2 ? 0.065 : 0.14) * Math.min(1, (1 - t) * 3));
+    spark.rotateZ(angle + t * 2);
+    spark.updateMatrix();
+    burst.setMatrixAt(burst.count++, spark.matrix);
+  }
+  burst.instanceMatrix.needsUpdate = true;
+}
+
 /** Advance animations by dt seconds. calm: the player prefers reduced motion. */
 export function updateEffects(dt, calm) {
+  stars(dt, calm);
   beat += dt;
   arrow.position.y = 0.03 + (calm ? 0 : 0.012 * Math.abs(Math.sin(beat * 3)));
   if (tag.visible) {

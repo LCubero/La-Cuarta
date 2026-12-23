@@ -261,39 +261,91 @@ function paintBlock(g, kind) {
   g.restore();
 }
 
+// Dies on a 100-unit grid. Cutouts stay recessed in both metals.
+const dies = {
+  colibri: 'M18 74L34 54Q21 41 21 24Q40 30 47 45Q48 26 61 17L55 39Q64 25 72 35L89 39L72 41Q63 63 42 60L28 81L30 69Z M28 33L41 48L33 42Z M63 36a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  carreta: 'M50 12a38 38 0 1 0 .01 0M50 17a33 33 0 1 0 .01 0M50 39a11 11 0 1 0 .01 0M50 46a4 4 0 1 0 .01 0',
+  cafe: 'M25 79Q44 57 51 35L55 36Q48 60 29 82Z M48 35Q29 46 18 30Q34 18 48 35 M24 30L43 35L32 30Z M51 32Q47 14 67 16Q66 29 51 32 M55 59Q66 40 86 52Q75 68 55 59 M60 58L78 53L69 53Z M42 70Q59 62 70 79Q51 88 42 70 M22 49a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M26 47Q31 40 34 47Q30 44 26 47 M56 39a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M60 37Q65 30 68 37Q64 34 60 37',
+  tucan: 'M21 77Q29 64 29 39C29 12 80 13 89 48Q82 43 58 45Q53 69 40 73L37 80L28 80L33 70Z M49 28Q31 29 41 46Q44 56 39 64Q53 59 54 42Z M56 27L60 40L78 40Q74 29 56 27 M41 36a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M43 77L76 71L73 76L41 83Z',
+  marimba: 'M14 43L85 32L86 39L14 51Z M17 54L24 53V77L17 71Z M76 44L83 43V66L76 72Z M28 52L34 51V75L28 71Z M38 51L44 50V72L38 69Z M48 49L54 48V68L48 65Z M58 48L64 47V63L58 60Z M68 46L73 45V58L68 56Z M43 35L30 30A6 6 0 1 1 33 26L45 32Z M49 33L55 24A6 6 0 1 1 59 26L53 34Z',
+  volcan: 'M12 62Q30 52 40 35H59Q70 52 88 62Z M32 54L44 39H55L66 53L53 46L50 55L45 44Z M45 31C24 12 54 6 57 20C76 16 71 36 55 29Q44 20 45 31 M17 67H83L75 73H25Z M31 78H69Q50 89 31 78',
+  tren: 'M19 61V55H24V29H21V24H52V29H49V42H62L59 30H74L71 42H76V55L84 61Z M30 30V43H43V30Z M24 72a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M30 72a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M50 71a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M55 71a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M69 64H82L77 71Z M58 25Q49 22 53 16Q58 11 62 16Q72 13 70 22Q63 20 58 25',
+  orquidea: 'M46 43C31 18 50 0 57 22Q60 31 53 43Q75 10 87 38Q90 57 64 52Q85 62 72 77Q63 80 59 65L56 54Q50 47 44 54L41 65Q37 80 28 77Q15 62 36 52Q10 57 13 38Q25 10 46 43 M20 37Q22 50 40 48Q26 44 20 37 M80 37Q78 50 60 48Q74 44 80 37 M50 37L48 23L52 23Z M50 55C37 59 50 70 40 77Q50 91 60 77C50 70 63 59 50 55',
+  sol: 'M50 29a21 21 0 1 0 .01 0M38 49Q42 40 46 49Z M54 49Q58 40 62 49Z M39 54Q50 60 61 54Q50 69 39 54',
+};
+
+function stamp(g, id) {
+  if (!id) {
+    g.textAlign = 'center';
+    g.font = 'bold 215px Georgia, serif';
+    g.fillText('1', 0, 12);
+    g.font = 'bold 73px sans-serif';
+    g.fillText('CUARTA', 0, 99);
+    g.fill(new Path2D('M-82 142 L-20 136 L0 121 L20 136 L82 142 L20 148 L0 163 L-20 148 Z'));
+  } else if (id === 'cuarta') {
+    g.fill(new Path2D('M-68 146 Q-68 96 -115 68 L-181 15 Q-197 -9 -165 -10 L-85 23 L-125 -99 Q-131 -128 -101 -121 L-41 -24 L-48 -161 Q-43 -189 -17 -171 L10 -32 L42 -145 Q60 -167 75 -142 L59 -8 L141 -82 Q170 -91 166 -62 L97 41 Q54 97 67 146 Z'));
+  } else {
+    g.scale(5, 5);
+    g.translate(-50, -50);
+    g.fill(new Path2D(dies[id]), 'evenodd');
+    if (id !== 'carreta' && id !== 'sol') return;
+    g.translate(50, 50);
+    for (let i = 0; i < 12; i++) {
+      g.rotate(Math.PI / 6);
+      g.fill(new Path2D(id === 'carreta' ? 'M-2 10L-4 22L-2 34H2L4 22L2 10Z' :
+        i % 2 ? 'M-4 25L0 34L4 25Z' : 'M-5 25Q1 29 0 40Q9 33 4 25Z'));
+    }
+  }
+}
+
+function mint(g, id, copper = false) {
+  g.save();
+  g.clearRect(0, 0, 512, 512);
+  g.translate(256, 256);
+  const gradient = (...colors) => {
+    const sheen = g.createLinearGradient(-160, -200, 160, 200);
+    colors.forEach((color, i) => sheen.addColorStop(i / (colors.length - 1), color));
+    return sheen;
+  };
+  g.beginPath();
+  g.arc(0, 0, 255, 0, 7);
+  g.fillStyle = copper ? gradient('#ffda88', '#a64b21', '#69341f', '#e29241')
+    : gradient('#dddddd', '#999999', '#767676', '#cccccc');
+  g.fill();
+  g.fillStyle = g.strokeStyle = copper ? gradient('#ffedb1', '#ffaa44', '#fff4b5', '#ffaf42')
+    : gradient('#ffffff', '#dddddd', '#ffffff', '#dddddd');
+  g.shadowColor = copper ? '#542112' : '#343434';
+  g.shadowOffsetY = 6;
+  g.shadowBlur = 4;
+  g.lineWidth = 12;
+  g.beginPath();
+  g.arc(0, 0, 243, 0, 7);
+  g.stroke();
+  for (let i = 0; i < 48; i++) {
+    g.rotate(Math.PI / 24);
+    g.fillRect(-4, 211, 8, 13);
+  }
+  stamp(g, id);
+  g.restore();
+}
+
 export function relief(hand) {
-  return paint(512, (g) => {
-    g.translate(256, 256);
-    const sheen = g.createLinearGradient(-225, -140, 225, 140);
-    for (const [position, color] of [[0, '#aaaaaa'], [0.35, '#e8e8e8'], [0.7, '#bdbdbd'], [1, '#dddddd']]) {
-      sheen.addColorStop(position, color);
-    }
-    g.fillStyle = sheen;
-    g.fillRect(-256, -256, 512, 512);
-    g.lineWidth = 10;
-    g.strokeStyle = '#ffffff';
-    g.beginPath();
-    g.arc(0, 0, 244, 0, 7);
-    g.stroke();
-    g.fillStyle = '#ffffff';
-    for (let i = 0; i < 48; i++) {
-      g.rotate(Math.PI / 24);
-      g.fillRect(-4, 210, 8, 14);
-    }
-    g.shadowColor = '#292929';
-    g.shadowOffsetY = 6;
-    g.shadowBlur = 4;
-    if (hand) {
-      g.fill(new Path2D('M-68 146 Q-68 96 -115 68 L-181 15 Q-197 -9 -165 -10 L-85 23 L-125 -99 Q-131 -128 -101 -121 L-41 -24 L-48 -161 Q-43 -189 -17 -171 L10 -32 L42 -145 Q60 -167 75 -142 L59 -8 L141 -82 Q170 -91 166 -62 L97 41 Q54 97 67 146 Z'));
-      g.lineWidth = 7;
-      g.stroke(new Path2D('M-178 62 Q0 335 186 -23'));
-    } else {
-      g.textAlign = 'center';
-      g.font = 'bold 215px Georgia, serif';
-      g.fillText('1', 0, 12);
-      g.font = 'bold 73px sans-serif';
-      g.fillText('CUARTA', 0, 99);
-      g.fill(new Path2D('M-82 142 L-20 136 L0 121 L20 136 L82 142 L20 148 L0 163 L-20 148 Z'));
-    }
-  });
+  return paint(512, g => mint(g, hand ? 'cuarta' : null));
+}
+
+export function remint(map, id) {
+  mint(map.image.getContext('2d'), Object.hasOwn(dies, id) ? id : 'cuarta');
+  map.needsUpdate = true;
+}
+
+const images = new Map();
+export function coinImage(id) {
+  if (!Object.hasOwn(dies, id)) id = 'cuarta';
+  if (!images.has(id)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    mint(canvas.getContext('2d'), id, true);
+    images.set(id, canvas.toDataURL());
+  }
+  return images.get(id);
 }

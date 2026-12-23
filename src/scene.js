@@ -1,5 +1,5 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
-import { paint, cement, plaster, relief, yardFloor, yardWall, landmark, obstacleMap } from './textures.js';
+import { paint, cement, plaster, relief, remint, yardFloor, yardWall, landmark, obstacleMap } from './textures.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COIN, CUARTA, MARK } from './shot.js';
@@ -144,7 +144,13 @@ function addLimits() {
   scene.add(limits);
 }
 
-const faces = [relief(true), relief(false)];
+export { coinImage } from './textures.js';
+const reverse = relief(false);
+
+export function setCoin(player, id) {
+  const coin = player === 1 ? mine : theirs;
+  remint(coin.userData.face, id);
+}
 const reeds = paint(512, (g) => {
   g.canvas.height = 8;
   g.fillStyle = '#eeeeee';
@@ -172,7 +178,8 @@ function coinMesh(color, emissive) {
   };
   const rim = metal(new THREE.LatheGeometry(profile, 64), reeds);
   rim.material.emissiveIntensity = 0.45;
-  for (const [index, map] of faces.entries()) {
+  group.userData.face = relief(true);
+  for (const [index, map] of [group.userData.face, reverse].entries()) {
     const sign = index ? -1 : 1;
     const face = metal(new THREE.CircleGeometry(r - bevel, 64), map);
     face.rotation.x = -sign * Math.PI / 2;
