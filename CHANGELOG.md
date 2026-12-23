@@ -48,3 +48,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Levantar el dedo justo cuando la moneda ya paró no causa un error interno.
 - Tercera publicación en `l4.ld9.dev`, commit `8f6323c`.
 - La moneda que se busca ya no lleva marcador: se ilumina el círculo del piso a su alrededor, y se apaga al empezar a tirar.
+- Cuarta publicación en `l4.ld9.dev`, commit `b05414c`.
