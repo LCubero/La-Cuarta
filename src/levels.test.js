@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { LEVELS, startLevel, playLevel, totalStars, isOpen } from './levels.js';
+import { LEVELS, startLevel, reachable, playLevel, totalStars, isOpen } from './levels.js';
 
 import { initPhysics, createTable, YARD } from './physics.js';
 import { COIN, FROM, SIDE, MARK, aimedVelocity } from './shot.js';
@@ -103,6 +103,21 @@ test('every challenge says where to throw from', () => {
     for (const coin of l.coins) {
       const { x, z } = coin.from ?? l.place;
       expect(Math.abs(x) <= SIDE && z >= 1.5 && z <= 3.9, l.id).toBe(true);
+    }
+  }
+});
+
+test('the stars still within reach go down with every spare throw', () => {
+  for (const level of LEVELS) {
+    let run = startLevel(level);
+    expect(reachable(run)).toBe(3);
+    for (let used = 0; used < level.throws; used++) {
+      // Winning every coin left from here gives exactly what was promised.
+      let end = { ...run, used };
+      const promised = reachable(end);
+      if (used + level.coins.length > level.throws) break;
+      while (end.won === null) end = playLevel(end, { wall: true, touch: true });
+      expect(end.stars, level.id).toBe(promised);
     }
   }
 });

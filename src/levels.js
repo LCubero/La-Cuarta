@@ -50,6 +50,10 @@ export const LEVELS = [
   level('estacion-5', 'Último tren', 'Desde la línea, cambia de marca para cada moneda.', [point(-0.62, 0.75), point(0, 1.05), point(0.65, 0.95)], 12, point(0, 3), [crate(-0.3, 0.55), crate(0.3, 0.55)]),
 ];
 
+/** Stars still within reach if every coin left is won at once. */
+export const reachable = ({ level, coin, used }) =>
+  1 + level.stars.filter(limit => used + level.coins.length - coin <= limit).length;
+
 export const startLevel = level => ({ level, coin: 0, used: 0, won: null, stars: 0 });
 
 export function playLevel(run, shot) {

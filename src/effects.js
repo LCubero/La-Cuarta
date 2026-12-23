@@ -14,6 +14,8 @@ function chalk(size, draw) {
   return mesh;
 }
 
+let beat = 0;
+
 /** Chalk footprints where the player stands. The caller sets position.x and position.z. */
 export const feet = new THREE.Group();
 feet.add(chalk(0.512, (g) => {
@@ -36,6 +38,35 @@ feet.add(chalk(0.512, (g) => {
     g.restore();
   }
 }));
+// Arrows around the footprints: they are there only while the feet can move, and only towards where they can.
+const ways = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, z]) => {
+  const way = chalk(0.17, (g) => {
+    g.translate(256, 256);
+    g.rotate(Math.atan2(z, x));
+    g.lineJoin = 'round';
+    g.lineWidth = 40;
+    g.strokeStyle = '#14181d';
+    g.fillStyle = '#ffd54a';
+    const tip = new Path2D('M-110 -170 L150 0 L-110 170 Z');
+    g.stroke(tip);
+    g.fill(tip);
+  });
+  way.position.x = x * 0.36;
+  way.position.z = z * 0.27;
+  feet.add(way);
+  return way;
+});
+
+/** free: the feet can move. deep: also towards the wall. busy: a throw has begun, so the arrows step aside. */
+export function showSteps(free, deep, busy, calm) {
+  const { material } = feet.children[0];
+  material.color.set(free ? '#ffffff' : '#8f9a97');
+  material.opacity = free ? 1 : 0.6;
+  ways.forEach((way, i) => {
+    way.visible = free && !busy && (i < 2 || deep);
+    way.material.opacity = calm ? 1 : 0.7 + 0.3 * Math.sin(beat * 4);
+  });
+}
 scene.add(feet);
 
 /** A small arrow over the coin to reach, which is only a few pixels wide from afar. The caller sets position. */
@@ -57,7 +88,6 @@ arrow.scale.setScalar(0.03);
 arrow.renderOrder = 4;
 pointer.add(arrow);
 scene.add(pointer);
-let beat = 0;
 
 // Invert the asymmetric projection at a chosen camera-space depth.
 function inView(object, view, x, y, depth) {

@@ -5,15 +5,15 @@ import { createTable, finish, initPhysics, rivalShot } from './physics.js';
 import { startStreak, playStreak, streakTurn, takeSteps } from './streak.js';
 import { finishDaily } from './daily.js';
 import { unlocked } from './collection.js';
-import { screens, face, soundFace, greet, lives, flyCoin, dailyTitle, announce, hintAt } from './screens.js';
+import { screens, face, soundFace, greet, stats, flyCoin, announce, hintAt } from './screens.js';
 import { YARDS } from './yards.js';
-import { startLevel, playLevel } from './levels.js';
+import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
 import { setCoin, setYard, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { celebrate, clash, feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { celebrate, clash, feet, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { ambience, audio, jolt, sound } from './sound.js';
@@ -93,31 +93,40 @@ const say = (text) => {
 };
 
 function showScore(coin = run?.coin) {
-  $('score').removeAttribute('aria-label');
-  if (streak) return lives(streak, prefs.streak);
-  if (lesson) {
-    $('score').textContent = 'Toca o queda a 20 cm o menos';
-    return;
+  if (lesson) return stats([]);
+  if (streak) {
+    return stats([
+      { label: 'Vidas', hearts: streak.lives },
+      { label: 'Seguidas', value: streak.wins, main: true },
+      { label: 'Récord', value: prefs.streak },
+    ]);
   }
   if (run) {
-    const { level, used } = run;
-    $('score').textContent = `Moneda ${coin + 1} de ${level.coins.length} · Tiros: ${level.throws - used}`;
-    return;
+    const left = run.level.throws - run.used;
+    return stats([
+      { label: 'Moneda', value: `${coin + 1} de ${run.level.coins.length}`, main: true },
+      { label: left === 1 ? 'Último tiro' : 'Tiros quedan', value: left, warn: left <= 1 },
+      { label: 'Puedes ganar', stars: reachable(run) },
+    ]);
   }
-  $('score').textContent = game.solo ? `${score} pts · Récord ${prefs.best}`
-    : `J1: ${game.scores[0]} · ${rival?.name ?? 'J2'}: ${game.scores[1]} / ${game.goal}`;
+  if (game.solo) return stats([{ label: 'Puntos', value: score, main: true }, { label: 'Récord', value: prefs.best }]);
+  stats([
+    { label: 'Jugador 1', value: game.scores[0], main: game.turn === 1 },
+    { label: 'Gana con', value: game.goal },
+    { label: name(2), value: game.scores[1], main: game.turn === 2, silver: true },
+  ]);
 }
 
 function showBoard() {
   $('turn').classList.toggle('silver', game.turn === 2);
-  $('goal').hidden = !run;
-  if (run) $('goal').textContent = run.level.need === 'touch' ? 'Toca la moneda' : 'Toca o queda a 20 cm o menos';
-  if (run) $('turn').textContent = day ? dailyTitle(day, prefs.daily) : YARDS[options.yard].name + ' · ' + run.level.name;
+  $('goal').hidden = !run && !lesson;
+  $('goal').textContent = run?.level.need === 'touch' ? 'Toca la moneda' : 'Toca o queda a 20 cm o menos';
+  if (run) $('turn').textContent = day ? 'Reto del día' : `Reto ${LEVELS.indexOf(run.level) + 1} · ${run.level.name}`;
   else if (lesson) $('turn').textContent = 'Aprende a jugar';
   else if (streak) $('turn').textContent = 'Racha · ' + YARDS[options.yard].name;
-  else if (game.solo) $('turn').textContent = 'Tu turno';
+  else if (game.solo) $('turn').textContent = 'Práctica';
   else if (game.winner) $('turn').textContent = `¡Ganó ${name(game.winner)}!`;
-  else $('turn').textContent = `${name(game.turn)} · ${game.turn === 1 ? 'cobre' : 'plata'}`;
+  else $('turn').textContent = `Turno de ${name(game.turn)}`;
   showScore();
   $('skip').hidden = !lesson;
   $('adjust').hidden = $('modes').hidden = !!lesson;
@@ -161,7 +170,7 @@ function reset(newRival, message, glide = false) {
   $('previous').hidden = previous === undefined;
   if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
   greet(bot && rival, 'start');
-  say(bot ? rival.name + ' prepara el tiro…' : message);
+  say(bot ? rival.name + ' prepara el tiro… Toca el patio para adelantar.' : message);
   showBoard();
   autoAim();
   endCloseUp();
@@ -254,7 +263,7 @@ function home() {
 
 function animateRival(dt) {
   if (!bot.shot) {
-    const deadline = performance.now() + 4;
+    const deadline = performance.now() + (bot.rush ? 10 : 4);
     let next;
     do next = bot.plan.next(); while (!next.done && performance.now() < deadline);
     if (!next.done) return;
@@ -264,6 +273,7 @@ function animateRival(dt) {
   }
   const { from, mark: aim, power } = bot.shot;
   bot.elapsed += dt;
+  if (bot.rush) bot.elapsed = bot.walk + 2;
   const t = bot.elapsed - bot.walk;
   for (const key of ['x', 'y', 'z']) setup.from[key] = THREE.MathUtils.lerp(bot.from[key], from[key], Math.min(1, bot.elapsed / bot.walk));
   if (t <= dt) showDistance();
@@ -392,9 +402,11 @@ function record(owned, kind, captured, target = game.target) {
   }
 }
 
-// Only once the coin has bounced: a stray second tap must not swallow the throw.
+// Each tap ends one wait: the rival getting ready, or the coin in the air. A stray second tap right after throwing does not count.
+const waiting = () => state.phase === 'fly' || (bot && state.phase === 'aim');
 function skip() {
-  if (state.phase === 'fly' && (table.shot.wall || table.shot.invalid)) state.skip = true;
+  if (state.phase !== 'fly') bot.rush = true;
+  else if (table.shot.time > 0.3) state.skip = true;
 }
 
 function nextTurn() {
@@ -669,7 +681,7 @@ const lift = (e) => {
 
 canvas.addEventListener('pointerdown', (e) => {
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  tap = state.phase === 'fly' && !e.button && fingers.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  tap = waiting() && !e.button && fingers.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
   if (fingers.size === 2) {
     canvas.setPointerCapture(e.pointerId);
     if (drag) {
@@ -819,7 +831,7 @@ function onKey(e) {
   if (!step && e.key !== ' ' && e.key !== 'Escape') return;
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
-  if (state.phase === 'fly' && e.key === ' ' && !e.repeat) return skip();
+  if (waiting() && e.key === ' ') return e.repeat ? undefined : skip();
   if (bot) return;
   if (fixed() && step && (state.phase !== 'aim' || throwing())) return;
   if (step && !e.shiftKey && !fixed()) {
@@ -1155,7 +1167,8 @@ function frame(now) {
   drawFocus();
   if (state.charging) state.power = Math.min(1, state.power + dt / 1.5);
   if (state.phase === 'fly') {
-    if (state.skip) {
+    // The bounce is always seen; what is skipped is the wait after it.
+    if (state.skip && (table.shot.wall || table.shot.invalid)) {
       // A few milliseconds per frame: a slow phone speeds the coin up instead of freezing.
       const end = performance.now() + 8;
       const { touch } = table.shot;
@@ -1188,7 +1201,7 @@ function frame(now) {
 
   const aiming = state.phase === 'aim';
   feet.visible = aiming;
-  feet.children[0].material.opacity = fixed() ? 0.55 : 1; // fainter when they cannot be dragged
+  showSteps(!fixed() && !bot, !game.spot, throwing() && drag?.kind !== 'feet', calm.matches);
   pointer.visible = aiming && Boolean(table.rival);
   if (pointer.visible) pointer.position.set(target.position.x, 0, target.position.z);
   feet.position.x = setup.from.x;

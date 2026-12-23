@@ -74,12 +74,8 @@ export function hintAt(x, y) {
   hint.style.top = Math.max(0, Math.min(y - 15, canvas.clientHeight - 32)) + 'px';
 }
 
-export function dailyTitle(day, daily) {
-  return shortDay(day) + ' · ' + days(daily, day) + ' · ' + stars(daily.last === day ? daily.stars : 0);
-}
-
 export function flyCoin(id, x, y) {
-  const dest = $('score').getBoundingClientRect();
+  const dest = ($('score').querySelector('.main') ?? $('score')).getBoundingClientRect();
   const prize = $('prize');
   prize.src = coinImage(id);
   prize.animate([
@@ -89,11 +85,30 @@ export function flyCoin(id, x, y) {
   ], { duration: 700, easing: 'ease-in', delay: 150 });
 }
 
-export function lives(streak, best) {
-  const el = $('score');
-  el.innerHTML = ICONS.vida.repeat(streak.lives);
-  el.append(' ' + streak.wins + ' en fila · Récord ' + best);
-  el.setAttribute('aria-label', streak.lives + (streak.lives === 1 ? ' vida. ' : ' vidas. ') + el.textContent);
+/** The score bar: one box per number, always with its name. The main one is what the player is after. */
+export function stats(items) {
+  const bar = $('score');
+  const same = items.map(i => i.label).join() === [...bar.children].map(el => el.lastChild.textContent).join();
+  if (!same) bar.replaceChildren(...items.map(() => document.createElement('span')));
+  items.forEach(({ label, value, hearts, stars: count, main, warn, silver }, i) => {
+    const el = bar.children[i];
+    const before = el.firstChild?.dataset.value;
+    const now = String(value ?? hearts ?? count);
+    el.className = [main && 'main', warn && 'warn', silver && 'silver'].filter(Boolean).join(' ');
+    if (before === now) return;
+    el.replaceChildren();
+    const number = add(el, 'b', count === undefined ? now : stars(count));
+    number.dataset.value = now;
+    if (hearts !== undefined) number.innerHTML = [0, 1, 2].map(n => n < hearts ? ICONS.vida : ICONS.vida.replace('<svg', '<svg class="lost"')).join('');
+    if (value === undefined) {
+      number.setAttribute('role', 'img');
+      number.setAttribute('aria-label', now + ' de 3');
+    }
+    add(el, 'small', label);
+    if (before !== undefined && same && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      number.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
+    }
+  });
 }
 
 function add(parent, tag, text = '') {
@@ -154,10 +169,10 @@ export function screens(prefs, start, home, toggleSound, leave) {
     choices.className = 'home';
     const next = upcoming();
     const resume = next ? () => level(next) : levels;
-    const main = button(choices, prefs.tutorial ? 'Seguir' : 'Aprende a jugar',
+    const main = button(choices, prefs.tutorial ? 'Seguir los retos' : 'Aprende a jugar',
       prefs.tutorial ? resume : tutorial, 'launch');
     main.className = 'primary';
-    add(main, 'span', prefs.tutorial ? next?.name ?? 'Todos los retos' : 'Un tiro y listo');
+    add(main, 'span', prefs.tutorial ? next ? `Reto ${LEVELS.indexOf(next) + 1} de ${LEVELS.length} · ${next.name}` : 'Todos superados' : 'Un tiro y listo');
     const coin = image(main, coinImage(prefs.coin), COINS.find(c => c.id === prefs.coin).name);
     main.prepend(coin);
     function tile(id, icon, title, detail, action) {
@@ -177,7 +192,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
       dayTimer = setTimeout(refreshDay, midnight - Date.now() + 100);
       const current = today();
       const done = prefs.daily.last === current;
-      challenge.lastChild.textContent = (done ? stars(prefs.daily.stars) : 'Pendiente') + ' · ' + days(prefs.daily, current);
+      challenge.lastChild.textContent = (done ? stars(prefs.daily.stars) : 'Pendiente hoy') + (days(prefs.daily, current) === '0 días' ? '' : ' · ' + days(prefs.daily, current));
     }
     refreshDay();
     document.onvisibilitychange = () => { if (!document.hidden) refreshDay(); }; // timers sleep with the device
@@ -241,7 +256,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
   function levels() {
     page('Retos', true);
     const next = LEVELS.find(l => open(l) && !prefs.progress[l.id]);
-    if (next) button(choices, `Seguir: ${next.name}`, () => level(next), 'continue');
+    if (next) button(choices, `Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue');
     const map = add(choices, 'div');
     map.className = 'map';
     for (const [id, yard] of yards) {
@@ -296,7 +311,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
   function learned() {
     page('¡Ya sabes jugar!');
     add(choices, 'p', 'Rebota en la pared y toca la moneda o queda a 20 cm o menos. Para afinar, toca la pared antes de jalar.');
-    button(choices, 'Seguir', () => level(upcoming() ?? LEVELS[0])).className = 'primary';
+    button(choices, 'Jugar los retos', () => level(upcoming() ?? LEVELS[0])).className = 'primary';
   }
   function result(run, date) {
     page(run.won ? '¡Lo lograste!' : '¡Otro intento!');
