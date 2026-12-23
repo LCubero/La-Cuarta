@@ -327,7 +327,7 @@ function updateResult() {
   if (!bot) record(owned, game.kind, game.award > 0, target);
   else if (game.award) cheer();
   if (rival) greet(rival, game.winner ? game.winner === 1 ? 'lose' : 'win' : game.award ? 'good' : game.kind === 'opened' ? 'start' : 'miss');
-  const award = `+${game.award} pts${extra.length ? `: ${extra.join(', ')}` : ''}.`;
+  const award = `+${game.award} ${game.award === 1 ? 'pt' : 'pts'}${extra.length ? `: ${extra.join(', ')}` : ''}.`;
   if (game.winner) say(`¡${name(game.winner)} gana el duelo! ${award}`);
   else if (game.award) say(game.solo ? `${result} ${award}` : `${name(state.shooter)} gana por ${game.kind === 'touch' ? 'toque' : 'cuarta'} ${award}`);
   else say(won && (s.touch || game.kind === 'cuarta') ? `${result} Ya ganaste esta moneda.` : result);
