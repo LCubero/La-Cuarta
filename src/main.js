@@ -1204,7 +1204,8 @@ function frame(now) {
   const aiming = state.phase === 'aim';
   feet.visible = aiming;
   showSteps(!fixed() && !bot, !game.spot, throwing() && drag?.kind !== 'feet', calm.matches);
-  pointer.visible = aiming && Boolean(table.rival);
+  // It goes away as soon as the throw begins: from there on the eyes are on the aim.
+  pointer.visible = aiming && Boolean(table.rival) && (!throwing() || ['feet', 'mark'].includes(drag?.kind));
   if (pointer.visible) pointer.position.set(target.position.x, 0, target.position.z);
   feet.position.x = setup.from.x;
   feet.position.z = setup.from.z;

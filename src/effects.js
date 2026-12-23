@@ -86,28 +86,24 @@ export function showSteps(free, deep, busy, calm) {
 }
 scene.add(feet);
 
-/** A map pin over the coin to reach. Not an arrow: yellow arrows mean that something can be moved. The coin is only a few pixels wide from afar. The caller sets position. */
+/** Lights the floor around the coin to reach, which is only a few pixels wide from afar. The caller sets position. */
 export const pointer = new THREE.Group();
-const arrow = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: paint(64, (g) => {
-    const shape = new Path2D('M32 58 C26 46 13 38 13 24 A19 19 0 0 1 51 24 C51 38 38 46 32 58 Z');
-    g.lineJoin = 'round';
-    g.lineWidth = 8;
-    g.strokeStyle = '#14181d';
-    g.stroke(shape);
-    g.fillStyle = '#ffffff';
-    g.fill(shape);
-    g.fillStyle = '#d3352b';
-    g.beginPath();
-    g.arc(32, 24, 9, 0, 2 * Math.PI);
-    g.fill();
-  }),
-  sizeAttenuation: false, depthTest: false, depthWrite: false,
-}));
-arrow.center.set(0.5, 0);
-arrow.scale.setScalar(0.03);
-arrow.renderOrder = 4;
-pointer.add(arrow);
+const glow = chalk(2 * (CUARTA + COIN.radius), (g) => {
+  const light = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  light.addColorStop(0.12, '#ffe39a00'); // the coin itself stays on the bare floor
+  light.addColorStop(0.45, '#ffe9ae73');
+  light.addColorStop(1, '#ffe9ae8c');
+  g.fillStyle = light;
+  g.beginPath();
+  g.arc(256, 256, 256, 0, 2 * Math.PI);
+  g.fill();
+});
+// A ring that closes in on the coin, again and again.
+const ripple = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 48),
+  new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, depthWrite: false }));
+ripple.rotation.x = -Math.PI / 2;
+ripple.position.y = 0.001;
+pointer.add(glow, ripple);
 scene.add(pointer);
 
 // Invert the asymmetric projection at a chosen camera-space depth.
@@ -330,11 +326,10 @@ function stars(dt, calm) {
 export function updateEffects(dt, calm) {
   stars(dt, calm);
   beat += dt;
-  // Close to the wall the pin would cover the wall point: there it hangs below the coin, over the floor.
-  const below = pointer.position.z < 0.3;
-  const hop = calm ? 0 : 0.012 * Math.abs(Math.sin(beat * 3));
-  arrow.material.rotation = below ? Math.PI : 0;
-  arrow.position.set(0, below ? 0 : 0.03 + hop, below ? 0.05 + hop : 0);
+  const turn = calm ? 0 : (beat * 0.7) % 1;
+  ripple.visible = !calm;
+  ripple.scale.setScalar((CUARTA + COIN.radius) * (1 - 0.85 * turn));
+  ripple.material.opacity = 0.9 * Math.sin(Math.PI * turn);
   if (tag.visible) {
     reveal = calm ? 1 : Math.min(1, reveal + dt * 7);
     hand.material.opacity = tail.material.opacity = tag.material.opacity = reveal;
