@@ -22,6 +22,7 @@ function settings(value) {
   }
   const awards = Array.isArray(value?.awards) ? value.awards : [];
   const throws = count(value?.counts?.throws);
+  const wins = Math.min(throws, count(value?.counts?.wins));
   const records = {
     progress,
     awards: AWARDS.map(a => a.id).filter(id => awards.includes(id)),
@@ -31,8 +32,8 @@ function settings(value) {
   return {
     ...records,
     coin: unlocked(records).includes(value?.coin) ? value.coin : 'cuarta',
-    tutorial: value?.tutorial === true,
-    counts: { throws, wins: Math.min(throws, count(value?.counts?.wins)) },
+    tutorial: value?.tutorial === true || wins > 0, // who has won already knows how
+    counts: { throws, wins },
     rival: RIVALS.some(r => r.id === value?.rival) ? value.rival : null,
     mode: value?.mode === 'duel' ? 'duel' : 'practice',
     control: value?.control === 'flick' ? 'flick' : 'aim',

@@ -76,3 +76,8 @@ test('the later day wins, and the better stars of the same day', () => {
   save({ ...load(storage), daily: { last: '2026-12-23', stars: 1, streak: 3, best: 5 } }, storage);
   expect(load(storage).daily.last).toBe('2026-12-23');
 });
+
+test('whoever has already won a coin does not need the tutorial', () => {
+  expect(load({ getItem: () => '{"counts":{"throws":9,"wins":1}}' }).tutorial).toBe(true);
+  expect(load({ getItem: () => '{"counts":{"throws":9,"wins":0}}' }).tutorial).toBe(false);
+});
