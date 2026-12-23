@@ -26,8 +26,6 @@
         <span id="score"></span>
       </div>
       <div class="zoom" role="group" aria-label="Vista">
-        <button id="left" type="button" aria-label="Mover la vista a la izquierda">←</button>
-        <button id="right" type="button" aria-label="Mover la vista a la derecha">→</button>
         <button id="out" type="button" aria-label="Alejar">−</button>
         <button id="in" type="button" aria-label="Acercar">+</button>
       </div>
@@ -36,16 +34,18 @@
     <main>
       <canvas id="view" tabindex="0" role="application" aria-label="Patio de juego" aria-describedby="status"></canvas>
       <div id="focus" aria-hidden="true" hidden><div class="target"></div><div id="ring"></div></div>
-      <div id="power" aria-hidden="true" hidden><div class="track"><div id="fill"></div></div><span id="percent"></span></div>
+      <div id="power" aria-hidden="true" hidden><div class="track"><div id="fill"></div><div id="previous" hidden></div></div><span id="percent"></span></div>
     </main>
 
     <footer>
       <p id="status" role="status">Cargando…</p>
-      <fieldset class="modes">
-        <legend>Control</legend>
-        <label><input type="radio" name="mode" value="aim" checked /><span>A · Marcar y jalar</span></label>
-        <label><input type="radio" name="mode" value="flick" /><span>B · Deslizar</span></label>
-      </fieldset>
+      <div id="walk" role="group" aria-label="Caminar">
+        <button id="left" aria-label="Caminar a la izquierda">←</button>
+        <button id="closer" aria-label="Caminar hacia la pared">↑</button>
+        <button id="further" aria-label="Alejarte de la pared">↓</button>
+        <button id="right" aria-label="Caminar a la derecha">→</button>
+        <span id="distance"></span>
+      </div>
       <div class="actions">
         <button id="adjust" type="button" aria-haspopup="dialog">Ajustar</button>
         <button id="again" type="button" disabled>Repetir</button>
@@ -53,8 +53,12 @@
       </div>
     </footer>
     <dialog id="settings" aria-label="Ajustar">
+      <fieldset class="modes">
+        <legend>Control</legend>
+        <label><input type="radio" name="mode" value="aim" checked /><span>A · Marcar y jalar</span></label>
+        <label><input type="radio" name="mode" value="flick" /><span>B · Deslizar</span></label>
+      </fieldset>
       <div class="tune" id="tune">
-      <label id="row-dist"><span>Distancia <output id="out-dist"></output></span><input id="dist" type="range" min="1.5" max="3.5" step="0.1" value="2.5" /></label>
       <label id="row-hand"><span>Altura <output id="out-hand"></output></span><input id="hand" type="range" min="0.5" max="1.5" step="0.05" value="1" /></label>
       <label id="row-tilt"><span>Inclinación <output id="out-tilt"></output></span><input id="tilt" type="range" min="-90" max="90" step="5" value="0" /></label>
       </div>
@@ -65,13 +69,15 @@
       <h2 id="guide-title">Cómo se juega</h2>
       <p>Pega primero en la pared. Toca la otra moneda (2 puntos) o queda a 20 cm o menos de su borde (1 punto).</p>
       <p><b>Práctica:</b> apunta a la moneda de plata. Repite cuanto quieras; cada moneda da puntos una sola vez. Nueva cambia el objetivo.</p>
-      <p><b>Duelo:</b> comparte el dispositivo. El sorteo decide quién abre. Elige la distancia en Ajustar y el lado con el gesto. Deja tu moneda difícil de alcanzar. Los dos tiran desde ese lugar.</p>
+      <p><b>Duelo:</b> comparte el dispositivo. El sorteo decide quién abre. Si abres, fija la distancia para la ronda. Cada uno elige su lado.</p>
       <p>Si fallas, tu moneda queda como objetivo. Si sales del patio, pierdes el turno y se conserva el lugar del objetivo. Sin pared primero o si no se detiene, repite. Alternen la apertura en cada ronda. Gana quien llegue a 10. Cambiar de modo termina el duelo.</p>
-      <p><b>A:</b> marca la pared, jala desde el piso y suelta. En tiros difíciles, espera el aro verde. Sube para cancelar.</p>
-      <p><b>B:</b> desliza desde el piso hacia la pared. Más rapidez da más fuerza.</p>
+      <p><b>Camina</b> con las flechas del patio. Mantén pulsada una para seguir. Las huellas indican tu posición. Elige A o B en Ajustar.</p>
+      <p><b>A:</b> marca la pared, jala desde el piso y suelta. Jala de lado para moverte. En tiros difíciles, espera el aro verde. Sube para cancelar.</p>
+      <p><b>B:</b> desliza desde el piso hacia la pared. Más rapidez da más fuerza. Tiras desde donde estás.</p>
+      <p>La raya blanca marca tu fuerza anterior. El polvo señala los golpes y la mano mide la cuarta.</p>
       <p>Gana un punto extra por cada dificultad: distancia de 6 pasos (3 m) o más, lado a 50 cm o más del centro y objetivo a 80 cm o más de la pared.</p>
-      <p><b>Vista:</b> usa dos dedos o la rueda para acercar. Mueve la vista con dos dedos o el botón derecho.</p>
-      <p><b>Teclado:</b> selecciona el patio con Tab. Apunta con las flechas, cambia de lado con Mayús + ← o →. Mantén espacio para cargar y suelta. Si aparece el aro, pulsa espacio cuando cierre. Esc cancela. Usa + y − para el zoom y P para pausar.</p>
+      <p><b>Vista:</b> usa dos dedos o la rueda para acercar. Mueve la vista con dos dedos, el botón derecho o Mayús + rueda.</p>
+      <p><b>Teclado:</b> selecciona el patio con Tab. Apunta con las flechas, camina con Mayús + flechas. Mantén espacio para cargar y suelta. Si aparece el aro, pulsa espacio cuando cierre. Esc cancela. Usa + y − para el zoom y P para pausar.</p>
       <form method="dialog"><button>Entendido</button></form>
     </dialog>
     <script type="module" src="./main.js"></script>

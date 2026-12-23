@@ -18,10 +18,10 @@ export function play(game, shot, coin, from) {
   const other = 3 - turn;
   if (!target) {
     if (kind === 'left') return { ...next, starter: other, turn: other };
-    return { ...next, kind: 'opened', turn: other, target: coin, spot: { x: from.x, z: from.z } };
+    return { ...next, kind: 'opened', turn: other, target: coin, spot: { z: from.z } };
   }
 
-  const award = game.paid ? 0 : points(kind, bonuses(game.spot ?? from, target.p));
+  const award = game.paid ? 0 : points(kind, bonuses(from, target.p));
   if (!award) {
     if (game.solo) return next;
     return { ...next, turn: other, target: kind === 'left' ? target : coin };

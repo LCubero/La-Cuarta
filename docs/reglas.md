@@ -6,7 +6,7 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 
 | # | Regla | Origen |
 |---|---|---|
-| 1 | El primero elige desde dónde se tira y todos tiran desde ahí. | Combinación: la UCR documenta una distancia común; Luis Diego recuerda distancia libre |
+| 1 | Quien abre elige la distancia a la pared para toda la ronda. Cada jugador puede moverse libremente a los lados. | Combinación: la UCR documenta una distancia común; Luis Diego recuerda distancia libre. Movimiento lateral: regla de la casa solicitada por Luis Diego el 22 de diciembre de 2026 |
 | 2 | El primero intenta dejar su moneda difícil de alcanzar. | Recuerdo de Luis Diego |
 | 3 | La moneda debe pegar en la pared. Si no, se repite el tiro. | Documentado [1] |
 | 4 | Se lanza una moneda por turno. | Documentado [1] |
@@ -17,8 +17,8 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 | 9 | Si la moneda se sale del patio, se pierde el tiro. | Regla de la casa |
 | 10 | Inicia quien gana un sorteo; después se alternan. | Regla de la casa |
 | 11 | Los tiros ganados dan puntos: 1 a una cuarta, 2 por tocar, y +1 por cada dificultad. | Regla de la casa |
-| 12 | En duelo, cada jugador tiene una moneda. Si falla, deja la suya como objetivo y el rival recoge la propia para tirar. Si sale del patio, el rival tira y la moneda del que salió ocupa el lugar del objetivo. | Regla de la casa |
-| 13 | La primera moneda de la ronda no da puntos: fija el objetivo y el lugar de lanzamiento. Si sale del patio, abre el otro jugador. | Regla de la casa |
+| 12 | En duelo, cada jugador tiene una moneda y retoma su última posición lateral en cada turno. El bono por costado depende de dónde tira cada uno. Si falla, deja la suya como objetivo y el rival recoge la propia para tirar. Si sale del patio, el rival tira y la moneda del que salió ocupa el lugar del objetivo. | Regla de la casa |
+| 13 | La primera moneda de la ronda no da puntos: fija el objetivo y la distancia a la pared, no el costado. Si sale del patio, abre el otro jugador. | Regla de la casa |
 | 14 | Gana el duelo quien llegue a 10 puntos o más. | Regla de la casa |
 
 ## Cómo se aplican

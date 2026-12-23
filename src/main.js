@@ -1,9 +1,11 @@
 // Input, camera and turn flow. Rules live in match.js and shot.js, physics in physics.js, looks in scene.js.
 import * as THREE from 'three';
-import { COIN, FROM, MARK, SIDE, TILT, aimedVelocity, arcPoint, bonuses, clamp, focusOpen, launch, panBy, pullPower, sideAt, swipeThrow, zoomAt } from './shot.js';
+import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, bonuses, clamp, focusOpen, launch, panBy, pullPower, swipeThrow, zoomAt } from './shot.js';
 import { createTable, initPhysics, rivalShot } from './physics.js';
 import { arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
+import { walk, pullSide } from './walk.js';
+import { feet, holdCoin, measure, puff, updateEffects } from './effects.js';
 import { duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { audio, sound } from './sound.js';
@@ -17,7 +19,7 @@ const prefs = load();
 let game;
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
-const instruction = () => state.mode === 'aim' ? 'Marca la pared, jala desde el piso y suelta.' : 'Desliza desde el piso hacia la pared.';
+const instruction = () => state.mode === 'aim' ? 'Camina con las flechas. Marca la pared, jala desde el piso y suelta.' : 'Camina con las flechas. Desliza del piso a la pared.';
 const RESULTS = {
   opened: () => 'Ahí quedó la moneda.',
   touch: () => '¡La tocaste!',
@@ -39,6 +41,10 @@ const HOLD_S = 2.5; // a duel shows where the coin landed before the next turn
 const mark = { x: 0, y: 0.6 };
 const setup = { from: { ...FROM }, tilt: TILT };
 
+const sides = [0, 0];
+const strengths = new Map();
+const playerKey = () => game.solo ? 'practice' : game.turn;
+const walking = new Map();
 let table;
 let drag = null;
 
@@ -65,17 +71,26 @@ function showBoard() {
   $('next').disabled = false;
   $('next').hidden = !game.solo && !game.winner;
   $('next').textContent = game.solo ? 'Nueva' : 'Otra partida';
-  $('dist').disabled = Boolean(game.spot);
+  for (const button of $('walk').querySelectorAll('button')) {
+    button.disabled = state.phase !== 'aim' || (game.spot && ['closer', 'further'].includes(button.id));
+  }
   $('adjust').disabled = Boolean(game.winner);
-  if (game.spot) Object.assign(setup.from, game.spot);
+  if (!game.solo && state.phase === 'aim') setup.from.x = sides[game.turn - 1];
+  if (game.spot) setup.from.z = game.spot.z;
+  showDistance();
 }
 
 function reset(newRival, message = instruction()) {
   if (newRival) game = practice(rivalShot(Math.random), score);
+  walking.clear();
+  measure(null);
   table?.free();
   table = createTable(game.target);
   Object.assign(state, { phase: 'aim', power: 0, charging: false, focus: null, hold: 0 });
   drag = null;
+  const previous = strengths.get(playerKey());
+  $('previous').hidden = previous === undefined;
+  if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
   say(message);
   showBoard();
   endCloseUp();
@@ -85,8 +100,11 @@ function reset(newRival, message = instruction()) {
 function start() {
   if (prefs.mode === 'practice') reset(true);
   else {
+    sides.fill(0);
+    strengths.delete(1);
+    strengths.delete(2);
     game = duel(Math.random());
-    reset(false, `El jugador ${game.turn} ganó el sorteo. Ajusta la distancia y abre.`);
+    reset(false, `El jugador ${game.turn} ganó el sorteo. Camina y abre.`);
   }
 }
 
@@ -94,6 +112,10 @@ function throwCoin(vel) {
   state.charging = false;
   state.phase = 'fly';
   state.shooter = game.turn;
+  walking.clear();
+  for (const button of $('walk').querySelectorAll('button')) button.disabled = true;
+  strengths.set(playerKey(), state.power);
+  if (!game.solo) sides[game.turn - 1] = setup.from.x;
   debt = 0;
   $('adjust').disabled = true;
   $('next').disabled = !game.solo;
@@ -112,6 +134,9 @@ function updateResult() {
   const s = table.shot;
   if (!s.done) return void (s.invalid ? say(RESULTS.repeat()) : s.touch && say(RESULTS.touch()));
   state.phase = 'done';
+  if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
+    measure(table.coin.now.p, table.rival.now.p, s.gap);
+  }
   const extra = bonuses(setup.from, game.target?.p ?? { z: 0 });
   const won = game.paid;
   game = play(game, s, table.coin.now, setup.from);
@@ -146,13 +171,7 @@ const back = new THREE.Vector3();
 const right = new THREE.Vector3();
 const up = new THREE.Vector3();
 const point = new THREE.Vector3();
-// Corners that must stay visible while aiming, before any zoom.
-const AREA = [-1, 1].flatMap((s) => [
-  new THREE.Vector3(s * 0.65, 1.5, 0),
-  new THREE.Vector3(s * 0.7, 0, 0),
-  new THREE.Vector3(s * 0.7, 0, 1.5),
-]);
-
+const corner = new THREE.Vector3();
 function frameCamera(jump) {
   const flying = state.phase === 'fly' || state.phase === 'done';
   const close = flying && table.shot.wall && (!calm.matches || state.phase === 'done');
@@ -161,27 +180,33 @@ function frameCamera(jump) {
     // Move closer instead of enlarging the coin: frame both coins.
     const a = table.coin.now.p;
     const b = table.rival?.now.p ?? a;
-    const span = Math.hypot(a.x - b.x, a.z - b.z) + 0.3 + a.y;
+    const span = Math.max(0.64, Math.hypot(a.x - b.x, a.z - b.z) + 0.3) + a.y;
     const d = span / (2 * tan(40) * Math.min(1, camera.aspect));
     lookGoal.set((a.x + b.x) / 2, a.y / 2, (a.z + b.z) / 2);
     eyeGoal.set(lookGoal.x, lookGoal.y + d * 0.8, lookGoal.z + d * 0.6);
   } else {
-    // Back away until the whole target area fits, whatever the screen shape.
-    // The view turns part of the way with the thrower, more on narrow screens, to keep the throw in sight.
-    lookGoal.set(0, 0.45, 0.35);
-    const ty = tan(40) * 0.96;
-    const tx = ty * camera.aspect;
-    const yaw = Math.atan2(setup.from.x, setup.from.z) * clamp(1.1 - camera.aspect * 0.4, 0.2, 0.8);
+    const { x, z } = setup.from;
+    // Turn only as much as a narrow screen needs to keep the target in sight.
+    const yaw = x * clamp(0.16 - camera.aspect * 0.07, 0.03, 0.13);
+    const target = game?.target?.p;
+    lookGoal.set(x * 0.56, 0.36, Math.max(z, target?.z ?? 0) * 0.68);
     back.set(Math.sin(yaw) * Math.cos(PITCH), Math.sin(PITCH), Math.cos(yaw) * Math.cos(PITCH));
     right.set(Math.cos(yaw), 0, -Math.sin(yaw));
     up.crossVectors(back, right);
-    let d = 1;
-    const fits = (corner) => {
+    // Minimum setback along the viewing axis for each point to fit the frustum.
+    const ty = tan(40) * 0.91;
+    const tx = ty * camera.aspect;
+    // Reserve the bottom band for the coin in hand.
+    const setback = (corner, margin = 0) => {
       const v = point.copy(corner).sub(lookGoal);
-      const depth = d - v.dot(back);
-      return Math.abs(v.dot(right)) < depth * tx && Math.abs(v.dot(up)) < depth * ty;
+      const y = v.dot(up);
+      return v.dot(back) + Math.max((Math.abs(v.dot(right)) + margin) / tx, Math.abs(y) / (y < 0 ? ty * 0.55 : ty));
     };
-    while (d < 12 && (!AREA.every(fits) || (game?.target && !fits(game.target.p)))) d += 0.02;
+    const d = Math.max(
+      setback(corner.set(x - 0.23, 0, z + 0.18)), setback(corner.set(x + 0.23, 0, z + 0.18)),
+      setback(corner.set(-0.65, 1.5, 0)), setback(corner.set(0.65, 1.5, 0)),
+      target ? setback(target, 0.23) : 0,
+    );
     eyeGoal.copy(lookGoal).addScaledVector(back, d);
   }
   if (jump || calm.matches) {
@@ -229,6 +254,7 @@ function resize() {
   // Resizing clears the canvas, and a paused game draws no more frames.
   if (paused) {
     camera.lookAt(look);
+    if (state.phase === 'aim') holdCoin(game.turn === 1 ? mine : theirs, camera, state.power);
     renderer.render(scene, camera);
   }
 }
@@ -243,12 +269,63 @@ function wallPoint(e) {
   return ray.ray.intersectPlane(wallPlane, point);
 }
 
-// Throw from where the finger is.
-function moveHand(e) {
-  const r = canvas.getBoundingClientRect();
-  if (game.spot) return;
-  setup.from.x = sideAt((e.clientX - r.left) / r.width);
+function showDistance() {
+  const { z } = setup.from;
+  $('distance').textContent = `${(z / STEP).toLocaleString('es-CR', { maximumFractionDigits: 1 })} pasos\n${num(z, 2)} m`;
 }
+
+const walkKeys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'closer', ArrowDown: 'further' };
+const directions = {
+  left: [-1, 0], right: [1, 0], closer: [0, -1], further: [0, 1],
+};
+function stride(dx, dz) {
+  const before = setup.from;
+  setup.from = walk(before, dx, dz, game.spot);
+  if (before.z !== setup.from.z) showDistance();
+  if (drag?.kind === 'pull') {
+    drag.side += setup.from.x - before.x;
+    refreshPull();
+  } else if (state.focus !== null && !isHard()) {
+    Object.assign(state, { power: 0, focus: null });
+    say('Tiro sencillo: mantén espacio para cargar.');
+  }
+}
+
+function refreshPull() {
+  if (!state.power || !isHard()) state.focus = null;
+  else state.focus ??= 0;
+  const ready = state.focus === null ? 'Suelta para tirar.' : `Bono +${bonuses(setup.from, game.target?.p ?? { z: 0 }).length}: suelta con el aro cerrado.`;
+  say(state.power ? `${ready} Sube para cancelar.` : 'Jala más hacia abajo para tirar.');
+}
+
+function beginWalk(id, direction) {
+  if (paused || tuning() || state.phase !== 'aim' || walking.has(id)) return;
+  const [x, z] = directions[direction];
+  if (game.spot && z) return;
+  walking.set(id, [x, z]);
+  stride(x * 0.06, z * 0.06);
+}
+
+for (const direction of Object.keys(directions)) {
+  const button = $(direction);
+  button.onpointerdown = e => {
+    if (e.button) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    beginWalk(e.pointerId, direction);
+  };
+  button.onpointerup = button.onpointercancel = button.onlostpointercapture = e => walking.delete(e.pointerId);
+  button.onclick = e => {
+    if (e.detail) return;
+    beginWalk(direction, direction);
+    walking.delete(direction);
+  };
+}
+window.addEventListener('blur', () => walking.clear());
+document.addEventListener('keyup', e => {
+  walking.delete(e.key);
+  if (e.key === 'Shift') for (const key of Object.keys(walkKeys)) walking.delete(key);
+});
 
 function moveMark(x, y) {
   mark.x = clamp(x, -MARK.x, MARK.x);
@@ -296,9 +373,8 @@ canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
   const hit = wallPoint(e);
   const kind = state.mode === 'flick' ? 'swipe' : hit && hit.y > 0 ? 'mark' : 'pull';
-  drag = { id: e.pointerId, kind, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
+  drag = { id: e.pointerId, kind, side: setup.from.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   if (kind === 'mark') moveMark(hit.x, hit.y);
-  else moveHand(e);
 });
 
 canvas.addEventListener('pointermove', (e) => {
@@ -322,17 +398,12 @@ canvas.addEventListener('pointermove', (e) => {
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
   } else if (drag.kind === 'pull') {
-    moveHand(e);
+    setup.from.x = pullSide(drag.side, drag.trail[0].x, e.clientX, canvas.clientWidth);
     state.power = pullPower((e.clientY - drag.y) / canvas.clientHeight);
     drag.x = e.clientX;
     drag.now = e.clientY;
-    // The ring starts once there is strength to throw with, and only for a hard shot.
-    if (!state.power || !isHard()) state.focus = null;
-    else state.focus ??= 0;
-    const ready = state.focus === null ? 'Suelta para tirar.' : `Bono +${bonuses(setup.from, game.target?.p ?? { z: 0 }).length}: suelta con el aro cerrado.`;
-    say(state.power ? `${ready} Sube para cancelar.` : 'Jala más hacia abajo para tirar.');
+    refreshPull();
   } else {
-    // One gesture: it starts where you throw from and ends where the coin goes.
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
     drag.trail.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
@@ -350,8 +421,6 @@ canvas.addEventListener('wheel', (e) => {
   const pixels = e.deltaY * unit;
   zoom(Math.exp(-clamp(pixels, -200, 200) * 0.002), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
 }, { passive: false });
-$('left').addEventListener('click', () => pan(-0.2 / view.zoom));
-$('right').addEventListener('click', () => pan(0.2 / view.zoom));
 $('in').addEventListener('click', () => zoomStep(1.4));
 $('out').addEventListener('click', () => zoomStep(1 / 1.4));
 
@@ -392,6 +461,10 @@ canvas.addEventListener('keydown', (e) => {
   if (!step && e.key !== ' ' && e.key !== 'Escape') return;
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
+  if (step && e.shiftKey) {
+    if (!e.repeat) beginWalk(e.key, walkKeys[e.key]);
+    return;
+  }
   if (state.phase !== 'aim' || drag) return;
   if (e.key === 'Escape') cancel();
   else if (e.key === ' ') {
@@ -400,14 +473,6 @@ canvas.addEventListener('keydown', (e) => {
     state.power = 0;
     state.charging = true;
     say('Suelta espacio para tirar. Escape cancela.');
-  } else if (e.shiftKey) {
-    if (game.spot) return;
-    setup.from.x = clamp(setup.from.x + step[0] * 0.05, -SIDE, SIDE);
-    // Back in an easy place there is nothing to concentrate on: charge again.
-    if (state.focus !== null && !isHard()) {
-      Object.assign(state, { power: 0, focus: null });
-      say('Tiro sencillo: mantén espacio para cargar.');
-    }
   } else moveMark(mark.x + step[0] * 0.03, mark.y + step[1] * 0.03);
 });
 canvas.addEventListener('keyup', (e) => {
@@ -421,6 +486,7 @@ canvas.addEventListener('keyup', (e) => {
 
 function pause(on) {
   paused = on;
+  walking.clear();
   last = 0;
   if (on && drag) cancel();
   pinch = grab = null;
@@ -477,7 +543,6 @@ for (const input of document.getElementsByName('mode')) {
 const num = (v, digits) => v.toLocaleString('es-CR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const STEP = 0.5; // metres, docs/reglas.md
 const SLIDERS = {
-  dist: (v) => { setup.from.z = v; return `${(v / STEP).toLocaleString('es-CR', { maximumFractionDigits: 1 })} pasos (${num(v, 1)} m)`; },
   hand: (v) => { setup.from.y = v; return `${num(v, 2)} m`; },
   tilt: (v) => { setup.tilt = (v * Math.PI) / 180; return `${v}°`; },
 };
@@ -496,7 +561,10 @@ $('defaults').addEventListener('click', () => {
   readSliders();
   if (state.phase === 'done') reset(false);
 });
-$('adjust').onclick = () => $('settings').showModal();
+$('adjust').onclick = () => {
+  walking.clear();
+  $('settings').showModal();
+};
 readSliders();
 
 // --- Loop ------------------------------------------------------------------
@@ -544,14 +612,20 @@ function drawPower() {
 let last = 0;
 let debt = 0;
 function step() {
-  if (!prefs.sound || table.shot.done) return table.step();
+  if (table.shot.done) return table.step();
   const { wall, touch } = table.shot;
   const v = table.coin.body.linvel();
   table.step();
   const speed = Math.hypot(v.x, v.y, v.z);
-  if (!wall && table.shot.wall) sound('wall', speed);
-  if (!touch && table.shot.touch) sound('touch', speed);
-  if (v.y < -0.15 && table.coin.body.linvel().y >= 0 && table.coin.now.p.y < 0.02) sound('floor', -v.y);
+  if (!wall && table.shot.wall) {
+    puff(table.coin.now.p, 'wall', speed);
+    if (prefs.sound) sound('wall', speed);
+  }
+  if (prefs.sound && !touch && table.shot.touch) sound('touch', speed);
+  if (v.y < -0.15 && table.coin.body.linvel().y >= 0 && table.coin.now.p.y < 0.02) {
+    puff(table.coin.now.p, 'floor', -v.y);
+    if (prefs.sound) sound('floor', -v.y);
+  }
 }
 
 function frame(now) {
@@ -561,6 +635,15 @@ function frame(now) {
   const dt = !last ? 0 : Math.min((now - last) / 1000, 0.1);
   last = now;
 
+  if (walking.size) {
+    let dx = 0, dz = 0;
+    for (const [x, z] of walking.values()) {
+      dx += x;
+      dz += z;
+    }
+    const scale = 1.35 * dt / Math.max(1, Math.hypot(dx, dz));
+    stride(dx * scale, dz * scale);
+  }
   if (state.focus !== null) state.focus += dt;
   drawFocus();
   if (state.charging) state.power = Math.min(1, state.power + dt / 1.5);
@@ -575,10 +658,9 @@ function frame(now) {
   if (state.hold && (state.hold = Math.max(0, state.hold - dt)) === 0) nextTurn();
 
   const k = state.phase === 'fly' ? debt * table.hz : 1;
-  // The hand is behind the camera's lower edge: the coin enters the view when thrown.
   const player = table.coin ? state.shooter : game.turn;
   const [moving, target] = player === 1 ? [mine, theirs] : [theirs, mine];
-  moving.visible = Boolean(table.coin);
+  moving.visible = true;
   if (table.coin) place(moving, table.coin, k);
   target.visible = cuartaRing.visible = Boolean(table.rival);
   if (table.rival) {
@@ -587,6 +669,9 @@ function frame(now) {
   }
 
   const aiming = state.phase === 'aim';
+  feet.visible = aiming;
+  feet.position.x = setup.from.x;
+  feet.position.z = setup.from.z;
   const swiping = drag?.kind === 'swipe';
   markRing.visible = aiming && (state.mode === 'aim' || swiping || state.charging || document.activeElement === canvas);
   markRing.position.set(mark.x, mark.y, 0.003);
@@ -605,10 +690,12 @@ function frame(now) {
   drawPower();
 
   frameCamera(false);
-  const ease = 1 - Math.exp(-dt * 5);
+  const ease = 1 - Math.exp(-dt * (aiming ? 14 : 5));
   camera.position.lerp(eyeGoal, ease);
   look.lerp(lookGoal, ease);
   camera.lookAt(look);
+  if (aiming) holdCoin(moving, camera, state.power);
+  updateEffects(dt, calm.matches);
   renderer.render(scene, camera);
 
 }

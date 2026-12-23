@@ -11,20 +11,28 @@ test('draw chooses either starter', () => {
   expect(open.turn).toBe(1);
   expect(duel(0.8).turn).toBe(2);
 });
-test('opening leaves a target, locks the spot and scores nothing', () => {
-  expect(next).toMatchObject({ turn: 2, target: pose, spot: from, scores: [0, 0] });
+test('opening leaves a target, locks only distance and scores nothing', () => {
+  expect(next).toMatchObject({ turn: 2, target: pose, spot: { z: 3 }, scores: [0, 0] });
 });
 test.each([[0.199, 4], [0.2, 4], [0.201, 0]])('gap %s m decides the round with bonuses', (gap, award) => {
   const result = play(next, { ...shot, gap }, {}, from);
   expect(result.scores).toEqual([0, award]);
   expect(result.target === null).toBe(Boolean(award));
 });
+test('each player earns costado from their own side, not the opening side', () => {
+  expect(next.spot).toEqual({ z: 3 });
+  const center = { x: 0, z: 3 };
+  const win = { ...shot, gap: 0 };
+  expect(play(next, win, pose, center).award).toBe(3);
+  expect(play(play(open, shot, pose, center), win, pose, from).award).toBe(4);
+});
+
 test('touch wins even after separation', () => {
   expect(play(next, { ...shot, touch: true }, pose, from).scores).toEqual([0, 5]);
 });
 test('miss leaves the new coin and passes the turn', () => {
   const coin = { p: { z: 0.1 } };
-  expect(play(next, shot, coin, from)).toMatchObject({ target: coin, turn: 1, spot: from });
+  expect(play(next, shot, coin, from)).toMatchObject({ target: coin, turn: 1, spot: { z: 3 } });
 });
 test('starter alternates independently of winner and can pick another spot', () => {
   const missed = play(next, shot, pose, from);
