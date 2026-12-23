@@ -36,3 +36,5 @@ Este archivo registra los cambios completados en orden cronológico.
 - Cuando las monedas se tocan hay destello, onda y chispas, con un tintineo más lleno.
 - La vibración se activa o desactiva en Pausa, aparte del sonido, en los celulares que la permiten.
 - Accesibilidad: los ajustes tienen nombre para lectores de pantalla, todas las zonas de toque miden al menos 44 px y con letra muy grande los botones siguen al alcance.
+- El tutorial es un solo paso: jala y suelta hasta ganar una moneda.
+- La Racha y el Reto del día se pueden compartir, con un texto y el enlace del juego.
