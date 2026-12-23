@@ -127,7 +127,9 @@ function showBoard() {
   showDistance();
 }
 
-function reset(newRival, message = instruction(), glide = false) {
+function reset(newRival, message, glide = false) {
+  if (!lesson) state.mode = prefs.control;
+  message ??= instruction();
   clearEffects();
   if (newRival) game = practice(rivalShot(Math.random, options), score);
   walking.clear();
@@ -163,7 +165,7 @@ function start() {
     const glide = run.coin > 0 && (x !== setup.from.x || z !== setup.from.z);
     Object.assign(setup.from, { x, z });
     game = soloTarget(coin);
-    reset(false, instruction(), glide);
+    reset(false, undefined, glide);
   } else if (lesson || streak) {
     game = soloTarget(lesson ? { x: 0, z: 0.4 } : options.coin);
     reset(false);
@@ -853,12 +855,16 @@ $('help').onclick = () => {
 $('guide').onclose = () => { if (!document.hidden && !browsing()) pause(false); };
 // What another tab wins or chooses is known here at once, so this one never saves it away.
 window.addEventListener('storage', () => {
-  Object.assign(prefs, load());
+  Object.assign(prefs, load(), { mode: prefs.mode }); // each tab keeps the game it is playing
   showSound();
   audio(prefs.sound && !paused && !document.hidden);
   setCoin(1, prefs.coin);
   for (const input of document.getElementsByName('mode')) input.checked = input.value === prefs.control;
-  if (!lesson && !drag && !state.charging && state.focus === null) state.mode = prefs.control;
+  // In the middle of a throw the new control waits for the next one: see reset.
+  if (!lesson && state.mode !== prefs.control && state.phase === 'aim' && !drag && !state.charging && state.focus === null) {
+    state.mode = prefs.control;
+    if (game?.solo) say(instruction());
+  }
   if (browsing() && $('challenges')) ui.index();
 });
 function showSound() {
