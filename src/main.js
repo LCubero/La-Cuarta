@@ -8,7 +8,7 @@ import { walk, steer } from './walk.js';
 import { feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { duel, play, practice } from './match.js';
 import { load, save } from './store.js';
-import { audio, sound } from './sound.js';
+import { audio, jolt, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -145,7 +145,7 @@ function updateResult() {
   game = play(game, s, table.coin.now, setup.from);
   const result = RESULTS[game.kind](s);
   if (game.award) {
-    if (prefs.sound) sound('win', 5);
+    if (prefs.sound) sound(game.winner ? 'match' : game.kind === 'touch' ? 'touchWin' : 'win');
     if (game.solo) {
       score = game.scores[0];
       prefs.best = Math.max(prefs.best, score);
@@ -685,20 +685,23 @@ function drawPower() {
 
 let last = 0;
 let debt = 0;
+const heard = () => ({ player: state.shooter, pan: clamp((table.coin.now.p.x - setup.from.x) / 3, -0.7, 0.7) });
 function step() {
   if (table.shot.done) return table.step();
   const { wall, touch } = table.shot;
   const v = table.coin.body.linvel();
+  const w = table.coin.body.angvel();
   table.step();
   const speed = Math.hypot(v.x, v.y, v.z);
   if (!wall && table.shot.wall) {
     puff(table.coin.now.p, 'wall', speed);
-    if (prefs.sound) sound('wall', speed);
+    if (prefs.sound) sound('wall', speed, heard());
   }
-  if (prefs.sound && !touch && table.shot.touch) sound('touch', speed);
-  if (v.y < -0.15 && table.coin.body.linvel().y >= 0 && table.coin.now.p.y < 0.02) {
-    puff(table.coin.now.p, 'floor', -v.y);
-    if (prefs.sound) sound('floor', -v.y);
+  if (prefs.sound && !touch && table.shot.touch) sound('touch', speed, heard());
+  if (v.y < -0.15 && table.coin.body.linvel().y >= 0 && table.coin.now.p.y < 0.02) puff(table.coin.now.p, 'floor', -v.y);
+  if (prefs.sound && table.shot.wall && wall && table.coin.now.p.y < 0.02) {
+    const knock = jolt(v, w, table.coin.body);
+    if (knock > 0.12) sound('floor', knock, heard());
   }
 }
 

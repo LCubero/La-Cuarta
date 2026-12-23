@@ -20,3 +20,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - También se camina con W, A, S y D, y arrastrando las huellas. Escape cancela un tiro a medio jalar.
 - La moneda frena y se cae como debe: ya no rueda de canto durante varios segundos. Se midió contra una simulación más fina.
 - Una flecha señala la moneda rival, las rayas del patio suben por la pared, y jalar la moneda siempre tira, también con zoom.
+- Sonidos nuevos: la moneda tintinea y repiquetea según sus golpes, y al ganar suena una marimba.

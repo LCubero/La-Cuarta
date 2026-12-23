@@ -64,6 +64,15 @@ Fuentes: [Cross, 2018](https://doi.org/10.1088/1361-6404/aaaac9), solo el resume
 
 Encontradas pero no leídas: [Strzałko y otros, 2008](http://www.perlikowski.kdm.p.lodz.pl/papers/PR2008.pdf), la descarga falló; [Ma, Liu y otros, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4123768/), no se pudo extraer el texto; [Hamilton Caster](https://www.hamiltoncaster.com/Portals/0/blog/White%20Paper%20Rolling%20Resistance.pdf), acceso denegado.
 
+## Sonido
+
+Todo se genera en el navegador, sin archivos. Cada golpe suma un toque seco de la superficie y los tonos en que vibra una moneda.
+
+- Una moneda de 25 centavos de EE. UU. vibra desde unos 9,2 kHz, según el [informe del LLNL](https://st.llnl.gov/sites/default/files/inline-files/Mechanical_Waves_Sound_TechReport_1.pdf), consultado solo en el resultado de búsqueda. Por grosor entre radio al cuadrado, a la nuestra le tocan unos 8,2 kHz. La de cobre usa 7,8 y la de plata 8,5 para distinguir a cada jugador.
+- El repiqueteo final sale del movimiento simulado: suena cada golpe contra el piso, con su fuerza.
+- Ganar suena a marimba, con sus tonos en proporción 1 : 4 : 10 ([Princeton, 1999](https://soundlab.cs.princeton.edu/publications/1999_icmc_bar.pdf), consultado en el resultado de búsqueda). La melodía es propia.
+- Se midieron volumen y tonos, sin saturación. Si suena bonito lo decide Luis Diego. La alternativa es grabar monedas reales.
+
 ## Repetir
 
 `npm install` y luego `node research/physics/bench.mjs 1000`
