@@ -47,7 +47,7 @@ test('filters corrupt progress, counts and ids', () => {
 });
 
 test('saves earned stars, trophies, counts and the selected opponent', () => {
-  const settings = { ...defaults, progress: { 'barrio-1': 3 }, awards: ['first'], counts: { throws: 8, wins: 1 }, rival: 'luz' };
+  const settings = { ...defaults, tutorial: true, progress: { 'barrio-1': 3 }, awards: ['first'], counts: { throws: 8, wins: 1 }, rival: 'luz' };
   let raw;
   save(settings, { setItem: (_, value) => { raw = value; } });
   expect(load({ getItem: () => raw })).toEqual(settings);
