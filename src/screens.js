@@ -5,6 +5,9 @@ import { AWARDS } from './awards.js';
 
 const $ = id => document.getElementById(id);
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+// The open hand of the coin, thumb to little finger: the "cuarta".
+const COIN = '<svg viewBox="0 0 512 512" aria-hidden="true"><circle class="rim" cx="256" cy="256" r="250"/><circle class="face" cx="256" cy="256" r="212"/><path transform="translate(61 72) scale(.76)" d="M56 256Q56 230 91 243L168 270Q187 276 179 249L121 111C112 81 145 74 157 99L218 213Q227 227 228 205L218 53C216 21 256 20 258 52L273 202Q277 219 284 202L326 85C336 58 369 71 362 99L330 246Q327 264 345 258L430 239Q456 232 456 256Q456 269 439 277L364 327Q317 360 312 416Q251 436 190 416Q184 373 124 332L69 281Q56 270 56 256Z"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 function add(parent, tag, text = '') {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -34,6 +37,7 @@ export function screens(prefs, start, home, toggleSound) {
     menu.classList.toggle('wide', wide);
     $('back').hidden = title === 'La Cuarta';
     $('title').textContent = title;
+    choices.className = '';
     choices.replaceChildren();
     menu.scrollTop = 0;
     $('title').focus();
@@ -44,10 +48,15 @@ export function screens(prefs, start, home, toggleSound) {
   });
   function index() {
     page('La Cuarta');
+    choices.className = 'home';
+    const logo = add(choices, 'div');
+    logo.className = 'logo';
+    logo.innerHTML = COIN;
+    add(choices, 'p', 'Una pared, dos monedas y una cuarta.').className = 'motto';
     const main = button(choices, 'Retos', levels, 'challenges');
     add(main, 'span', `★ ${totalStars(prefs.progress)} / ${LEVELS.length * 3}`);
-    button(choices, 'Práctica', () => setup(false), 'practice');
-    button(choices, 'Duelo', () => setup(true), 'duel');
+    add(button(choices, 'Práctica', () => setup(false), 'practice'), 'span', 'A tu ritmo');
+    add(button(choices, 'Duelo', () => setup(true), 'duel'), 'span', 'De a dos o contra un rival');
     const medals = button(choices, 'Logros', awards, 'awards');
     add(medals, 'span', `${prefs.awards.length} / ${AWARDS.length}`);
     const tools = add(choices, 'div');
@@ -61,46 +70,61 @@ export function screens(prefs, start, home, toggleSound) {
     main.focus();
   }
   function setup(duel) {
-    page(duel ? 'Duelo' : 'Práctica');
-    function select(label, options, current) {
-      const field = add(choices, 'label', label);
-      const list = add(field, 'select');
-      for (const [id, name] of options) add(list, 'option', name).value = id;
-      if (current) list.value = current;
-      return list;
+    page(duel ? 'Duelo' : 'Práctica', duel);
+    function cards(name, label, options, current) {
+      const field = add(choices, 'fieldset');
+      field.className = 'cards ' + name;
+      add(field, 'legend', label);
+      for (const { id, title, text } of options) {
+        const card = add(field, 'label');
+        card.dataset.id = id;
+        const input = add(card, 'input');
+        Object.assign(input, { type: 'radio', name, value: id, checked: id === current });
+        const body = add(card, 'span');
+        if (name === 'place') add(body, 'i').className = 'view ' + id;
+        add(body, 'b', title);
+        if (text) add(body, 'small', text);
+      }
+      return () => field.querySelector(':checked').value;
     }
-    const places = yards.filter(([id]) => id === 'barrio' || LEVELS.some(l => l.yard === id && open(l)));
-    const yard = select('Lugar', places.map(([id, y]) => [id, y.name]));
-    if (places.length < yards.length) add(choices, 'p', 'Abre más lugares en Retos.');
-    const rival = duel && select('Con quién juegas', [['', 'Dos en este dispositivo'], ...RIVALS.map(r => [r.id, r.name])], prefs.rival);
-    if (duel) {
-      const hint = add(choices, 'p');
-      rival.onchange = () => { hint.textContent = RIVALS.find(r => r.id === rival.value)?.text ?? 'Jueguen por turnos.'; };
-      rival.onchange();
-    }
-    button(choices, 'Jugar', () => launch({ yard: yard.value, duel, rival: duel ? rival.value || null : null }), 'play');
+    const rival = duel && cards('rival', 'Con quién juegas', [{ id: '', title: 'Dos personas', text: 'Por turnos, en este dispositivo.' },
+      ...RIVALS.map(r => ({ id: r.id, title: r.name, text: r.text }))], prefs.rival ?? '');
+    const yard = cards('place', 'Dónde', yards.map(([id, y]) => ({ id, title: y.name.replace(' del tren', '') })), 'barrio');
+    button(choices, 'Jugar', () => launch({ yard: yard(), duel, rival: duel ? rival() || null : null }), 'play');
   }
   const level = l => launch({ yard: l.yard, level: l });
   function levels() {
     page('Retos', true);
     const next = LEVELS.find(l => open(l) && !prefs.progress[l.id]);
+    if (next) button(choices, `Seguir: ${next.name}`, () => level(next), 'continue');
+    const map = add(choices, 'div');
+    map.className = 'map';
     for (const [id, yard] of yards) {
-      add(choices, 'h2', yard.name);
-      const list = add(choices, 'ol');
-      for (const l of LEVELS.filter(l => l.yard === id)) {
-        const item = button(add(list, 'li'), l.name, () => level(l));
+      const place = add(map, 'section');
+      const own = LEVELS.filter(l => l.yard === id);
+      const banner = add(place, 'div');
+      banner.className = 'view ' + id;
+      const head = add(place, 'div');
+      head.className = 'row';
+      add(head, 'h2', yard.name);
+      add(head, 'span', `★ ${own.reduce((sum, l) => sum + (prefs.progress[l.id] || 0), 0)} / ${own.length * 3}`);
+      const list = add(place, 'ol');
+      own.forEach((l, i) => {
+        const item = button(add(list, 'li'), '', () => level(l));
         item.disabled = !open(l);
+        item.title = l.name;
         const count = prefs.progress[l.id] || 0;
-        const badge = add(item, 'span', item.disabled ? 'Bloqueado' : stars(count));
-        if (count) item.setAttribute('aria-label', `${l.name}, ${count} de 3 estrellas`);
+        add(item, 'b', String(i + 1));
+        const badge = add(item, 'span', item.disabled ? '' : stars(count));
+        if (item.disabled) badge.innerHTML = LOCK;
+        item.setAttribute('aria-label', `${i + 1}. ${l.name}, ${item.disabled ? 'bloqueado' : `${count} de 3 estrellas`}`);
         if (l === next) {
           item.className = 'primary';
           item.setAttribute('aria-current', 'step');
-          badge.textContent = 'Sigue aquí';
         }
-      }
+      });
     }
-    choices.querySelector('.primary')?.focus();
+    (choices.querySelector('#continue') ?? $('back')).focus();
   }
   function result(run) {
     page(run.won ? '¡Lo lograste!' : '¡Otro intento!');
@@ -123,9 +147,14 @@ export function screens(prefs, start, home, toggleSound) {
     const list = add(choices, 'ul');
     for (const a of AWARDS) {
       const card = add(list, 'li');
+      const own = prefs.awards.includes(a.id);
+      card.className = own ? 'own' : '';
+      const medal = add(card, 'div');
+      medal.className = 'medal';
+      medal.innerHTML = own ? COIN : LOCK;
       add(card, 'h2', a.name);
       add(card, 'p', a.text);
-      add(card, 'strong', prefs.awards.includes(a.id) ? '★ Conseguido' : 'Pendiente');
+      add(card, 'strong', own ? '★ Conseguido' : 'Pendiente');
     }
   }
   return { index, result };

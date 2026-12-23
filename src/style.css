@@ -426,7 +426,7 @@ dialog > * + * { margin-top: 14px; }
 .wide .panel { width: min(100%, 860px); }
 #title { font-size: 1.8rem; outline: none; }
 #title:has(+ [hidden]) { font-size: 2.3rem; margin: auto; }
-.row, #challenges, #awards, ol button { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.row, .home > button, ol button { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
 .row button { flex: 1; }
 #back { flex: none; padding-inline: 14px; }
 #choices { margin-top: 16px; display: grid; gap: 10px; }
@@ -444,7 +444,7 @@ dialog > * + * { margin-top: 14px; }
   margin-top: 4px;
   font: inherit;
 }
-#challenges, #play, .primary, #menu-sound[aria-pressed=true] {
+#challenges, #play, #continue, .primary, #menu-sound[aria-pressed=true] {
   background: var(--accent);
   color: var(--bg);
   border-color: var(--accent);
@@ -461,7 +461,45 @@ dialog > * + * { margin-top: 14px; }
   gap: 8px;
 }
 #choices li button { width: 100%; height: 100%; text-align: left; padding-inline: 10px; }
-#choices ul li { background: #194139; padding: 12px; border-radius: 10px; }
+#choices ul li { display: grid; grid-template-columns: 48px 1fr; column-gap: 12px; align-content: center; background: #194139; padding: 12px; border-radius: 14px; }
+#choices ul li > :not(.medal) { grid-column: 2; }
+.medal { grid-row: 1 / 4; align-self: center; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
+li:not(.own) .medal { border: 2px dashed var(--line); fill: var(--line); }
+li:not(.own) .medal svg { width: 22px; }
+li:not(.own) strong { color: var(--muted) !important; font-weight: 400; }
+li.own { outline: 1px solid var(--accent); }
+.rim { fill: #c9772c; }
+.face { fill: #ffac54; }
+.logo path, .medal path[transform] { fill: #8a4513; }
+.logo { width: 92px; margin: -4px auto 0; filter: drop-shadow(0 6px 10px #0006); }
+.logo svg { display: block; }
+.motto { text-align: center; color: var(--muted); margin-bottom: 4px; }
+
+/* A tiny picture of each yard: wall, band and floor. */
+.view { display: block; height: 46px; border-radius: 9px; }
+.barrio { background: linear-gradient(#dcae63 46%, #2b7266 46% 66%, #8d4a3a 66%); }
+.escuela { background: linear-gradient(#d3c6a5 40%, #d59a33 40% 45%, #264a80 45% 66%, #4b6670 66%); }
+.pulperia { background: linear-gradient(transparent 30%, #3c6a5e 30% 66%, #6f3a33 66%), repeating-linear-gradient(90deg, #b33326 0 12px, #d8a673 12px 24px); }
+.estacion { background: linear-gradient(#cfc6ab 40%, #9b3d31 40% 45%, #2b6a5c 45% 66%, #4a4f58 66%); }
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; padding: 0; border: 0; }
+.cards legend { padding-bottom: 6px; font-weight: 600; }
+.cards label { position: relative; display: grid; cursor: pointer; }
+.cards input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cards label > span { display: grid; align-content: start; gap: 4px; padding: 9px; border: 2px solid #3d665c; border-radius: 14px; background: #194139; }
+.cards small { color: var(--muted); font-size: 0.875rem; line-height: 1.3; }
+.cards input:checked + span { border-color: var(--accent); background: #24524a; }
+.cards input:checked + span b::after { content: ' ✓'; color: var(--accent); }
+.cards input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+
+.map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; }
+.map section { display: grid; gap: 8px; padding: 10px; border-radius: 16px; background: #173a34; }
+.map .row span { color: var(--accent); font-size: 0.94rem; }
+#choices .map ol { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#choices .map li button { display: grid; justify-content: center; justify-items: center; align-content: center; gap: 2px; min-height: 58px; padding: 6px 0; text-align: center; }
+.map li b { font-size: 1.15rem; line-height: 1.1; }
+#choices .map li span { font-size: 0.8125rem; letter-spacing: -0.5px; }
+.map li svg { display: block; width: 17px; fill: currentColor; }
 #choices strong { display: block; line-height: 1.6; }
 #sound, #pause { min-width: 60px; }
 #choices strong, .stars, #toast { color: var(--accent); }
