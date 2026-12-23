@@ -776,7 +776,7 @@ canvas.addEventListener('pointerup', (e) => {
     const vel = velocity();
     mark.x = aim;
     if (state.power) throwCoin(vel);
-    else say('Tiro cancelado. Jala hacia abajo para tirar.');
+    else say('Jala la moneda hacia abajo y suelta, como una resortera.');
   } else if (kind === 'swipe') {
     const end = { x: e.clientX, y: e.clientY, t: e.timeStamp };
     const thrown = swipeThrow([...trail, end], canvas.clientHeight, () => wallPoint(e));
@@ -1227,6 +1227,7 @@ function frame(now) {
 
 try {
   await initPhysics();
+  rivalShot(Math.random); // compiles the physics now: on a slow phone it would freeze the first throw
   renderer = buildScene(canvas);
   new ResizeObserver(resize).observe(canvas);
   $('pause').disabled = false;
