@@ -488,7 +488,26 @@ li.own { outline: 1px solid var(--accent); }
 #sound, #pause { min-width: 60px; }
 #choices strong, .stars, #toast { color: var(--accent); }
 .stars { font-size: 2rem; }
-.message:has(#toast:not(:empty)) :is(#status, #greeting) { display: none; }
+/* At the top of the wall: the result of the throw stays readable below. */
+#toast {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 5px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--accent);
+  border-radius: 18px;
+  background: #102d29f2;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#toast:empty { display: none; }
 .message { overflow: auto; }
 footer:not(:has(#walk:not([hidden]))) .actions { grid-column: 1 / -1; }
 #goal { font-size: .9rem; }

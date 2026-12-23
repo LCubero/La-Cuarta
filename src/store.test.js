@@ -52,3 +52,27 @@ test('saves earned stars, trophies, counts and the selected opponent', () => {
   save(settings, { setItem: (_, value) => { raw = value; } });
   expect(load({ getItem: () => raw })).toEqual(settings);
 });
+
+test('another tab never loses what was won here', () => {
+  let raw = null;
+  const storage = { getItem: () => raw, setItem: (_, value) => { raw = value; } };
+  const other = load(storage);
+  const here = load(storage);
+  Object.assign(here, { progress: { 'barrio-1': 3 }, awards: ['first'], counts: { throws: 5, wins: 2 }, best: 7, streak: 6,
+    daily: { last: '2026-12-22', stars: 2, streak: 3, best: 3 }, tutorial: true });
+  save(here, storage);
+  other.sound = true;
+  save(other, storage);
+  expect(load(storage)).toMatchObject({ sound: true, progress: { 'barrio-1': 3 }, awards: ['first'], counts: { throws: 5, wins: 2 },
+    best: 7, streak: 6, daily: { last: '2026-12-22', stars: 2, streak: 3, best: 3 }, tutorial: true });
+  expect(other.progress).toEqual({ 'barrio-1': 3 });
+});
+
+test('the later day wins, and the better stars of the same day', () => {
+  let raw = JSON.stringify({ daily: { last: '2026-12-22', stars: 3, streak: 2, best: 5 } });
+  const storage = { getItem: () => raw, setItem: (_, value) => { raw = value; } };
+  save({ ...load(storage), daily: { last: '2026-12-22', stars: 1, streak: 2, best: 2 } }, storage);
+  expect(load(storage).daily).toEqual({ last: '2026-12-22', stars: 3, streak: 2, best: 5 });
+  save({ ...load(storage), daily: { last: '2026-12-23', stars: 1, streak: 3, best: 5 } }, storage);
+  expect(load(storage).daily.last).toBe('2026-12-23');
+});

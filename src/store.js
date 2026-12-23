@@ -49,8 +49,33 @@ export function load(storage) {
   }
 }
 
+function later(a, b) {
+  const best = Math.max(a.best ?? 0, b.best ?? 0);
+  if (a.last === b.last) return { ...a, stars: Math.max(a.stars, b.stars), streak: Math.max(a.streak, b.streak), best };
+  return { ...((a.last ?? '') > (b.last ?? '') ? a : b), best };
+}
+
+/** What was won only grows: another open tab may have saved more than this one knows. */
+function gather(value, saved) {
+  const progress = { ...saved.progress };
+  for (const [id, stars] of Object.entries(value.progress ?? {})) progress[id] = Math.max(stars, progress[id] ?? 0);
+  Object.assign(value, {
+    progress,
+    awards: [...new Set([...(value.awards ?? []), ...saved.awards])],
+    counts: {
+      throws: Math.max(value.counts?.throws ?? 0, saved.counts.throws),
+      wins: Math.max(value.counts?.wins ?? 0, saved.counts.wins),
+    },
+    best: Math.max(value.best ?? 0, saved.best),
+    streak: Math.max(value.streak ?? 0, saved.streak),
+    daily: later(value.daily ?? saved.daily, saved.daily),
+    tutorial: value.tutorial || saved.tutorial,
+  });
+}
+
 export function save(value, storage) {
   try {
+    if ((storage ?? localStorage).getItem) gather(value, load(storage));
     (storage ?? localStorage).setItem(key, JSON.stringify(settings(value)));
   } catch {
     // Storage may be disabled or full. Keep playing in memory.
