@@ -5,15 +5,20 @@ const brick = (x, z) => ({ kind: 'ladrillo', x, z, w: 0.28, h: 0.1, d: 0.14 });
 const crate = (x, z) => ({ kind: 'cajon', x, z, w: 0.4, h: 0.42, d: 0.36 });
 const bench = (x, z) => ({ kind: 'banco', x, z, w: 1, h: 0.45, d: 0.32 });
 
+// Three stars leave no room for a miss, except when there are three coins to win.
+export function starLimits(coins, throws) {
+  const spare = coins > 2 ? 1 : 0;
+  return [coins + spare, Math.floor((throws + coins) / 2) + spare];
+}
+
 function level(id, name, hint, coins, throws, place = null, obstacles = [], need = 'cuarta') {
-  // Three stars leave no room for a miss, except when there are three coins to win.
-  const stars = [coins.length + (coins.length > 2 ? 1 : 0), Math.floor((throws + coins.length) / 2) + (coins.length > 2 ? 1 : 0)];
+  const stars = starLimits(coins.length, throws);
   return { id, yard: id.split('-')[0], name, hint, coins, throws, stars, place, obstacles, need };
 }
 
 export const LEVELS = [
-  level('barrio-1', 'De frente', 'Apunta bajo y tira suave.', [point(0, 0.4)], 6),
-  level('barrio-2', 'En la acera', 'Suelta cuando se cierre el aro.', [point(0, 0.48)], 6),
+  level('barrio-1', 'De frente', 'Marca la pared, jala la moneda hacia abajo y suelta.', [point(0, 0.4)], 6),
+  level('barrio-2', 'En la acera', 'Jala un poquito más que antes.', [point(0, 0.48)], 6),
   level('barrio-3', 'A un lado', 'Camina a la izquierda para quedar de frente.', [point(-0.75, 0.58)], 5),
   level('barrio-4', 'De esquina', 'Desde aquí, apunta un poco a la derecha.', [point(0.2, 0.75)], 5, point(-0.65, 2.5)),
   level('barrio-5', 'Ida y vuelta', 'Gana las dos monedas, una por una.', [point(-0.5, 0.45), point(0.5, 0.8)], 7),

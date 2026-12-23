@@ -39,6 +39,9 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 - **Retos (reglas de la casa):** cinco por patio. Cada piso cambia el deslizamiento, el rebote y la resistencia a rodar. En algunos retos se tira desde un lugar fijo.
 - Gana las monedas en orden antes de agotar los tiros. Vale una cuarta o un toque, salvo cuando se pide tocar. Salir del patio gasta un tiro; repetir por un tiro inválido o que no se detuvo no lo gasta.
 - Cada reto superado abre el siguiente y da de una a tres estrellas según los tiros usados. Se conserva la mejor marca. Los logros solo recuerdan lo conseguido.
+- **Racha (regla de la casa):** gana monedas seguidas, cada vez un poco más difíciles. Hay 3 vidas: fallar o salir del patio gasta una, y cada 5 monedas se recupera una. Repetir un tiro inválido no gasta vida. Se guarda el récord.
+- **Reto del día (regla de la casa):** es el mismo para todos en cada fecha y cambia a medianoche, hora del dispositivo. Superarlo días seguidos suma; saltarse un día vuelve a empezar la cuenta, pero se conserva la mejor.
+- **Colección:** diez monedas ficticias que se consiguen jugando. Solo cambian el dibujo, nunca el tiro.
 - **Después:** proximidad para tres o más jugadores, y la raya si se confirma su regla.
 
 ## Pendiente

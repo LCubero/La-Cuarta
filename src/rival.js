@@ -45,7 +45,6 @@ export function* planShot(rival, options, random = Math.random) {
   best ??= aim(x, 0.4, 0.25);
   const { mark, power } = best;
   const error = rival.error;
-  const move = aim(mark.x + vary(error), mark.y + vary(error), power + vary(error));
-  if (!target && (yield* simulate(move, options)).kind !== 'miss') return best;
-  return move;
+  // The hand trembles after deciding, and what comes out stays: a rival fails like anyone.
+  return aim(mark.x + vary(error), mark.y + vary(error), power + vary(error));
 }

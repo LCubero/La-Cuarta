@@ -1,7 +1,9 @@
 import { test, expect } from 'vitest';
 import { load, save } from './store.js';
 
-const defaults = { mode: 'practice', control: 'aim', sound: false, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0 }, rival: null };
+const defaults = {
+  coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
+  mode: 'practice', control: 'aim', sound: false, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
   expect(load({ getItem: () => raw })).toEqual(defaults);
 });
@@ -20,6 +22,21 @@ test('unknown fields are discarded', () => {
 test('a negative record is ignored', () => {
   expect(load({ getItem: () => '{"best":-2}' }).best).toBe(0);
 });
+
+test('saves new records and an earned coin', () => {
+  const data = { ...defaults, coin: 'cafe', awards: ['beto'], tutorial: true, streak: 9,
+    daily: { last: '2028-02-29', stars: 2, streak: 1, best: 4 } };
+  let raw;
+  save(data, { setItem: (_, value) => { raw = value; } });
+  expect(load({ getItem: () => raw })).toEqual(data);
+});
+
+test.each([['2027-02-29', 1, 1], ['2026-01-01', 4, 1], ['2026-01-01', 3, -1]])(
+  'rejects invalid daily %s, locked coin and malformed records', (last, stars, streak) => {
+    const data = { coin: 'cafe', tutorial: 1, streak: 1.5, daily: { last, stars, streak } };
+    expect(load({ getItem: () => JSON.stringify(data) })).toEqual(defaults);
+  },
+);
 
 test('old records survive', () => {
   expect(load({ getItem: () => '{"best":13}' })).toEqual({ ...defaults, best: 13 });
