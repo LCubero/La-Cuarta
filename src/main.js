@@ -19,7 +19,7 @@ const prefs = load();
 let game;
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
-const instruction = () => state.mode === 'aim' ? 'Camina con las flechas. Marca la pared, jala desde el piso y suelta.' : 'Camina con las flechas. Desliza del piso a la pared.';
+const instruction = () => state.mode === 'aim' ? 'Acomódate, marca la pared, jala la moneda y suelta.' : 'Acomódate y desliza desde la moneda hacia la pared.';
 const RESULTS = {
   opened: () => 'Ahí quedó la moneda.',
   touch: () => '¡La tocaste!',
@@ -89,7 +89,7 @@ function reset(newRival, message = instruction()) {
   table?.free();
   table = createTable(game.target);
   Object.assign(state, { phase: 'aim', power: 0, charging: false, focus: null, hold: 0 });
-  drag = null;
+  dropDrag();
   const previous = strengths.get(playerKey());
   $('previous').hidden = previous === undefined;
   if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
@@ -266,9 +266,30 @@ function resize() {
 const ray = new THREE.Raycaster();
 const wallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 
-function wallPoint(e) {
+function aimRay(e) {
   const r = canvas.getBoundingClientRect();
   ray.setFromCamera({ x: ((e.clientX - r.left) / r.width) * 2 - 1, y: 1 - ((e.clientY - r.top) / r.height) * 2 }, camera);
+}
+const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function floorPoint(e) {
+  aimRay(e);
+  const hit = ray.ray.intersectPlane(floorPlane, point);
+  return hit && { x: hit.x, z: hit.z };
+}
+// About a fingertip around the footprints, however far they are.
+function onFeet(e) {
+  const r = canvas.getBoundingClientRect();
+  const at = (x, z) => {
+    point.set(x, 0, z).project(camera);
+    return [r.left + ((point.x + 1) * r.width) / 2, r.top + ((1 - point.y) * r.height) / 2];
+  };
+  const { x, z } = setup.from;
+  const [cx, cy] = at(x, z);
+  const [rx] = at(x + 0.2, z);
+  return Math.abs(e.clientX - cx) < Math.max(26, Math.abs(rx - cx)) && Math.abs(e.clientY - cy) < Math.max(22, Math.abs(rx - cx) * 0.7);
+}
+function wallPoint(e) {
+  aimRay(e);
   return ray.ray.intersectPlane(wallPlane, point);
 }
 
@@ -277,7 +298,8 @@ function showDistance() {
   $('distance').textContent = `${(z / STEP).toLocaleString('es-CR', { maximumFractionDigits: 1 })} pasos\n${num(z, 2)} m`;
 }
 
-const walkKeys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'closer', ArrowDown: 'further' };
+const walkKeys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'closer', ArrowDown: 'further', a: 'left', d: 'right', w: 'closer', s: 'further' };
+const keyOf = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key); // Shift and caps lock change the case
 const directions = {
   left: [-1, 0], right: [1, 0], closer: [0, -1], further: [0, 1],
 };
@@ -314,7 +336,7 @@ for (const direction of Object.keys(directions)) {
 }
 window.addEventListener('blur', () => walking.clear());
 document.addEventListener('keyup', e => {
-  walking.delete(e.key);
+  walking.delete(keyOf(e));
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Shift') for (const key of Object.keys(walkKeys)) walking.delete(key);
@@ -365,10 +387,14 @@ canvas.addEventListener('pointerdown', (e) => {
   if (state.focus !== null) cancel();
   canvas.setPointerCapture(e.pointerId);
   const hit = wallPoint(e);
-  const kind = state.mode === 'flick' ? 'swipe' : hit && hit.y > 0 ? 'mark' : 'pull';
+  const kind = onFeet(e) ? 'feet' : state.mode === 'flick' ? 'swipe' : hit && hit.y > 0 ? 'mark' : 'pull';
   walking.clear();
   drag = { id: e.pointerId, kind, aim: mark.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   if (kind === 'mark') moveMark(hit.x, hit.y);
+  if (kind === 'feet') {
+    Object.assign(drag, { from: { ...setup.from }, floor: floorPoint(e) });
+    say(game.spot ? 'Arrastra las huellas hacia un lado.' : 'Arrastra las huellas a donde quieras pararte.');
+  }
 });
 
 canvas.addEventListener('pointermove', (e) => {
@@ -387,8 +413,14 @@ canvas.addEventListener('pointermove', (e) => {
     grab.x = e.clientX;
     return;
   }
+  if (!drag && e.pointerType === 'mouse') canvas.style.cursor = state.phase === 'aim' && onFeet(e) ? 'grab' : '';
   if (e.pointerId !== drag?.id) return;
-  if (drag.kind === 'mark') {
+  if (drag.kind === 'feet') {
+    const floor = floorPoint(e);
+    if (!floor) return;
+    setup.from = walk(drag.from, floor.x - drag.floor.x, floor.z - drag.floor.z, game.spot);
+    showDistance();
+  } else if (drag.kind === 'mark') {
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
   } else if (drag.kind === 'pull') {
@@ -427,7 +459,8 @@ canvas.addEventListener('pointerup', (e) => {
   if (e.pointerId !== drag?.id) return;
   const { kind, trail, aim } = drag;
   drag = null;
-  if (kind === 'pull') {
+  if (kind === 'feet') say(instruction());
+  else if (kind === 'pull') {
     const vel = velocity();
     mark.x = aim;
     if (state.power) throwCoin(vel);
@@ -442,12 +475,17 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
-function cancel() {
-  if (state.phase !== 'aim') return;
+// Leaving a pull gives back the wall point the player had chosen.
+function dropDrag() {
   if (drag?.kind === 'pull') mark.x = drag.aim;
   drag = null;
+}
+function cancel() {
+  if (state.phase !== 'aim') return;
+  const placing = drag?.kind === 'feet';
+  dropDrag();
   Object.assign(state, { power: 0, charging: false, focus: null });
-  say('Tiro cancelado.');
+  say(placing ? instruction() : 'Tiro cancelado.');
 }
 canvas.addEventListener('pointercancel', (e) => {
   lift(e);
@@ -460,31 +498,34 @@ canvas.addEventListener('blur', () => !paused && (state.charging || (state.focus
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 function onKey(e) {
-  if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '-')) return zoomStep(e.key === '+' ? 1.4 : 1 / 1.4);
-  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '+' || e.key === '-') return zoomStep(e.key === '+' ? 1.4 : 1 / 1.4);
+  const key = keyOf(e);
+  const step = directions[walkKeys[key]];
   if (!step && e.key !== ' ' && e.key !== 'Escape') return;
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
   if (step && !e.shiftKey) {
-    if (!e.repeat) beginWalk(e.key, walkKeys[e.key]);
+    if (!e.repeat) beginWalk(key, walkKeys[key]);
     return;
   }
+  if (e.key === 'Escape') return cancel();
   if (state.phase !== 'aim' || drag) return;
-  if (e.key === 'Escape') cancel();
-  else if (e.key === ' ') {
+  if (e.key === ' ') {
     if (e.repeat) return;
     if (state.focus !== null) return throwCoin(velocity());
     walking.clear();
     state.power = 0;
     state.charging = true;
     say('Suelta espacio para tirar. Escape cancela.');
-  } else moveMark(mark.x + step[0] * 0.03, mark.y + step[1] * 0.03);
+  } else moveMark(mark.x + step[0] * 0.03, mark.y - step[1] * 0.03);
 }
 canvas.addEventListener('keydown', onKey);
 // The arrows walk without having to select the yard first.
 document.addEventListener('keydown', (e) => {
   if (e.target === canvas || paused || !game || !/^(BODY|BUTTON)$/.test(e.target.tagName) || e.target.closest('dialog')) return;
-  if (!walkKeys[e.key] && (e.key !== ' ' || e.target !== document.body)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!walkKeys[keyOf(e)] && (e.key !== ' ' || e.target !== document.body)) return;
   canvas.focus({ preventScroll: true });
   onKey(e);
 });
@@ -708,7 +749,10 @@ function frame(now) {
   }
   drawPower();
 
-  frameCamera(false);
+  // The view waits while the footprints are dragged, or they would run from the finger.
+  const placing = drag?.kind === 'feet';
+  feet.scale.setScalar(placing ? 1.2 : 1);
+  if (!placing) frameCamera(false);
   const ease = 1 - Math.exp(-dt * (aiming ? 14 : 5));
   camera.position.lerp(eyeGoal, ease);
   look.lerp(lookGoal, ease);

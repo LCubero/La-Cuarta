@@ -17,3 +17,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - El prototipo pasó a ser el juego: patio de barrio, monedas ficticias con relieve, modos Práctica y Duelo, pausa, guardado y sonido.
 - Se puede caminar libremente por el patio, con la cámara siguiendo al jugador. Se agregaron las huellas, la moneda en la mano, el polvo, la mano que mide la cuarta y la marca de la última fuerza.
 - Las flechas del teclado caminan y, al tirar, los pies ya no se mueven: jalar hacia un lado dirige el tiro hacia el otro.
+- También se camina con W, A, S y D, y arrastrando las huellas. Escape cancela un tiro a medio jalar.
