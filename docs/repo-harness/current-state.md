@@ -12,6 +12,9 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0007, avance, en local y sin publicar: selector Jalar/Deslizar a la vista, menú de Pausa, toque para adelantar el tiro, Racha con lugar fijo y «Pasos», puntería que empieza en la moneda, vista que vuelve al centro y efecto nuevo cuando las monedas se tocan. Pasan 150 pruebas y las comprobaciones de pantalla y de juego en Chromium, Firefox y WebKit, hechas por quien hizo el cambio. Falta un celular real.
+- RH-W-0004, avance: Luis Diego jugó la Racha el 23 de diciembre de 2026 y aprobó la dificultad: fácil al inicio y luego se complica.
+- RH-W-0006, avance: Luis Diego dice que ahora va mucho mejor y fluido. Es su impresión; los 60 fps no se han medido y falta saber el modelo de su celular.
 - RH-W-0005, avance: primera publicación el 22 de diciembre de 2026 a las 23:32 (Costa Rica), commit `0b00409`. En vivo se completó un tiro en Chromium, Firefox y WebKit, en escritorio, vertical y horizontal, sin errores. Los archivos publicados son idénticos a los probados.
 - RH-W-0004, RH-W-0006 y RH-W-0007, avance: juego completo en local, con todos los modos. Pasan 138 pruebas y tres revisiones independientes jugando; los fallos encontrados se corrigieron. La tercera ronda de arreglos, con el juego abierto en dos pestañas, la comprobó solo quien la hizo. Falta un celular real.
 - RH-W-0003, avance: 1.000 tiros sin atravesar superficies y mismo resultado a 30, 60 y 120 Hz.
@@ -35,4 +38,4 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Luis Diego abre <https://l4.ld9.dev/> en su celular (o en local, con `npm run play -- --host`), juega unos retos, una racha y un duelo contra la Abuela Luz, y dice qué cambiaría primero: dificultad, sonidos de ambiente o estilo. Si acepta el estilo, se cierra RH-W-0002.
+Luis Diego prueba en local los cambios de interfaz, con `npm run play -- --host`, juega unos retos, una racha y un duelo contra la Abuela Luz, y dice qué cambiaría primero: dificultad, sonidos de ambiente o estilo. Si acepta el estilo, se cierra RH-W-0002.

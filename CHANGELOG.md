@@ -25,3 +25,14 @@ Este archivo registra los cambios completados en orden cronológico.
 - Tutorial, Racha, Reto del día, colección de diez monedas, consejos al fallar, retratos de los rivales, íconos, celebración, cámara lenta y ambiente de cada lugar. Los retos se tiran siempre desde un lugar fijo.
 - El progreso se conserva aunque el juego esté abierto en varias pestañas.
 - Primera publicación en `l4.ld9.dev`, fuera de los buscadores. Commit `0b00409`.
+
+## 2026-12-23
+
+- El control se cambia con un toque debajo del patio: Jalar o Deslizar. Sonido, ayuda, ajustes y salir pasaron al menú de Pausa, y el patio ganó espacio.
+- Después del rebote, un toque en el patio o la barra espaciadora adelanta el tiro sin cambiar el resultado.
+- En Racha se tira desde un lugar fijo. Las huellas se ven siempre, más tenues cuando no se pueden mover. Cada cinco monedas se gana «Pasos», para caminar en un tiro.
+- El punto de la pared empieza apuntando a la moneda; tocar la pared para moverlo es opcional.
+- Al mover la vista, vuelve sola al centro cuando se suelta.
+- Cuando las monedas se tocan hay destello, onda y chispas, con un tintineo más lleno.
+- La vibración se activa o desactiva en Pausa, aparte del sonido, en los celulares que la permiten.
+- Accesibilidad: los ajustes tienen nombre para lectores de pantalla, todas las zonas de toque miden al menos 44 px y con letra muy grande los botones siguen al alcance.
