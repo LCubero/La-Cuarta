@@ -572,3 +572,6 @@ details p { margin-top: 6px; }
   .stack, .tune { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
   .stack .primary, .stack:has(#vibration:not([hidden])) #home { grid-column: 1 / -1; }
 }
+/* The two secondary choices after a daily challenge share a row, so a low screen shows them all. */
+#choices:has(#share + button) { grid-template-columns: 1fr 1fr; }
+#choices:has(#share + button) > :not(#share, #share + button) { grid-column: 1 / -1; }

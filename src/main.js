@@ -21,15 +21,15 @@ import { ambience, audio, jolt, sound } from './sound.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const touch = matchMedia('(pointer: coarse)');
 const cm = (m) => (m * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 });
 
 const prefs = load();
 let game, run, rival, bot, streak, recordToBeat, day, goal;
-let lesson = 0;
-const hints = ['', 'Arrastra las huellas o usa una flecha.', 'Marca la pared en el círculo. Con teclado: Mayús + flecha.', 'Jala la moneda un poco hacia abajo y suelta. O mantén espacio y suelta.'];
+let lesson = false;
 let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
-const fixed = () => Boolean(run || (streak && !streak.walking));
+const fixed = () => Boolean(run || lesson || (streak && !streak.walking));
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
 const ui = screens(prefs, enter, home, toggleSound, leave);
 let score = 0; // practice points of this visit; only the record is saved
@@ -37,7 +37,7 @@ let paused = false;
 let tip = ''; // how to correct the last miss, kept in sight for the next try
 function instruction() {
   if (tip) return `Corrige: ${tip[0].toLowerCase()}${tip.slice(1)}`;
-  if (lesson) return hints[lesson];
+  if (lesson) return 'Jala la moneda hacia abajo y suelta.' + (touch.matches ? '' : ' Con teclado: mantén espacio y suelta.');
   if (streak) return streak.walking ? 'Camina con las huellas o las flechas. Vale por un tiro.' : 'Toca o queda a 20 cm. Cada 5 monedas ganas una vida y Pasos.';
   // The hints talk about marking and pulling, which control B does not do.
   if (run) return state.mode === 'flick' && /jala|marca/i.test(run.level.hint) ? 'Desliza de la moneda a la pared.' : run.level.hint;
@@ -96,7 +96,7 @@ function showScore(coin = run?.coin) {
   $('score').removeAttribute('aria-label');
   if (streak) return lives(streak, prefs.streak);
   if (lesson) {
-    $('score').textContent = 'Paso ' + lesson + ' de 3';
+    $('score').textContent = 'Toca o queda a 20 cm o menos';
     return;
   }
   if (run) {
@@ -206,7 +206,7 @@ function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: e
   view = { zoom: 1, x: 0, y: 0, pan: 0 };
   goal = points;
   day = level?.id.startsWith('dia-') ? level.id.slice(4) : null;
-  lesson = tutorial ? 1 : 0;
+  lesson = Boolean(tutorial);
   state.mode = tutorial ? 'aim' : prefs.control;
   streak = endless ? startStreak() : null;
   recordToBeat = prefs.streak;
@@ -232,7 +232,7 @@ function home() {
   table?.free();
   table = null;
   bot = rival = run = streak = null;
-  lesson = 0;
+  lesson = false;
   view = { zoom: 1, x: 0, y: 0, pan: 0 };
   clearEffects();
   Object.assign(state, { phase: 'home', hold: 0, charging: false, focus: null, power: 0 });
@@ -409,7 +409,6 @@ function nextTurn() {
     const advance = streak && game.paid;
     if (advance) changeYard(streakTurn(streak.wins, Math.random));
     start();
-    if (lesson) say('¡Otra vez! Apunta al centro y prueba con 20 % de fuerza.');
     if (advance && !calm.matches) canvas.animate([{ opacity: 0.35 }, { opacity: 1 }], 220);
     return;
   }
@@ -541,23 +540,14 @@ function skipLesson() {
 }
 $('skip').onclick = skipLesson;
 
-function advance() {
-  lesson++;
-  showScore();
-  say(instruction());
-}
-function moved(before) {
-  if (lesson === 1 && (setup.from.x !== before.x || setup.from.z !== before.z)) advance();
-}
 function pointHint() {
   const hint = $('hint');
   hint.hidden = throwing() || state.power > 0;
   if (hint.hidden) return;
-  const anchor = [null, feet, markRing, mine][lesson];
-  point.copy(anchor.position).project(camera);
+  point.copy(mine.position).project(camera);
   const x = (1 + point.x) * canvas.clientWidth / 2;
   const y = (1 - point.y) * canvas.clientHeight / 2;
-  hintAt(lesson, x, y);
+  hintAt(x, y);
 }
 
 // --- Input -----------------------------------------------------------------
@@ -613,7 +603,6 @@ const directions = {
 function stride(dx, dz) {
   const before = setup.from;
   setup.from = walk(before, dx, dz, game.spot);
-  moved(before);
   if (before.z !== setup.from.z) showDistance();
   autoAim();
 }
@@ -656,7 +645,6 @@ function moveMark(x, y) {
   if (Math.abs(x) > MARK.x + 0.05) say('El punto queda dentro de las rayas de la pared.');
   mark.x = clamp(x, -MARK.x, MARK.x);
   mark.y = clamp(y, MARK.minY, MARK.maxY);
-  if (lesson === 2) advance();
 }
 
 // Two fingers zoom and move the view; they never throw.
@@ -705,7 +693,6 @@ canvas.addEventListener('pointerdown', (e) => {
   const grabbed = !fixed() && !coin && onFeet(e);
   const hit = wallPoint(e);
   const kind = grabbed ? 'feet' : state.mode === 'flick' ? 'swipe' : !coin && hit && hit.y > 0 ? 'mark' : 'pull';
-  if ((lesson === 1 && !grabbed) || (lesson === 2 && kind === 'pull')) return;
   walking.clear();
   drag = { id: e.pointerId, kind, aim: mark.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   if (kind === 'mark') moveMark(hit.x, hit.y);
@@ -738,7 +725,6 @@ canvas.addEventListener('pointermove', (e) => {
     const floor = floorPoint(e);
     if (!floor) return;
     setup.from = walk(drag.from, floor.x - drag.floor.x, floor.z - drag.floor.z, game.spot);
-    moved(drag.from);
     showDistance();
     autoAim();
   } else if (drag.kind === 'mark') {
@@ -843,7 +829,7 @@ function onKey(e) {
   if (e.key === 'Escape') return cancel();
   if (state.phase !== 'aim' || drag) return;
   if (e.key === ' ') {
-    if (e.repeat || (lesson && lesson < 3)) return;
+    if (e.repeat) return;
     if (state.focus !== null) return throwCoin(velocity());
     walking.clear();
     state.power = 0;
@@ -941,7 +927,7 @@ showSound();
 face($('pause'), 'pausa', 'Pausa');
 $('sound').onclick = toggleSound;
 // Only offered where it can be felt: iPhones and computers do not vibrate from a page.
-$('vibration').hidden = !navigator.vibrate || !matchMedia('(pointer: coarse)').matches;
+$('vibration').hidden = !navigator.vibrate || !touch.matches;
 $('vibration').onclick = () => {
   prefs.vibrate = !prefs.vibrate;
   showSound();

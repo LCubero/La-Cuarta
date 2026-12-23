@@ -61,10 +61,10 @@ export function announce(fresh, owned, prefs) {
   return notices.length > 0;
 }
 
-export function hintAt(lesson, x, y) {
+export function hintAt(x, y) {
   const canvas = $('view');
   const hint = $('hint');
-  const text = ['', 'Muévete', 'Marca', 'Jala ↓'][lesson];
+  const text = 'Jala ↓';
   const left = x > canvas.clientWidth / 2;
   const label = left ? text + ' →' : '← ' + text;
   if (hint.textContent !== label) hint.textContent = label;
@@ -157,7 +157,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
     const main = button(choices, prefs.tutorial ? 'Seguir' : 'Aprende a jugar',
       prefs.tutorial ? resume : tutorial, 'launch');
     main.className = 'primary';
-    add(main, 'span', prefs.tutorial ? next?.name ?? 'Todos los retos' : 'Tres pasos en el patio');
+    add(main, 'span', prefs.tutorial ? next?.name ?? 'Todos los retos' : 'Un tiro y listo');
     const coin = image(main, coinImage(prefs.coin), COINS.find(c => c.id === prefs.coin).name);
     main.prepend(coin);
     function tile(id, icon, title, detail, action) {
@@ -270,15 +270,32 @@ export function screens(prefs, start, home, toggleSound, leave) {
     }
     (choices.querySelector('#continue') ?? $('back')).focus();
   }
+  /** Only a text and the address of the game: nothing about the player leaves the device by itself. */
+  function share(text) {
+    if (!navigator.share && !navigator.clipboard) return; // neither exists without https
+    const url = location.origin + location.pathname;
+    const el = button(choices, 'Compartir', async () => {
+      try {
+        if (navigator.share) await navigator.share({ text, url });
+        else {
+          await navigator.clipboard.writeText(text + ' ' + url);
+          el.textContent = 'Copiado: ya puedes pegarlo';
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') el.textContent = 'No se pudo compartir'; // closing the sheet is fine
+      }
+    }, 'share');
+  }
   function streakEnd(s, old) {
     page(s.wins > old ? '¡Nuevo récord!' : 'Fin de la racha');
     image(choices, coinImage(prefs.coin)).className = 'logo';
     add(choices, 'h2', s.wins + ' en fila · Récord anterior: ' + old);
     button(choices, 'Otra racha', streak).className = 'primary';
+    if (s.wins) share(`Gané ${s.wins === 1 ? 'una moneda' : s.wins + ' monedas seguidas'} en La Cuarta. ¿Me ganas?`);
   }
   function learned() {
     page('¡Ya sabes jugar!');
-    add(choices, 'p', 'Rebota en la pared y toca la moneda o queda a 20 cm o menos.');
+    add(choices, 'p', 'Rebota en la pared y toca la moneda o queda a 20 cm o menos. Para afinar, toca la pared antes de jalar.');
     button(choices, 'Seguir', () => level(upcoming() ?? LEVELS[0])).className = 'primary';
   }
   function result(run, date) {
@@ -293,6 +310,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
     const next = !date && LEVELS[LEVELS.indexOf(run.level) + 1];
     if (run.won && next) button(choices, 'Siguiente', () => level(next));
     button(choices, date && date !== today() ? 'Reto de hoy' : 'Repetir', date ? daily : () => level(run.level));
+    if (date && run.won) share(`La Cuarta, reto del ${shortDay(date)}: ${stars(run.stars)}. ¿Lo logras?`);
     button(choices, 'Retos', levels);
     const main = choices.querySelector('button');
     main.className = 'primary';
