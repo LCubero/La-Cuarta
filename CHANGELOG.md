@@ -41,5 +41,5 @@ Este archivo registra los cambios completados en orden cronológico.
 - El primer tiro ya no se congela en equipos lentos: la física se prepara al cargar. Con el procesador frenado seis veces, ese instante pasó de unos 700 ms a no notarse.
 - Marcador nuevo: casillas con nombre para vidas, monedas seguidas, tiros que quedan, estrellas posibles, puntos y récord.
 - En los duelos, un toque también adelanta la preparación del rival. Un toque durante el vuelo se recuerda hasta el rebote.
-- Las huellas llevan flechas cuando se pueden mover y se ven grises cuando no.
+- Las huellas llevan flechas cuando se pueden mover y se ven grises cuando no. El punto de la pared también lleva flechas cuando se puede mover.
 - El inicio dice qué reto sigue, con su número.
