@@ -22,3 +22,5 @@ Este archivo registra los cambios completados en orden cronológico.
 - Una flecha señala la moneda rival, las rayas del patio suben por la pared, y jalar la moneda siempre tira, también con zoom.
 - Sonidos nuevos: la moneda tintinea y repiquetea según sus golpes, y al ganar suena una marimba.
 - Pantalla de inicio, 20 retos con estrellas en cuatro lugares, obstáculos, tres rivales virtuales y 14 logros. Cada lugar tiene su propio piso.
+- Tutorial, Racha, Reto del día, colección de diez monedas, consejos al fallar, retratos de los rivales, íconos, celebración, cámara lenta y ambiente de cada lugar. Los retos se tiran siempre desde un lugar fijo.
+- El progreso se conserva aunque el juego esté abierto en varias pestañas.

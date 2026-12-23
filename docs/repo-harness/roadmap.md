@@ -36,7 +36,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0004: Reto jugable
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, primera experiencia completa. **Estado:** `active`. **Dependencias:** RH-W-0003.
-- **Completado:** puntería, caminar libre por el patio, reglas, medición, pausa, guardado, teclado, sonido, Práctica, Duelo de dos personas o contra tres rivales, 20 retos con estrellas y 14 logros.
+- **Completado:** puntería, caminar libre por el patio, reglas, medición, pausa, guardado, teclado, sonido, Práctica, Duelo de dos personas o contra tres rivales, 20 retos con estrellas y lugar fijo, Racha, Reto del día, colección de diez monedas, 14 logros, tutorial y consejos al fallar.
 - **Restante:** que Luis Diego juegue un duelo real en un celular.
 - **Evidencia:** `src/match.js`, `src/match.test.js` y `src/main.js`.
 - **Condición del siguiente avance:** pasan las pruebas de reglas, incluidas 19,9, 20 y 20,1 cm, y la pausa en pleno vuelo.
@@ -52,7 +52,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0006: Arte y sonido
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, da identidad. **Estado:** `active`. **Dependencias:** RH-W-0005; se adelantó una primera versión para elegir el estilo.
-- **Completado:** primera versión del patio, las monedas con relieve, la luz, los sonidos de impacto, el polvo, las huellas, la moneda en la mano y la mano que mide la cuarta. Cuatro lugares: barrio, escuela, pulpería y estación. Carga: 1,8 MB.
+- **Completado:** primera versión del patio, las monedas con relieve, la luz, los sonidos de impacto, el polvo, las huellas, la moneda en la mano y la mano que mide la cuarta. Cuatro lugares con ambiente sonoro, íconos, retratos, celebración y cámara lenta. Carga: 1,9 MB.
 - **Restante:** medir 60 fps en el celular de referencia.
 - **Evidencia:** `src/scene.js`, `src/textures.js` y `src/sound.js`.
 - **Condición del siguiente avance:** la moneda siempre se distingue, la carga es de 3 MB o menos y hay 60 fps en el celular de referencia.
@@ -62,7 +62,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P2, mejora la repetición. **Estado:** `active`. **Dependencias:** RH-W-0006; la serie de retos se adelantó a pedido de Luis Diego.
 - **Completado:** cámara que sigue al jugador y serie de retos.
 - **Restante:** vibración opcional y accesibilidad.
-- **Evidencia:** `src/levels.js`, `src/screens.js` y `src/walk.js`.
+- **Evidencia:** `src/levels.js`, `src/streak.js`, `src/daily.js`, `src/collection.js`, `src/screens.js` y `src/walk.js`.
 - **Condición del siguiente avance:** varias personas entienden el tiro sin explicación.
 
 ## Registros resueltos

@@ -6,7 +6,7 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en la rama `feat/juego-base`, sin fusionar ni publicar: cuatro lugares, 20 retos con estrellas, Práctica, Duelo de dos personas o contra tres rivales, 14 logros, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en la rama `feat/juego-base`, sin fusionar ni publicar: cuatro lugares, 20 retos con estrellas, Práctica, Duelo de dos personas o contra tres rivales, Racha, Reto del día, colección, 14 logros, tutorial, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 

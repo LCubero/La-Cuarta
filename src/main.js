@@ -34,7 +34,9 @@ const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
 const ui = screens(prefs, enter, home, toggleSound, leave);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
+let tip = ''; // how to correct the last miss, kept in sight for the next try
 function instruction() {
+  if (tip) return `Corrige: ${tip[0].toLowerCase()}${tip.slice(1)}`;
   if (lesson) return hints[lesson];
   if (streak) return 'Toca o queda a 20 cm. Cada 5 monedas recuperas una vida.';
   // The hints talk about marking and pulling, which control B does not do.
@@ -182,6 +184,7 @@ function changeYard(next) {
 }
 
 function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: endless }) {
+  tip = '';
   view = { zoom: 1, x: 0, y: 0, pan: 0 };
   goal = points;
   day = level?.id.startsWith('dia-') ? level.id.slice(4) : null;
@@ -282,6 +285,7 @@ function updateResult() {
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
   }
+  tip = game.solo && table.rival && judge(s) === 'miss' ? advice(table.coin.now, table.rival.now) : '';
   const owned = unlocked(prefs);
   if (streak || lesson) {
     const kind = judge(s);
@@ -847,6 +851,16 @@ $('help').onclick = () => {
   pause(true);
 };
 $('guide').onclose = () => { if (!document.hidden && !browsing()) pause(false); };
+// What another tab wins or chooses is known here at once, so this one never saves it away.
+window.addEventListener('storage', () => {
+  Object.assign(prefs, load());
+  showSound();
+  audio(prefs.sound && !paused && !document.hidden);
+  setCoin(1, prefs.coin);
+  for (const input of document.getElementsByName('mode')) input.checked = input.value === prefs.control;
+  if (!lesson && !drag && !state.charging && state.focus === null) state.mode = prefs.control;
+  if (browsing() && $('challenges')) ui.index();
+});
 function showSound() {
   face($('sound'), prefs.sound ? 'sonido' : 'silencio', 'Sonido');
   $('sound').setAttribute('aria-pressed', prefs.sound);
@@ -890,7 +904,7 @@ $('leave').onclose = () => {
 // These keep the focus on the yard: losing it cancels a throw that is ready.
 for (const id of ['sound', 'in', 'out']) $(id).onmousedown = (e) => e.preventDefault();
 $('again').onclick = () => { reset(false); canvas.focus(); };
-$('next').onclick = () => { start(); canvas.focus(); };
+$('next').onclick = () => { tip = ''; start(); canvas.focus(); };
 for (const input of document.getElementsByName('mode')) {
   input.checked = input.value === prefs.control;
   input.addEventListener('change', () => {
