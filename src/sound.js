@@ -7,6 +7,8 @@ const COINS = [7800, 8500]; // copper and silver, a little apart so each player 
 const MODES = [[1, 1, 0.22], [1.73, 0.6, 0.13], [2.33, 0.35, 0.08]];
 const MARIMBA = [[1, 1, 0.9], [4, 0.28, 0.22], [10, 0.07, 0.07]]; // tuned bars: 1 : 4 : 10
 const TUNES = {
+  stars: [[0, 988], [0.14, 1175], [0.28, 1568]],
+  award: [[0.35, 1175], [0.48, 1568], [0.62, 1976]],
   win: [[0, 784], [0.11, 988], [0.22, 1175]],
   touchWin: [[0, 784], [0.1, 988], [0.2, 1175], [0.3, 1568]],
   match: [[0, 784], [0.13, 988], [0.26, 1175], [0.39, 988], [0.52, 1175], [0.65, 1568], [0.65, 988], [0.86, 1568], [0.86, 1175]],
@@ -14,6 +16,7 @@ const TUNES = {
 
 let context;
 let output;
+const masters = new WeakMap();
 let last = 0;
 
 /** Mixer with a short patio echo. Exported so the sounds can be rendered and measured offline. */
@@ -39,7 +42,14 @@ export function mixer(ctx) {
   wet.gain.value = 0.22;
   input.connect(limit);
   input.connect(echo).connect(soft).connect(wet).connect(limit);
-  limit.connect(ctx.destination);
+  // Only soften peaks above 0.8, including simultaneous impacts.
+  const master = ctx.createWaveShaper();
+  master.curve = Float32Array.from({ length: 2049 }, (_, i) => {
+    const x = i / 1024 - 1;
+    return Math.abs(x) <= 0.8 ? x : Math.sign(x) * (0.8 + 0.14 * Math.tanh((Math.abs(x) - 0.8) / 0.14));
+  });
+  limit.connect(master).connect(ctx.destination);
+  masters.set(input, master);
   return input;
 }
 
@@ -84,7 +94,7 @@ function coin(ctx, out, base, force, ring, start) {
   }
 }
 
-/** kind: wall, floor, touch, win, touchWin or match. speed in m/s; player 1 or 2; pan -1 to 1. */
+/** kind: wall, floor, touch, win, touchWin, match, award or stars. speed in m/s; player 1 or 2; pan -1 to 1. */
 export function play(ctx, out, kind, speed, { player = 1, pan = 0 } = {}, start = ctx.currentTime) {
   if (TUNES[kind]) {
     for (const [at, hz] of TUNES[kind]) {
@@ -93,9 +103,11 @@ export function play(ctx, out, kind, speed, { player = 1, pan = 0 } = {}, start 
     }
     return;
   }
-  const side = ctx.createStereoPanner();
-  side.pan.value = pan;
-  side.connect(out);
+  const side = ctx.createStereoPanner?.() ?? out;
+  if (side !== out) {
+    side.pan.value = pan;
+    side.connect(out);
+  }
   const base = COINS[player - 1];
   const force = Math.min(1, (speed / 7) ** 0.75);
   if (kind === 'wall') {
@@ -126,18 +138,23 @@ export function jolt(v, w, body) {
   return Math.max(Math.abs(a.y - v.y), 0.5 * COIN.radius * Math.hypot(b.x - w.x, b.z - w.z));
 }
 
-export function audio(enabled) {
+export function audio(enabled, discard = true) {
+  if (!enabled && discard && output) {
+    masters.get(output).disconnect();
+    output = null;
+    last = 0;
+  }
   if (!enabled) return context?.suspend().catch(() => {});
   if (!window.AudioContext) return;
   if (!context) {
     context = new AudioContext({ latencyHint: 'interactive' });
-    output = mixer(context);
   }
+  output ??= mixer(context);
   context.resume().catch(() => {});
 }
 
 export function sound(kind, speed, options) {
-  if (context?.state !== 'running') return;
+  if (!output || context?.state !== 'running') return;
   // A settling coin rattles faster than the ear can follow.
   if (kind === 'floor' && context.currentTime - last < 0.016) return;
   if (kind === 'floor') last = context.currentTime;

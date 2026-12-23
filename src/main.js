@@ -1,8 +1,13 @@
 // Input, camera and turn flow. Rules live in match.js and shot.js, physics in physics.js, looks in scene.js.
 import * as THREE from 'three';
-import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, bonuses, clamp, focusOpen, launch, panBy, pullPower, swipeThrow, zoomAt } from './shot.js';
+import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, swipeThrow, zoomAt } from './shot.js';
 import { createTable, initPhysics, rivalShot } from './physics.js';
-import { arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
+import { screens } from './screens.js';
+import { YARDS } from './yards.js';
+import { startLevel, playLevel } from './levels.js';
+import { AWARDS, earned } from './awards.js';
+import { planShot, RIVALS } from './rival.js';
+import { setYard, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
 import { feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
@@ -16,10 +21,15 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const cm = (m) => (m * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 });
 
 const prefs = load();
-let game;
+let game, run, rival, bot;
+let options = { yard: 'barrio' };
+const browsing = () => !$('menu').hidden;
+const fixed = () => Boolean(run?.level.place);
+const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
+const ui = screens(prefs, enter, home, toggleSound);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
-const instruction = () => state.mode === 'aim' ? 'Muévete con las huellas. Marca la pared, jala la moneda y suelta.' : 'Muévete con las huellas. Desliza de la moneda a la pared.';
+const instruction = () => run ? run.level.hint : state.mode === 'aim' ? 'Muévete con las huellas. Marca la pared, jala la moneda y suelta.' : 'Muévete con las huellas. Desliza de la moneda a la pared.';
 const RESULTS = {
   opened: () => 'Ahí quedó la moneda.',
   touch: () => '¡La tocaste!',
@@ -43,7 +53,7 @@ const setup = { from: { ...FROM }, tilt: TILT };
 
 const sides = [0, 0];
 const strengths = new Map();
-const playerKey = () => game.solo ? 'practice' : game.turn;
+const playerKey = () => run ? run.level.id : game.solo ? 'practice' : game.turn;
 const walking = new Map();
 const RELEASE_S = 0.12; // the drawn coin goes from the hand to its real path
 const hand = new THREE.Vector3();
@@ -58,56 +68,133 @@ const say = (text) => {
   if ($('status').textContent !== text) $('status').textContent = text;
 };
 
-function showScore() {
+function showScore(coin = run?.coin) {
+  if (run) {
+    const { level, used } = run;
+    $('score').textContent = `Moneda ${coin + 1} de ${level.coins.length} · Tiros: ${level.throws - used}`;
+    return;
+  }
   $('score').textContent = game.solo ? `${score} pts · Récord ${prefs.best}`
-    : `J1: ${game.scores[0]} · J2: ${game.scores[1]} / 10`;
+    : `J1: ${game.scores[0]} · ${rival?.name ?? 'J2'}: ${game.scores[1]} / 10`;
 }
 
 function showBoard() {
   $('turn').classList.toggle('silver', game.turn === 2);
-  $('turn').textContent = game.solo ? 'Tu turno' : game.winner ? `¡Ganó J${game.winner}!`
-    : `Jugador ${game.turn} · ${game.turn === 1 ? 'cobre' : 'plata'}`;
+  $('goal').hidden = !run;
+  if (run) $('goal').textContent = run.level.need === 'touch' ? 'Toca la moneda' : 'Toca o queda a 20 cm o menos';
+  if (run) $('turn').textContent = YARDS[options.yard].name + ' · ' + run.level.name;
+  else if (game.solo) $('turn').textContent = 'Tu turno';
+  else if (game.winner) $('turn').textContent = `¡Ganó ${name(game.winner)}!`;
+  else $('turn').textContent = `${name(game.turn)} · ${game.turn === 1 ? 'cobre' : 'plata'}`;
   showScore();
-  $('again').hidden = !game.solo;
+  $('again').hidden = !!run || !game.solo;
   $('again').disabled = state.phase !== 'done';
   $('next').disabled = false;
-  $('next').hidden = !game.solo && !game.winner;
+  $('next').hidden = !!run || !game.solo && !game.winner;
   $('next').textContent = game.solo ? 'Nueva' : 'Otra partida';
   for (const button of $('walk').querySelectorAll('button')) {
-    button.disabled = state.phase !== 'aim' || (game.spot && ['closer', 'further'].includes(button.id));
+    button.disabled = fixed() || !!bot || state.phase !== 'aim' || (game.spot && ['closer', 'further'].includes(button.id));
   }
-  $('adjust').disabled = Boolean(game.winner);
+  $('adjust').disabled = Boolean(game.winner || bot);
   if (!game.solo && state.phase === 'aim') setup.from.x = sides[game.turn - 1];
   if (game.spot) setup.from.z = game.spot.z;
   showDistance();
 }
 
 function reset(newRival, message = instruction()) {
-  if (newRival) game = practice(rivalShot(Math.random), score);
+  $('toast').textContent = '';
+  if (newRival) game = practice(rivalShot(Math.random, options), score);
   walking.clear();
   measure(null);
   table?.free();
-  table = createTable(game.target);
+  table = createTable(game.target, options);
+  bot = rival && game.turn === 2 ? {
+    plan: planShot(rival, { ...options, target: game.target, spot: game.spot }, Math.random),
+    elapsed: 0, mark: { ...mark },
+  } : null;
   Object.assign(state, { phase: 'aim', power: 0, charging: false, focus: null, hold: 0 });
   dropDrag();
   const previous = strengths.get(playerKey());
   $('previous').hidden = previous === undefined;
   if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
-  say(message);
+  say(bot ? rival.name + ' prepara el tiro…' : message);
   showBoard();
   endCloseUp();
   frameCamera(true);
 }
 
 function start() {
-  if (prefs.mode === 'practice') reset(true);
+  if (run) {
+    if (run.won !== null) return;
+    const coin = run.level.coins[run.coin];
+    game = practice({ p: { ...coin, y: COIN.half }, q: { x: 0, y: 0, z: 0, w: 1 } }, 0);
+    reset(false);
+  } else if (prefs.mode === 'practice') reset(true);
   else {
     sides.fill(0);
     strengths.delete(1);
     strengths.delete(2);
     game = duel(Math.random());
-    reset(false, `El jugador ${game.turn} ganó el sorteo. Camina y abre.`);
+    reset(false, `${name(game.turn)} ganó el sorteo. Camina y abre.`);
   }
+}
+
+function enter({ yard, level, duel, rival: id }) {
+  run = level ? startLevel(level) : null;
+  rival = RIVALS.find(r => r.id === id);
+  prefs.mode = duel ? 'duel' : 'practice';
+  if (duel) prefs.rival = id;
+  save(prefs);
+  options = { yard, obstacles: level?.obstacles ?? [] };
+  setYard(yard, options.obstacles);
+  Object.assign(setup.from, { x: FROM.x, z: FROM.z }, level?.place);
+  Object.assign(mark, { x: 0, y: 0.6 });
+  start();
+  resize();
+  if (fixed()) say('Posición fija. ' + instruction());
+  pause(false);
+}
+
+function home() {
+  bot?.plan.return();
+  table?.free();
+  table = null;
+  bot = rival = run = null;
+  Object.assign(state, { phase: 'home', hold: 0, charging: false, focus: null, power: 0 });
+  dropDrag();
+  measure(null);
+  game = null;
+  for (const mesh of [mine, theirs, feet, pointer, cuartaRing, arc, markRing]) mesh.visible = false;
+  $('power').hidden = $('focus').hidden = true;
+  $('toast').textContent = '';
+  Object.assign(setup.from, FROM);
+  readSliders();
+  setYard('barrio');
+  ui.index();
+  endCloseUp();
+  pause(false);
+  resize();
+  camera.lookAt(look);
+}
+
+function animateRival(dt) {
+  if (!bot.shot) {
+    const deadline = performance.now() + 4;
+    let next;
+    do next = bot.plan.next(); while (!next.done && performance.now() < deadline);
+    if (!next.done) return;
+    bot.shot = next.value;
+    bot.from = { ...setup.from };
+    bot.walk = Math.max(0.45, Math.hypot(bot.from.x - bot.shot.from.x, bot.from.z - bot.shot.from.z) / 1.35);
+  }
+  const { from, mark: aim, power } = bot.shot;
+  bot.elapsed += dt;
+  const t = bot.elapsed - bot.walk;
+  for (const key of ['x', 'y', 'z']) setup.from[key] = THREE.MathUtils.lerp(bot.from[key], from[key], Math.min(1, bot.elapsed / bot.walk));
+  if (t <= dt) showDistance();
+  for (const key of ['x', 'y']) mark[key] = THREE.MathUtils.lerp(bot.mark[key], aim[key], clamp(t / 0.55, 0, 1));
+  state.power = power * clamp((t - 0.65) / 0.85, 0, 1);
+  if (t >= 1.7) throwCoin(velocity());
 }
 
 function throwCoin(vel) {
@@ -125,7 +212,7 @@ function throwCoin(vel) {
   drag = null;
   endCloseUp();
   // Easy shots and control B have no ring: the coin always leaves the hand flat.
-  const { steady, tilt, spin } = launch(state.focus === null ? 0 : focusOpen(state.focus), Math.random, setup.tilt);
+  const { steady, tilt, spin } = launch(state.focus === null ? 0 : focusOpen(state.focus), Math.random, bot ? TILT : setup.tilt);
   const ringed = state.focus !== null;
   state.focus = null;
   table.throwCoin(vel, { ...setup.from }, tilt, spin);
@@ -135,13 +222,27 @@ function throwCoin(vel) {
 
 function updateResult() {
   const s = table.shot;
-  if (!s.done) return void (s.invalid ? say(RESULTS.repeat()) : s.touch && say(RESULTS.touch()));
+  if (!s.done) return void (s.invalid ? say(RESULTS.repeat()) : s.touch && say(bot ? '¡Toque!' : RESULTS.touch()));
   state.phase = 'done';
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
   }
+  if (run) {
+    const before = run;
+    run = playLevel(run, s);
+    const captured = run.coin > before.coin;
+    const kind = judge(s);
+    say(kind === 'cuarta' && !captured ? '¡Cerca! Necesitas tocarla.' : RESULTS[kind](s));
+    if (captured && prefs.sound) sound(kind === 'touch' ? 'touchWin' : 'win');
+    if (run.won) prefs.progress[run.level.id] = Math.max(run.stars, prefs.progress[run.level.id] || 0);
+    record(kind, captured);
+    showScore(before.coin);
+    state.hold = HOLD_S;
+    return;
+  }
   const extra = bonuses(setup.from, game.target?.p ?? { z: 0 });
   const won = game.paid;
+  const target = game.target;
   game = play(game, s, table.coin.now, setup.from);
   const result = RESULTS[game.kind](s);
   if (game.award) {
@@ -149,12 +250,12 @@ function updateResult() {
     if (game.solo) {
       score = game.scores[0];
       prefs.best = Math.max(prefs.best, score);
-      save(prefs);
     }
   }
+  if (!bot) record(game.kind, game.award > 0, target);
   const award = `+${game.award} pts${extra.length ? `: ${extra.join(', ')}` : ''}.`;
-  if (game.winner) say(`¡Jugador ${game.winner} gana el duelo! ${award}`);
-  else if (game.award) say(game.solo ? `${result} ${award}` : `J${state.shooter} gana por ${game.kind === 'touch' ? 'toque' : 'cuarta'} ${award}`);
+  if (game.winner) say(`¡${name(game.winner)} gana el duelo! ${award}`);
+  else if (game.award) say(game.solo ? `${result} ${award}` : `${name(state.shooter)} gana por ${game.kind === 'touch' ? 'toque' : 'cuarta'} ${award}`);
   else say(won && (s.touch || game.kind === 'cuarta') ? `${result} Ya ganaste esta moneda.` : result);
   if (game.solo || game.winner) showBoard();
   else {
@@ -163,9 +264,44 @@ function updateResult() {
   }
 }
 
+let toastTime = 0;
+function record(kind, captured, target = game.target) {
+  prefs.counts.throws++;
+  if (captured) prefs.counts.wins++;
+  const event = { kind, target, shot: table.shot, gap: table.shot.gap, from: setup.from, control: state.mode,
+    yard: options.yard, rival: rival?.id, stars: run?.stars, progress: prefs.progress, counts: prefs.counts };
+  const fresh = [];
+  function check(type) {
+    const ids = earned(prefs.awards, { ...event, type });
+    prefs.awards.push(...ids);
+    fresh.push(...ids);
+  }
+  if (captured) check('throw');
+  if (run?.won) check('level');
+  if (rival && game.winner === 1) check('duel');
+  save(prefs);
+  if (fresh.length) {
+    $('toast').textContent = '★ ' + AWARDS.find(a => a.id === fresh[0]).name + (fresh.length > 1 ? ' +' + (fresh.length - 1) : '');
+    toastTime = 2.2;
+    if (prefs.sound) sound('award');
+  }
+}
+
 function nextTurn() {
+  state.hold = 0;
+  if (run) {
+    if (run.won === null) return start();
+    if (run.won && prefs.sound) sound('stars');
+    canvas.parentElement.inert = true;
+    ui.result(run);
+    return;
+  }
+  if (bot) {
+    Object.assign(setup.from, bot.from);
+    Object.assign(mark, bot.mark);
+  }
   const again = game.kind === 'repeat' || game.kind === 'timeout';
-  reset(false, `Jugador ${game.turn}, ${again ? 'repite el tiro' : game.target ? 'acércate a la moneda' : 'te toca abrir'}.`);
+  reset(false, `${name(game.turn)}, ${again ? 'repite el tiro' : game.target ? 'acércate a la moneda' : 'te toca abrir'}.`);
 }
 
 // --- Camera ----------------------------------------------------------------
@@ -321,7 +457,7 @@ function stride(dx, dz) {
 // First find your place, then throw: the feet stay still once a throw has begun.
 const throwing = () => Boolean(drag) || state.charging || state.focus !== null;
 function beginWalk(id, direction) {
-  if (paused || tuning() || state.phase !== 'aim' || throwing() || walking.has(id)) return;
+  if (fixed() || bot || browsing() || paused || tuning() || state.phase !== 'aim' || throwing() || walking.has(id)) return;
   const [x, z] = directions[direction];
   if (game.spot && z) return;
   walking.set(id, [x, z]);
@@ -393,12 +529,13 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
   if (state.hold && !e.button) return nextTurn();
-  if (state.phase !== 'aim' || drag || state.charging || e.button) return;
+  if (bot || state.phase !== 'aim' || drag || state.charging || e.button) return;
   if (state.focus !== null) cancel();
   canvas.setPointerCapture(e.pointerId);
   // Both before wallPoint: they use the same scratch vector.
   const coin = onCoin(e);
   const grabbed = !coin && onFeet(e);
+  if (grabbed && fixed()) return;
   const hit = wallPoint(e);
   const kind = grabbed ? 'feet' : state.mode === 'flick' ? 'swipe' : !coin && hit && hit.y > 0 ? 'mark' : 'pull';
   walking.clear();
@@ -496,7 +633,7 @@ function dropDrag() {
   drag = null;
 }
 function cancel() {
-  if (state.phase !== 'aim') return;
+  if (bot || state.phase !== 'aim') return;
   const placing = drag?.kind === 'feet';
   dropDrag();
   Object.assign(state, { power: 0, charging: false, focus: null });
@@ -520,6 +657,7 @@ function onKey(e) {
   if (!step && e.key !== ' ' && e.key !== 'Escape') return;
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
+  if (bot) return;
   if (step && !e.shiftKey) {
     if (!e.repeat) beginWalk(key, walkKeys[key]);
     return;
@@ -538,7 +676,7 @@ function onKey(e) {
 canvas.addEventListener('keydown', onKey);
 // The arrows walk without having to select the yard first.
 document.addEventListener('keydown', (e) => {
-  if (e.target === canvas || paused || !game || !/^(BODY|BUTTON)$/.test(e.target.tagName) || e.target.closest('dialog')) return;
+  if (e.target === canvas || browsing() || paused || !game || !/^(BODY|BUTTON)$/.test(e.target.tagName) || e.target.closest('dialog')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === '+' || e.key === '-') return onKey(e);
   if (!walkKeys[keyOf(e)] && (e.key !== ' ' || e.target !== document.body)) return;
@@ -555,6 +693,7 @@ canvas.addEventListener('keyup', (e) => {
 });
 
 function pause(on) {
+  const changed = paused !== on;
   paused = on;
   walking.clear();
   last = 0;
@@ -562,9 +701,9 @@ function pause(on) {
   pinch = grab = null;
   fingers.clear();
   $('pause').textContent = on ? 'Seguir' : 'Pausa';
-  for (const el of document.querySelectorAll('main, footer, .zoom, #help, #game, #sound')) el.inert = on;
-  audio(!on && prefs.sound);
-  if (!on) canvas.focus({ preventScroll: true });
+  for (const el of document.querySelectorAll('main, footer, .zoom, #help, #sound')) el.inert = on || browsing();
+  if (!browsing() || changed) audio(!on && prefs.sound, false);
+  if (!on && !browsing()) canvas.focus({ preventScroll: true });
 }
 $('pause').onpointerdown = e => e.preventDefault();
 $('pause').onclick = () => pause(!paused);
@@ -572,18 +711,19 @@ document.addEventListener('keyup', e => {
   if (paused && e.key === ' ' && state.charging) cancel();
 });
 document.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !tuning() && game) pause(!paused);
+  if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !tuning() && game && !browsing() && !$('leave').open) pause(!paused);
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause(true);
+  if (document.hidden && !browsing()) pause(true);
 });
 $('help').onclick = () => {
   $('guide').showModal();
   pause(true);
 };
-$('guide').onclose = () => { if (!document.hidden) pause(false); };
+$('guide').onclose = () => { if (!document.hidden && !browsing()) pause(false); };
 $('sound').setAttribute('aria-pressed', prefs.sound);
-$('sound').onclick = () => {
+$('sound').onclick = toggleSound;
+function toggleSound() {
   prefs.sound = !prefs.sound;
   $('sound').setAttribute('aria-pressed', prefs.sound);
   audio(prefs.sound);
@@ -592,16 +732,20 @@ $('sound').onclick = () => {
 for (const type of ['pointerdown', 'keydown']) {
   document.addEventListener(type, () => { if (prefs.sound && !paused) audio(true); }, { once: true });
 }
-document.querySelector(`[name=game][value=${prefs.mode}]`).checked = true;
-$('game').onchange = e => {
-  prefs.mode = e.target.value;
-  save(prefs);
-  start();
+let wasPaused;
+$('home').onclick = () => {
+  if (game.winner || (game.solo && (!run || run.won !== null))) return home();
+  wasPaused = paused;
+  pause(true);
+  $('leave').returnValue = '';
+  $('leave').showModal();
+};
+$('leave').onclose = () => {
+  if ($('leave').returnValue === 'leave') home();
+  else pause(wasPaused || document.hidden);
 };
 // These keep the focus on the yard: losing it cancels a throw that is ready.
 for (const id of ['sound', 'in', 'out']) $(id).onmousedown = (e) => e.preventDefault();
-// Otherwise the next arrow key would change the mode instead of walking.
-$('game').onclick = () => canvas.focus({ preventScroll: true });
 $('again').onclick = () => { reset(false); canvas.focus(); };
 $('next').onclick = () => { start(); canvas.focus(); };
 for (const input of document.getElementsByName('mode')) {
@@ -712,6 +856,18 @@ function frame(now) {
   const dt = !last ? 0 : Math.min((now - last) / 1000, 0.1);
   last = now;
 
+  if (state.phase === 'home') {
+    updateEffects(dt, calm.matches);
+    renderer.render(scene, camera);
+    return;
+  }
+  if (browsing()) {
+    camera.lookAt(look);
+    renderer.render(scene, camera);
+    return;
+  }
+  if (toastTime && !(toastTime = Math.max(0, toastTime - dt))) $('toast').textContent = '';
+  if (bot && state.phase === 'aim') animateRival(dt);
   if (walking.size) {
     let dx = 0, dz = 0;
     for (const [x, z] of walking.values()) {
@@ -756,7 +912,7 @@ function frame(now) {
   feet.position.x = setup.from.x;
   feet.position.z = setup.from.z;
   const swiping = drag?.kind === 'swipe';
-  markRing.visible = aiming && (state.mode === 'aim' || swiping || state.charging || document.activeElement === canvas);
+  markRing.visible = aiming && (!!bot || state.mode === 'aim' || swiping || state.charging || document.activeElement === canvas);
   markRing.position.set(mark.x, mark.y, 0.003);
   arc.visible = aiming && (state.power > 0 || tuning() || swiping || drag?.kind === 'pull');
   if (arc.visible) {
@@ -790,9 +946,8 @@ try {
   await initPhysics();
   renderer = buildScene(canvas);
   new ResizeObserver(resize).observe(canvas);
-  start();
-  $('pause').disabled = $('game').disabled = false;
-  resize();
+  $('home').disabled = $('pause').disabled = false;
+  home();
   requestAnimationFrame((now) => {
     last = now;
     frame(now);
