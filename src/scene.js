@@ -1,6 +1,7 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
-import { paint, cement, plaster, relief } from './textures.js';
+import { paint, cement, plaster, relief, yardFloor, yardWall, landmark, obstacleMap } from './textures.js';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COIN, CUARTA, MARK } from './shot.js';
 import { YARD } from './physics.js';
 
@@ -20,13 +21,53 @@ const dotTexture = () =>
     g.stroke();
   });
 
+const sky = new THREE.HemisphereLight('#fffafa', '#b1a1aa', 1.75);
+const sun = new THREE.DirectionalLight('#ffe1ae', 2.3);
+const lighting = {
+  barrio: ['#a3dce7', '#fffafa', 1.75, '#ffe1ae', 2.3, 3.6, 4],
+  escuela: ['#a4dcff', '#e1f4ff', 1.8, '#fff3d9', 2.1, -3, 5],
+  pulperia: ['#57486c', '#cfbcff', 1.3, '#ffbf74', 2.8, -2, 4],
+  estacion: ['#c3d2da', '#d9eaff', 2.2, '#fffbeb', 1.45, 3, 3],
+};
+const yards = new Map();
+let blocks;
+
+export function setYard(id, obstacles = []) {
+  if (!yards.has(id)) yards.set(id, buildYard(id));
+  for (const [key, group] of yards) group.visible = key === id;
+  const [background, ambient, fill, direct, intensity, sx, sy] = lighting[id];
+  scene.background.set(background);
+  sky.color.set(ambient);
+  sky.intensity = fill;
+  sun.color.set(direct);
+  sun.intensity = intensity;
+  sun.position.set(sx, sy, 3.5);
+
+  if (blocks) {
+    scene.remove(blocks);
+    blocks.geometry.dispose();
+  }
+  if (!obstacles.length) return;
+  // One atlas and one draw for all solid boxes, including in the shadow pass.
+  const boxes = obstacles.map(({ kind, x, z, w, h, d }) => {
+    const box = new THREE.BoxGeometry(w, h, d);
+    const tile = ['ladrillo', 'cajon', 'banco'].indexOf(kind);
+    const uv = box.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, (tile + 0.02 + uv.getX(i) * 0.96) / 3);
+    return box.translate(x, h / 2, z);
+  });
+  const material = blocks?.material ?? new THREE.MeshStandardMaterial({ map: obstacleMap() });
+  blocks = new THREE.Mesh(mergeGeometries(boxes), material);
+  blocks.castShadow = blocks.receiveShadow = true;
+  scene.add(blocks);
+}
+
 /** Lights and yard. Call once; returns the renderer. */
 export function buildScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
-  scene.add(new THREE.HemisphereLight('#fffafa', '#b1a1aa', 1.75));
-  const sun = new THREE.DirectionalLight('#ffe1ae', 2.3);
-  sun.position.set(3.6, 4, 3.5);
+  scene.add(sky);
+  setYard('barrio');
   sun.target.position.set(0, 0, 0.8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -35,16 +76,28 @@ export function buildScene(canvas) {
   sun.shadow.radius = 2;
   scene.add(sun, sun.target);
 
+  addLimits();
+  return renderer;
+}
+
+function buildYard(id) {
+  const group = new THREE.Group();
+  scene.add(group);
   const surface = (w, h, map) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.82 }));
     m.receiveShadow = true;
-    scene.add(m);
+    group.add(m);
     return m;
   };
-  const ground = surface(40, 10, cement());
+  const ground = surface(40, 10, id === 'barrio' ? cement() : yardFloor(id));
   ground.rotation.x = -Math.PI / 2;
   ground.position.z = 5;
-  surface(40, 4, plaster()).position.y = 2;
+  surface(40, 4, id === 'barrio' ? plaster() : yardWall(id)).position.y = 2;
+  if (id !== 'barrio') {
+    const map = landmark(id);
+    for (const x of [-3.2, 3.2]) surface(1.9, 0.95, map).position.set(x, 1.68, 0.004);
+    return group;
+  }
 
   // Wooden casements with painted iron grilles, beyond the sidelines.
   const windowMap = paint(512, (g) => {
@@ -76,7 +129,10 @@ export function buildScene(canvas) {
   });
   for (const x of [-2.99, 2.99]) surface(1.5, 1.2, windowMap).position.set(x, 1.46, 0.004);
 
-  // Yard limits, drawn where the rule applies.
+  return group;
+}
+
+function addLimits() {
   const { x, z } = YARD;
   // They go up the wall too: the point to hit stays between them.
   const top = MARK.maxY;
@@ -86,7 +142,6 @@ export function buildScene(canvas) {
     new THREE.LineBasicMaterial({ color: '#e8eaee' }),
   );
   scene.add(limits);
-  return renderer;
 }
 
 const faces = [relief(true), relief(false)];
