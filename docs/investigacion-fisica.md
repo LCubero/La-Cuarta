@@ -43,6 +43,27 @@ Tiros de 4 a 9 m/s; los fuertes, de 6,4 a 14,4 m/s.
 - Solo se comprobó que cinco tiros se repiten igual en el mismo proceso. Falta comparar navegador, celular y distintas tasas de refresco.
 - El costo fue de unos 5 ms por segundo simulado en esta computadora. Falta medirlo en un celular.
 
+## Ajuste para que se vea natural
+
+Medido el 22 de diciembre de 2026 con la física del juego, 1.600 tiros por variante. Los tiempos y distancias son de tiros sencillos desde el centro.
+
+| Variante | Frena al rodar | 90 % para antes de | 90 % rueda de canto menos de | Distancia típica a la pared | Se gana |
+|---|---|---|---|---|---|
+| Anterior: 240 Hz, 4 iteraciones | 0,06 m/s² | 3,55 s | 2,47 s | 1,21 m | 16 % |
+| **Actual: 240 Hz, 8 iteraciones y freno corregido** | 0,12 m/s² | 1,40 s | 0,23 s | 1,11 m | 14 % |
+| Referencia fina: 960 Hz, 8 iteraciones | 0,12 m/s² | 1,75 s | 0,46 s | 1,00 m | 18 % |
+
+- La moneda rodaba de canto mucho tiempo, sobre todo por falta de iteraciones: al calcular más fino, se cae antes.
+- El freno al rodar actuaba a la mitad. Un disco que rueda frena a 2/3 × resistencia × gravedad; con 0,02 son 0,13 m/s².
+- El costo no cambió: unos 7 ms por segundo simulado en esta computadora.
+- Los mismos 1.000 tiros de control: ninguno atravesó superficies, todos terminaron y dieron igual a 30, 60 y 120 Hz.
+- Siguen siendo supuestos: fricción 0,4, rebote 0,45 y resistencia 0,02. Falta medir una moneda real sobre cemento.
+- En algunos golpes la moneda aún se hunde unos 3 mm por un instante. El ajuste de dureza de contacto de Rapier no actúa sobre paredes fijas en esta versión.
+
+Fuentes: [Cross, 2018](https://doi.org/10.1088/1361-6404/aaaac9), solo el resumen: un disco de latón de 50,6 mm tarda de unos 3 s en lija a 30 s en vidrio, según la resistencia a rodar. [Hernández-Navarro y Piñero, 2022](https://arxiv.org/html/2103.10927v3), consultado por fragmentos: usa rebote constante, con 0,5 en su ejemplo. [Banco Central](https://www.bccr.fi.cr/cr/es/billetes-y-monedas/monedas/moneda-500-colones/reverso-comun.html), en el resultado de búsqueda: la moneda de 500 colones mide 28 mm y pesa 10,5 g; la nuestra, 27,5 mm y unos 9,3 g.
+
+Encontradas pero no leídas: [Strzałko y otros, 2008](http://www.perlikowski.kdm.p.lodz.pl/papers/PR2008.pdf), la descarga falló; [Ma, Liu y otros, 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4123768/), no se pudo extraer el texto; [Hamilton Caster](https://www.hamiltoncaster.com/Portals/0/blog/White%20Paper%20Rolling%20Resistance.pdf), acceso denegado.
+
 ## Repetir
 
 `npm install` y luego `node research/physics/bench.mjs 1000`

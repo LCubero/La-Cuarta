@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { FROM, MARK, arcPoint, aimedVelocity, bonuses, focusOpen, judge, launch, panBy, points, pullPower, sideAt, swipePower, swipeThrow, zoomAt } from './shot.js';
+import { COIN, FROM, MARK, arcPoint, aimedVelocity, bonuses, focusOpen, judge, launch, panBy, points, pullPower, sideAt, swipePower, swipeThrow, zoomAt } from './shot.js';
 import { createTable, initPhysics, rivalShot } from './physics.js';
 
 const hit = { wall: true, invalid: false, touch: false, left: false, stopped: true, gap: 1 };
@@ -245,6 +245,21 @@ describe('physics', () => {
     expect(drift(0)).toBeLessThan(0.03);
     expect(drift(1)).toBeGreaterThan(0.08);
   }, 60000);
+
+  it('slows a coin rolling on its edge as much as the floor says', () => {
+    const table = createTable(null);
+    const r = COIN.radius;
+    table.throwCoin({ x: 1, y: 0, z: 0 }, { x: -1.5, y: r, z: 2 }, Math.PI / 2, { x: 0, y: 0, z: -1 / r });
+    const run = (seconds) => {
+      for (let i = 0; i < seconds * table.hz; i++) table.step();
+      return table.coin.body.linvel().x;
+    };
+    const slowed = (run(0.25) - run(0.5)) / 0.5;
+    table.free();
+    // A rolling disk: two thirds of resistance times gravity.
+    expect(slowed).toBeGreaterThan((2 / 3) * 0.02 * 9.81 * 0.8);
+    expect(slowed).toBeLessThan((2 / 3) * 0.02 * 9.81 * 1.2);
+  });
 
   it('gives the same result for the same shot', () => {
     const run = () => {

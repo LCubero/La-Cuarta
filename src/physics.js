@@ -23,6 +23,7 @@ const len = (v) => Math.hypot(v.x, v.y, v.z);
 export function createTable(rivalPose) {
   const world = new RAPIER.World({ x: 0, y: -G, z: 0 });
   world.timestep = 1 / HZ;
+  world.numSolverIterations = 8; // with the default 4, coins kept rolling on edge that finer steps let fall
   const queue = new RAPIER.EventQueue(true);
 
   const fixed = (hx, hy, hz, x, y, z) =>
@@ -78,7 +79,8 @@ export function createTable(rivalPose) {
       const w = coin.body.angvel();
       const wl = len(w);
       if (onFloor && wl > 0) {
-        const k = Math.max(0, 1 - (ROLL * G) / (COIN.radius * wl * HZ));
+        // Torque over inertia of a disk: 2 * resistance * g / radius.
+        const k = Math.max(0, 1 - (2 * ROLL * G) / (COIN.radius * wl * HZ));
         coin.body.setAngvel({ x: w.x * k, y: w.y * k, z: w.z * k }, false);
       }
 
