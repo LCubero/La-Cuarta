@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 import { camera, mine, theirs, scene } from './scene.js';
-import { COIN, CUARTA } from './shot.js';
+import { COIN, CUARTA, MARK } from './shot.js';
 import { paint } from './textures.js';
 
 function chalk(size, draw) {
@@ -38,8 +38,8 @@ feet.add(chalk(0.512, (g) => {
     g.restore();
   }
 }));
-// Arrows around the footprints: they are there only while the feet can move, and only towards where they can.
-const ways = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, z]) => {
+// Four arrows around something the player can move: they are there only while it can move, and only towards where it can.
+const arrows = (parent, dx, dz) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, z]) => {
   const way = chalk(0.17, (g) => {
     g.translate(256, 256);
     g.rotate(Math.atan2(z, x));
@@ -51,21 +51,38 @@ const ways = [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, z]) => {
     g.stroke(tip);
     g.fill(tip);
   });
-  way.position.x = x * 0.36;
-  way.position.z = z * 0.27;
-  feet.add(way);
+  way.position.x = x * dx;
+  way.position.z = z * dz;
+  parent.add(way);
   return way;
 });
+function showArrows(ways, open, calm) {
+  ways.forEach((way, i) => {
+    way.visible = open[i];
+    way.material.opacity = calm ? 1 : 0.86 + 0.14 * Math.sin(beat * 4);
+  });
+}
+const ways = arrows(feet, 0.36, 0.27);
+const wall = new THREE.Group();
+wall.rotation.x = Math.PI / 2; // the same arrows, standing on the wall
+wall.position.z = 0.003;
+const wallWays = arrows(wall, 0.2, 0.2);
+scene.add(wall);
+
+/** Arrows around the wall point. free: the player can move it now. */
+export function showAim(free, { x, y }, calm) {
+  wall.position.x = x;
+  wall.position.y = y;
+  showArrows(wallWays, [x > -MARK.x, x < MARK.x, y < MARK.maxY, y > 0.3].map((room) => free && room), calm);
+}
 
 /** free: the feet can move. deep: also towards the wall. busy: a throw has begun, so the arrows step aside. */
 export function showSteps(free, deep, busy, calm) {
   const { material } = feet.children[0];
   material.color.set(free ? '#ffffff' : '#8f9a97');
   material.opacity = free ? 1 : 0.6;
-  ways.forEach((way, i) => {
-    way.visible = free && !busy && (i < 2 || deep);
-    way.material.opacity = calm ? 1 : 0.7 + 0.3 * Math.sin(beat * 4);
-  });
+  const open = free && !busy;
+  showArrows(ways, [open, open, open && deep, open && deep], calm);
 }
 scene.add(feet);
 

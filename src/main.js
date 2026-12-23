@@ -13,7 +13,7 @@ import { planShot, RIVALS } from './rival.js';
 import { setCoin, setYard, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { celebrate, clash, feet, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { ambience, audio, jolt, sound } from './sound.js';
@@ -249,6 +249,7 @@ function home() {
   measure(null);
   game = null;
   for (const mesh of [mine, theirs, feet, pointer, cuartaRing, arc, markRing]) mesh.visible = false;
+  showAim(false, mark, true);
   $('power').hidden = $('focus').hidden = true;
   $('toast').textContent = '';
   Object.assign(setup.from, FROM);
@@ -1209,6 +1210,8 @@ function frame(now) {
   const swiping = drag?.kind === 'swipe';
   markRing.visible = aiming && (!!bot || state.mode === 'aim' || swiping || state.charging || document.activeElement === canvas);
   markRing.position.set(mark.x, mark.y, 0.003);
+  // The tutorial teaches one gesture, and a swipe chooses its own point: no arrows there.
+  showAim(aiming && !bot && !lesson && state.mode === 'aim' && (!throwing() || drag?.kind === 'mark'), mark, calm.matches);
   arc.visible = aiming && (state.power > 0 || tuning() || swiping || drag?.kind === 'pull');
   if (arc.visible) {
     // Without a chosen strength yet, preview a medium throw.
