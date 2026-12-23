@@ -11,33 +11,41 @@ export function starLimits(coins, throws) {
   return [coins + spare, Math.floor((throws + coins) / 2) + spare];
 }
 
+// A challenge is always thrown from where it says: one place for all, or in front of each coin.
+export function placed(coins, place) {
+  if (place) return { coins, place };
+  const own = coins.map(c => ({ ...c, from: { x: c.x, z: 2.5 } }));
+  return { coins: own, place: own[0].from };
+}
+
 function level(id, name, hint, coins, throws, place = null, obstacles = [], need = 'cuarta') {
   const stars = starLimits(coins.length, throws);
+  ({ coins, place } = placed(coins, place));
   return { id, yard: id.split('-')[0], name, hint, coins, throws, stars, place, obstacles, need };
 }
 
 export const LEVELS = [
   level('barrio-1', 'De frente', 'Marca la pared, jala la moneda hacia abajo y suelta.', [point(0, 0.4)], 6),
   level('barrio-2', 'En la acera', 'Jala un poquito más que antes.', [point(0, 0.48)], 6),
-  level('barrio-3', 'A un lado', 'Camina a la izquierda para quedar de frente.', [point(-0.75, 0.58)], 5),
+  level('barrio-3', 'A un lado', 'Marca a la izquierda: la moneda sigue hacia ese lado.', [point(-0.5, 0.5)], 6, point(0, 2.5)),
   level('barrio-4', 'De esquina', 'Desde aquí, apunta un poco a la derecha.', [point(0.2, 0.75)], 5, point(-0.65, 2.5)),
-  level('barrio-5', 'Ida y vuelta', 'Gana las dos monedas, una por una.', [point(-0.5, 0.45), point(0.5, 0.8)], 7),
+  level('barrio-5', 'Ida y vuelta', 'Primero a la izquierda, luego a la derecha.', [point(-0.4, 0.45), point(0.4, 0.6)], 9, point(0, 2.5)),
 
   level('escuela-1', 'Recreo', 'En mosaico la moneda resbala más.', [point(0, 0.9)], 4),
   level('escuela-2', 'Desde la fila', 'Desde el fondo, prueba con más fuerza.', [point(0.75, 1.15)], 5, point(0.75, 3.5)),
   level('escuela-3', 'El ladrillo', 'Pasa por encima con una marca más alta.', [point(0, 1.25)], 5, null, [brick(0, 0.36)]),
-  level('escuela-4', 'Las parejas', 'Busca el lado libre del banco.', [point(-0.8, 0.8), point(0.85, 1)], 6, null, [bench(0, 0.65)]),
-  level('escuela-5', '¡Timbre!', 'Toca la moneda con el rebote.', [point(0, 0.55)], 6, null, [], 'touch'),
+  level('escuela-4', 'Las parejas', 'Una a cada lado del banco.', [point(-0.8, 0.8), point(0.85, 1)], 6, null, [bench(0, 0.65)]),
+  level('escuela-5', '¡Timbre!', 'Toca la moneda con el rebote.', [point(0, 0.55)], 8, null, [], 'touch'),
 
   level('pulperia-1', 'El vuelto', 'En madera hay menos rebote. Sube la marca.', [point(0.6, 0.85)], 4),
   level('pulperia-2', 'Por el pasillo', 'Busca el paso entre los cajones.', [point(0, 0.85)], 3, point(-0.55, 3), [crate(-0.5, 0.58), crate(0.5, 0.58)]),
-  level('pulperia-3', 'Dos panes', 'Varía la fuerza para la segunda moneda.', [point(-0.45, 0.42), point(-0.45, 1.05)], 5),
+  level('pulperia-3', 'Dos panes', 'Varía la fuerza para la segunda moneda.', [point(-0.45, 0.42), point(-0.45, 1.05)], 7),
   level('pulperia-4', 'Al mostrador', 'Toca la moneda desde el costado.', [point(0.5, 0.5)], 6, point(0.5, 3), [], 'touch'),
-  level('pulperia-5', 'Los mandados', 'Rodea el cajón para llegar a las tres.', [point(-0.65, 0.55), point(0.55, 0.85), point(0, 0.36)], 7, null, [crate(0, 0.98)]),
+  level('pulperia-5', 'Los mandados', 'Tres monedas alrededor del cajón.', [point(-0.65, 0.55), point(0.55, 0.85), point(0, 0.36)], 7, null, [crate(0, 0.98)]),
 
   level('estacion-1', 'El andén', 'En cemento áspero, tira con decisión.', [point(-0.6, 1.1)], 4),
   level('estacion-2', 'El equipaje', 'Desde este lado, evita el cajón.', [point(0.35, 0.78)], 4, point(-0.85, 3.5), [crate(-0.3, 0.6)]),
-  level('estacion-3', 'Dos vías', 'Prueba ambos lados del banco.', [point(-0.78, 1.1), point(0.78, 1.2)], 5, null, [bench(0, 0.55)]),
+  level('estacion-3', 'Dos vías', 'Dos monedas lejos, una a cada lado.', [point(-0.78, 1.1), point(0.78, 1.2)], 5, null, [bench(0, 0.55)]),
   level('estacion-4', 'El silbato', 'Pasa el ladrillo y toca la moneda.', [point(0, 0.68)], 12, null, [brick(0, 0.28)], 'touch'),
   level('estacion-5', 'Último tren', 'Desde la línea, cambia de marca para cada moneda.', [point(-0.62, 0.75), point(0, 1.05), point(0.65, 0.95)], 12, point(0, 3), [crate(-0.3, 0.55), crate(0.3, 0.55)]),
 ];

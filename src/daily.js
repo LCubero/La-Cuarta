@@ -1,5 +1,5 @@
 // One challenge a day, the same for everyone on the same date.
-import { starLimits } from './levels.js';
+import { placed, starLimits } from './levels.js';
 import { YARDS } from './yards.js';
 
 const two = (n) => String(n).padStart(2, '0');
@@ -45,13 +45,13 @@ export function dailyLevel(day) {
     coins = [side, -side].map((s) => ({ x: s * between(0.8, 1.1), z: between(0.3, 0.75) }));
     throws = 8;
     if (blocked) base.obstacles = [{ kind: 'banco', x: 0, z: 0.45, w: 1, h: 0.45, d: 0.32 }];
-    base.hint = blocked ? 'Una a cada lado del banco.' : 'Una a cada lado. ¡A caminar!';
+    base.hint = blocked ? 'Una a cada lado del banco.' : 'Una a cada lado.';
   } else {
     coins = [-0.7, 0, 0.7].map((x) => ({ x: side * (x + between(-0.15, 0.15)), z: between(0.25, 0.65) }));
     throws = 11;
     base.hint = 'Tres monedas, una por una.';
   }
-  return { ...base, coins, throws, stars: starLimits(coins.length, throws) };
+  return { ...base, ...placed(coins, base.place), throws, stars: starLimits(coins.length, throws) };
 }
 
 /** Keeps the best stars of the day. A missed day starts the count again; the longest run is kept. */

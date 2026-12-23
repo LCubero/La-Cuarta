@@ -4,6 +4,7 @@ import { LEVELS, startLevel, playLevel, totalStars, isOpen } from './levels.js';
 import { initPhysics, createTable, YARD } from './physics.js';
 import { COIN, FROM, SIDE, MARK, aimedVelocity } from './shot.js';
 import { YARDS } from './yards.js';
+import { dailyLevel } from './daily.js';
 
 const hit = { wall: true, stopped: true, gap: 0.2 };
 const level = { coins: [{}, {}], throws: 4, stars: [2, 3], need: 'cuarta' };
@@ -37,13 +38,13 @@ test('a cuarta is not enough when a touch is required', () => {
   expect(playLevel(run, { ...hit, touch: true }).won).toBe(true);
 });
 
-// Wall x, wall y and power. Walk straight in front of each coin unless fixed.
+// Wall x, wall y and power, thrown from the place of each coin.
 const seeds = [
   [[0, 0.18248407652717272, 0.23404836929591763]],
   [[0, 0.18852337616706422, 0.3699091336316937]],
-  [[-0.75, 0.18466036067374997, 0.47689173548803276]],
+  [[-0.47095143819737784, 0.07563387187925813, 0.39552456972446504]],
   [[-0.003544914284509093, 0.3448121803183165, 0.5672967878809649]],
-  [[-0.5, 0.12866460043409123, 0.45077296168113734], [0.5, 0.3161226615012263, 0.3574944380798817]],
+  [[-0.38174358778341844, 0.4609168496825345, 0.1243758546860776], [0.3103663924366079, 0.659030193741913, 0.4987350965704467]],
   [[0, 0.16254996282167264, 0.46771280413387006]],
   [[0.75, 0.1468149323234404, 0.7012769586552293]],
   [[0, 0.9664079389937259, 0.8136312896542397]],
@@ -82,7 +83,7 @@ test('five playable levels per yard, with a winning line for every coin', async 
         expect(Math.max(dx, dz)).toBeGreaterThan(COIN.radius);
       }
       const [x, y, power] = seeds[index][i];
-      const from = { ...FROM, ...(l.place ?? { x: coin.x }) };
+      const from = { ...FROM, ...(coin.from ?? l.place) };
       expect(Math.abs(from.x) <= SIDE && from.z >= 1.5 && from.z <= 3.9).toBe(true);
       expect(Math.abs(x) <= MARK.x && y >= MARK.minY && y <= MARK.maxY).toBe(true);
       expect(power > 0 && power <= 1).toBe(true);
@@ -94,5 +95,14 @@ test('five playable levels per yard, with a winning line for every coin', async 
       expect(run.coin, l.id).toBe(i + 1);
     }
     expect(run.stars).toBe(3);
+  }
+});
+
+test('every challenge says where to throw from', () => {
+  for (const l of [...LEVELS, ...['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25'].map(dailyLevel)]) {
+    for (const coin of l.coins) {
+      const { x, z } = coin.from ?? l.place;
+      expect(Math.abs(x) <= SIDE && z >= 1.5 && z <= 3.9, l.id).toBe(true);
+    }
   }
 });
