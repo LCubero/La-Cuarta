@@ -31,4 +31,4 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Luis Diego juega un duelo con otra persona en un celular (`npm run play -- --host`) y dice si le gusta el estilo. Con eso se cierra RH-W-0002 y sigue la primera publicación, RH-W-0005.
+Luis Diego juega un duelo con otra persona en un celular (`npm run play -- --host`) y dice si le gusta el estilo. Con eso se cierra RH-W-0002.
