@@ -38,6 +38,27 @@ feet.add(chalk(0.512, (g) => {
 }));
 scene.add(feet);
 
+/** A small arrow over the coin to reach, which is only a few pixels wide from afar. The caller sets position. */
+export const pointer = new THREE.Group();
+const arrow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: paint(64, (g) => {
+    const shape = new Path2D('M10 12 H54 L32 52 Z');
+    g.lineJoin = 'round';
+    g.lineWidth = 14;
+    g.strokeStyle = '#14181d';
+    g.stroke(shape);
+    g.fillStyle = '#ffd54a';
+    g.fill(shape);
+  }),
+  sizeAttenuation: false, depthTest: false, depthWrite: false,
+}));
+arrow.center.set(0.5, 0);
+arrow.scale.setScalar(0.03);
+arrow.renderOrder = 4;
+pointer.add(arrow);
+scene.add(pointer);
+let beat = 0;
+
 // Invert the asymmetric projection at a chosen camera-space depth.
 function inView(object, view, x, y, depth) {
   const p = view.projectionMatrix.elements;
@@ -110,8 +131,9 @@ let reveal = 0;
 
 /** Lay an open 20 cm hand from the edge of coin a towards coin b, with the gap (metres) labelled in cm. null hides it. */
 export function measure(a, b, gap, touched) {
-  ruler.visible = tag.visible = a != null && b != null && gap != null;
-  if (!ruler.visible) return;
+  tag.visible = a != null && b != null && gap != null;
+  ruler.visible = tag.visible && !touched; // coins that touched have won, wherever they stop
+  if (!tag.visible) return;
   reveal = 0;
   const angle = Math.atan2(b.z - a.z, b.x - a.x);
   const start = COIN.radius + CUARTA / 2;
@@ -133,13 +155,15 @@ export function measure(a, b, gap, touched) {
   g.fillStyle = '#fff8df';
   g.font = 'bold 50px sans-serif';
   g.textAlign = 'center';
-  g.fillText((touched ? '¡Toque! ' : win ? '¡Cuarta! ' : 'Lejos · ') + (gap * 100).toFixed(1).replace('.', ',') + ' cm', 256, 73, 458);
+  g.fillText(touched ? '¡Se tocaron!' : (win ? '¡Cuarta! ' : 'Lejos · ') + (gap * 100).toFixed(1).replace('.', ',') + ' cm', 256, 73, 458);
   map.needsUpdate = true;
 }
 
 /** Advance animations by dt seconds. calm: the player prefers reduced motion. */
 export function updateEffects(dt, calm) {
-  if (ruler.visible) {
+  beat += dt;
+  arrow.position.y = 0.03 + (calm ? 0 : 0.012 * Math.abs(Math.sin(beat * 3)));
+  if (tag.visible) {
     reveal = calm ? 1 : Math.min(1, reveal + dt * 7);
     hand.material.opacity = tail.material.opacity = tag.material.opacity = reveal;
     const p = camera.projectionMatrix.elements;

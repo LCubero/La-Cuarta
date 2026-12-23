@@ -1,7 +1,7 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
 import { paint, cement, plaster, relief } from './textures.js';
 import * as THREE from 'three';
-import { COIN, CUARTA } from './shot.js';
+import { COIN, CUARTA, MARK } from './shot.js';
 import { YARD } from './physics.js';
 
 export const scene = new THREE.Scene();
@@ -78,7 +78,9 @@ export function buildScene(canvas) {
 
   // Yard limits, drawn where the rule applies.
   const { x, z } = YARD;
-  const edge = [-x, 0, -x, z, x, z, x, 0].reduce((a, v, i) => (i % 2 ? [...a, 0.002, v] : [...a, v]), []);
+  // They go up the wall too: the point to hit stays between them.
+  const top = MARK.maxY;
+  const edge = [-x, top, 0.004, -x, 0.002, 0.004, -x, 0.002, z, x, 0.002, z, x, 0.002, 0.004, x, top, 0.004];
   const limits = new THREE.Line(
     new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(edge, 3)),
     new THREE.LineBasicMaterial({ color: '#e8eaee' }),

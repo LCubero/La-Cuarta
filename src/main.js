@@ -5,7 +5,7 @@ import { createTable, initPhysics, rivalShot } from './physics.js';
 import { arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { feet, holdCoin, measure, puff, updateEffects } from './effects.js';
+import { feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { audio, sound } from './sound.js';
@@ -19,7 +19,7 @@ const prefs = load();
 let game;
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
-const instruction = () => state.mode === 'aim' ? 'Acomódate, marca la pared, jala la moneda y suelta.' : 'Acomódate y desliza desde la moneda hacia la pared.';
+const instruction = () => state.mode === 'aim' ? 'Muévete con las huellas. Marca la pared, jala la moneda y suelta.' : 'Muévete con las huellas. Desliza de la moneda a la pared.';
 const RESULTS = {
   opened: () => 'Ahí quedó la moneda.',
   touch: () => '¡La tocaste!',
@@ -288,6 +288,15 @@ function onFeet(e) {
   const [rx] = at(x + 0.2, z);
   return Math.abs(e.clientX - cx) < Math.max(26, Math.abs(rx - cx)) && Math.abs(e.clientY - cy) < Math.max(22, Math.abs(rx - cx) * 0.7);
 }
+// The coin in the hand is for throwing, even where a close view puts the footprints behind it.
+function onCoin(e) {
+  const r = canvas.getBoundingClientRect();
+  const at = (v) => [r.left + ((v.x + 1) * r.width) / 2, r.top + ((1 - v.y) * r.height) / 2];
+  const coin = game.turn === 1 ? mine : theirs;
+  const [x, y] = at(point.copy(coin.position).project(camera));
+  const [edge] = at(point.set(COIN.radius, 0, 0).applyQuaternion(camera.quaternion).add(coin.position).project(camera));
+  return Math.hypot(e.clientX - x, e.clientY - y) < Math.max(28, Math.abs(edge - x) * 1.25);
+}
 function wallPoint(e) {
   aimRay(e);
   return ray.ray.intersectPlane(wallPlane, point);
@@ -343,6 +352,7 @@ document.addEventListener('keydown', e => {
 });
 
 function moveMark(x, y) {
+  if (Math.abs(x) > MARK.x + 0.05) say('El punto queda dentro de las rayas de la pared.');
   mark.x = clamp(x, -MARK.x, MARK.x);
   mark.y = clamp(y, MARK.minY, MARK.maxY);
 }
@@ -386,9 +396,11 @@ canvas.addEventListener('pointerdown', (e) => {
   if (state.phase !== 'aim' || drag || state.charging || e.button) return;
   if (state.focus !== null) cancel();
   canvas.setPointerCapture(e.pointerId);
-  const grabbed = onFeet(e); // before wallPoint: both use the same scratch vector
+  // Both before wallPoint: they use the same scratch vector.
+  const coin = onCoin(e);
+  const grabbed = !coin && onFeet(e);
   const hit = wallPoint(e);
-  const kind = grabbed ? 'feet' : state.mode === 'flick' ? 'swipe' : hit && hit.y > 0 ? 'mark' : 'pull';
+  const kind = grabbed ? 'feet' : state.mode === 'flick' ? 'swipe' : !coin && hit && hit.y > 0 ? 'mark' : 'pull';
   walking.clear();
   drag = { id: e.pointerId, kind, aim: mark.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   if (kind === 'mark') moveMark(hit.x, hit.y);
@@ -414,7 +426,7 @@ canvas.addEventListener('pointermove', (e) => {
     grab.x = e.clientX;
     return;
   }
-  if (!drag && e.pointerType === 'mouse') canvas.style.cursor = state.phase === 'aim' && onFeet(e) ? 'grab' : '';
+  if (!drag && e.pointerType === 'mouse') canvas.style.cursor = state.phase === 'aim' && (onCoin(e) || onFeet(e)) ? 'grab' : '';
   if (e.pointerId !== drag?.id) return;
   if (drag.kind === 'feet') {
     const floor = floorPoint(e);
@@ -426,7 +438,9 @@ canvas.addEventListener('pointermove', (e) => {
     if (hit) moveMark(hit.x, hit.y);
   } else if (drag.kind === 'pull') {
     mark.x = steer(drag.aim, e.clientX - drag.trail[0].x, canvas.clientWidth);
-    state.power = pullPower((e.clientY - drag.y) / canvas.clientHeight);
+    // Near the bottom of the screen there is no room for a full pull: the edge is full strength.
+    const room = (innerHeight - 6 - drag.y) / canvas.clientHeight;
+    state.power = pullPower(((e.clientY - drag.y) / canvas.clientHeight) * Math.max(1, 0.25 / Math.max(room, 0.08)));
     drag.x = e.clientX;
     drag.now = e.clientY;
     // The ring starts once there is strength to throw with, and only for a hard shot.
@@ -526,6 +540,7 @@ canvas.addEventListener('keydown', onKey);
 document.addEventListener('keydown', (e) => {
   if (e.target === canvas || paused || !game || !/^(BODY|BUTTON)$/.test(e.target.tagName) || e.target.closest('dialog')) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === '+' || e.key === '-') return onKey(e);
   if (!walkKeys[keyOf(e)] && (e.key !== ' ' || e.target !== document.body)) return;
   canvas.focus({ preventScroll: true });
   onKey(e);
@@ -583,6 +598,8 @@ $('game').onchange = e => {
   save(prefs);
   start();
 };
+// These keep the focus on the yard: losing it cancels a throw that is ready.
+for (const id of ['sound', 'in', 'out']) $(id).onmousedown = (e) => e.preventDefault();
 // Otherwise the next arrow key would change the mode instead of walking.
 $('game').onclick = () => canvas.focus({ preventScroll: true });
 $('again').onclick = () => { reset(false); canvas.focus(); };
@@ -731,6 +748,8 @@ function frame(now) {
 
   const aiming = state.phase === 'aim';
   feet.visible = aiming;
+  pointer.visible = aiming && Boolean(table.rival);
+  if (pointer.visible) pointer.position.set(target.position.x, 0, target.position.z);
   feet.position.x = setup.from.x;
   feet.position.z = setup.from.z;
   const swiping = drag?.kind === 'swipe';
