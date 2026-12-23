@@ -12,6 +12,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0005, avance: tercera publicación el 23 de diciembre de 2026 a las 15:33 (Costa Rica), commit `8f6323c`: marcador blanco para la moneda y un error interno corregido. Comprobada en vivo en los tres navegadores y tres tamaños.
 - RH-W-0005, avance: segunda publicación el 23 de diciembre de 2026 a las 15:11 (Costa Rica), commit `c7e84b5`. Se ensayó volver a la versión anterior y funcionó. En vivo se completó un tiro en Chromium, Firefox y WebKit, en escritorio, vertical y horizontal, sin errores.
 - RH-W-0007, avance, publicado: selector Jalar/Deslizar a la vista, menú de Pausa, toque para adelantar el tiro, Racha con lugar fijo y «Pasos», puntería que empieza en la moneda, vista que vuelve al centro, efecto nuevo cuando las monedas se tocan, vibración opcional, tutorial de un solo paso, botón para compartir, marcador con nombres, flechas en lo que se puede mover y toque para adelantar al rival. Pasan 151 pruebas y las comprobaciones de pantalla y de juego en Chromium, Firefox y WebKit, hechas por quien hizo el cambio. Falta un celular real.
 - RH-W-0004, avance: Luis Diego jugó la Racha el 23 de diciembre de 2026 y aprobó la dificultad: fácil al inicio y luego se complica.
