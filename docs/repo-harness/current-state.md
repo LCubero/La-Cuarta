@@ -12,7 +12,8 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
-- RH-W-0007, avance, en local y sin publicar: selector Jalar/Deslizar a la vista, menú de Pausa, toque para adelantar el tiro, Racha con lugar fijo y «Pasos», puntería que empieza en la moneda, vista que vuelve al centro, efecto nuevo cuando las monedas se tocan, vibración opcional, tutorial de un solo paso, botón para compartir, marcador con nombres, flechas en lo que se puede mover y toque para adelantar al rival. Está en commits locales de la rama `feat/interfaz-y-racha`. Pasan 151 pruebas y las comprobaciones de pantalla y de juego en Chromium, Firefox y WebKit, hechas por quien hizo el cambio. Falta un celular real.
+- RH-W-0005, avance: segunda publicación el 23 de diciembre de 2026 a las 15:11 (Costa Rica), commit `c7e84b5`. Se ensayó volver a la versión anterior y funcionó. En vivo se completó un tiro en Chromium, Firefox y WebKit, en escritorio, vertical y horizontal, sin errores.
+- RH-W-0007, avance, publicado: selector Jalar/Deslizar a la vista, menú de Pausa, toque para adelantar el tiro, Racha con lugar fijo y «Pasos», puntería que empieza en la moneda, vista que vuelve al centro, efecto nuevo cuando las monedas se tocan, vibración opcional, tutorial de un solo paso, botón para compartir, marcador con nombres, flechas en lo que se puede mover y toque para adelantar al rival. Pasan 151 pruebas y las comprobaciones de pantalla y de juego en Chromium, Firefox y WebKit, hechas por quien hizo el cambio. Falta un celular real.
 - RH-W-0004, avance: Luis Diego jugó la Racha el 23 de diciembre de 2026 y aprobó la dificultad: fácil al inicio y luego se complica.
 - RH-W-0006, avance: Luis Diego dice que ahora va mucho mejor y fluido. Es su impresión; los 60 fps no se han medido y falta saber el modelo de su celular.
 - RH-W-0006, avance: el primer tiro ya no se congela en equipos lentos. Con el procesador frenado seis veces en Chromium, el vuelo usa unos 7 ms por cuadro. No mide la parte gráfica de un celular.
@@ -34,10 +35,9 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 - Faltan de Luis Diego: aceptar el estilo, años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
 - Las comprobaciones de pantalla son locales, en `.repo-harness/tmp/e3/`; el repositorio solo guarda las pruebas de reglas y física.
-- La reversión del despliegue no se ha ensayado: es la primera versión publicada, así que no hay una anterior a la cual volver.
 
 ## Siguiente paso
 
 <!-- doc-role:next-step -->
 
-Alguien que no conoce el juego abre el tutorial en un celular, sin explicación, y se ve si entiende cómo tirar. Para probar en local: `npm run play -- --host`. Además, Luis Diego juega unos retos, una racha y un duelo contra la Abuela Luz, y dice qué cambiaría primero: dificultad, sonidos de ambiente o estilo. Si acepta el estilo, se cierra RH-W-0002.
+Luis Diego abre <https://l4.ld9.dev/> en su celular y confirma que va bien; con eso se cierra RH-W-0005. Después, alguien que no conoce el juego abre el tutorial sin explicación, y se ve si entiende cómo tirar. Si Luis Diego acepta el estilo, se cierra RH-W-0002.

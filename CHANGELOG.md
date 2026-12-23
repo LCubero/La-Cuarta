@@ -43,3 +43,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - En los duelos, un toque también adelanta la preparación del rival. Un toque durante el vuelo se recuerda hasta el rebote.
 - Las huellas llevan flechas cuando se pueden mover y se ven grises cuando no. El punto de la pared también lleva flechas cuando se puede mover.
 - El inicio dice qué reto sigue, con su número.
+- Segunda publicación en `l4.ld9.dev`, commit `c7e84b5`. Se ensayó volver a la versión anterior.

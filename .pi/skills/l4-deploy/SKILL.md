@@ -24,7 +24,7 @@ Use only when the owner asks to inspect the VPS for this game or explicitly asks
 
 ## Target
 
-- `https://l4.ld9.dev/`. On 2026-12-22 the name resolved through Cloudflare and HTTPS returned 525; a missing Caddy block is the likely cause, not a confirmed one. Recheck before the first deploy.
+- `https://l4.ld9.dev/`. Live since 2026-12-22 with its Caddy block in place: a normal release only swaps the site folder (steps 1-4, 7 and 8). The rollback below was rehearsed on 2026-12-23.
 - Source: `dist/` from a clean committed tree. Site folder: `/srv/sites/l4`, owned by the SSH user. `/srv/sites` belongs to root: create or rename entries there with `sudo -n`. Caddy mounts it read-only.
 - Keep `X-Robots-Tag "noindex, nofollow"` until the owner decides to make the game public in search.
 
