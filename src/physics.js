@@ -2,10 +2,11 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { COIN, FROM, G, TILT, aimedVelocity, launch } from './shot.js';
 
+import { YARDS } from './yards.js';
+
 const HZ = 240;
 const FRICTION = 0.4;
 const BOUNCE = 0.45;
-const ROLL = 0.02;
 const ROUND = 0.9 * COIN.half;
 const LIMIT_S = 15;
 export const YARD = { x: 2, z: 4 };
@@ -20,18 +21,22 @@ const pose = (body) => {
 const len = (v) => Math.hypot(v.x, v.y, v.z);
 
 /** One attempt: a fresh world, an optional resting rival and one thrown coin. */
-export function createTable(rivalPose) {
+export function createTable(rivalPose, { yard = 'barrio', obstacles = [] } = {}) {
+  const materials = YARDS[yard];
   const world = new RAPIER.World({ x: 0, y: -G, z: 0 });
   world.timestep = 1 / HZ;
   world.numSolverIterations = 8; // with the default 4, coins kept rolling on edge that finer steps let fall
   const queue = new RAPIER.EventQueue(true);
 
-  const fixed = (hx, hy, hz, x, y, z) =>
+  const fixed = (hx, hy, hz, x, y, z, material) =>
     world.createCollider(
-      RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setFriction(FRICTION).setRestitution(BOUNCE),
+      RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setFriction(material.friction).setRestitution(material.bounce),
     );
-  const floor = fixed(6, 0.5, 6, 0, -0.5, 4);
-  const wall = fixed(6, 3, 0.5, 0, 2, -0.5);
+  const floor = fixed(6, 0.5, 6, 0, -0.5, 4, materials.floor);
+  const wall = fixed(6, 3, 0.5, 0, 2, -0.5, materials.wall);
+  for (const { x, z, w, h, d } of obstacles) {
+    fixed(w / 2, h / 2, d / 2, x, h / 2, z, materials.wall);
+  }
 
   const addCoin = ({ p, q }) => {
     const body = world.createRigidBody(
@@ -80,7 +85,7 @@ export function createTable(rivalPose) {
       const wl = len(w);
       if (onFloor && wl > 0) {
         // Torque over inertia of a disk: 2 * resistance * g / radius.
-        const k = Math.max(0, 1 - (2 * ROLL * G) / (COIN.radius * wl * HZ));
+        const k = Math.max(0, 1 - (2 * materials.floor.roll * G) / (COIN.radius * wl * HZ));
         coin.body.setAngvel({ x: w.x * k, y: w.y * k, z: w.z * k }, false);
       }
 
@@ -115,9 +120,9 @@ export function createTable(rivalPose) {
 }
 
 /** The virtual partner leaves its coin with a real shot of the same physics. */
-export function rivalShot(random) {
+export function rivalShot(random, options) {
   for (let i = 0; i < 60; i++) {
-    const table = createTable(null);
+    const table = createTable(null, options);
     const { tilt, spin } = launch(random(), random);
     table.throwCoin(aimedVelocity({ x: random() * 0.7 - 0.35, y: 0.2 + random() * 0.7 }, random() * 0.6), FROM, tilt, spin);
     while (!table.shot.done) table.step();

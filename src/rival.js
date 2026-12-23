@@ -1,0 +1,51 @@
+import { aimedVelocity, clamp, FROM, judge, MARK, SIDE } from './shot.js';
+import { createTable } from './physics.js';
+
+export const RIVALS = [
+  { id: 'beto', name: 'Beto', text: 'El vecino que apenas empieza.', error: 0.28 },
+  { id: 'memo', name: 'Don Memo', text: 'El pulpero practica todas las tardes.', error: 0.16 },
+  { id: 'luz', name: 'Abuela Luz', text: 'La campeona del barrio.', error: 0.08 },
+];
+
+function* simulate({ from, mark, power }, options) {
+  const table = createTable(options.target, options);
+  try {
+    table.throwCoin(aimedVelocity(mark, power, from), from);
+    while (!table.shot.done) {
+      for (let i = 0; i < 32 && !table.shot.done; i++) table.step();
+      yield;
+    }
+    return { kind: judge(table.shot), gap: table.shot.gap, p: table.coin.now.p };
+  } finally {
+    table.free();
+  }
+}
+
+export function* planShot(rival, options, random = Math.random) {
+  const { target, spot } = options;
+  const x = target?.p.x ?? (random() < 0.5 ? -1 : 1);
+  const from = { ...FROM, x: clamp(x, -SIDE, SIDE), z: spot?.z ?? 3 };
+  const vary = size => size * (2 * random() - 1);
+  const aim = (x, y, power) => ({
+    from, power: clamp(power, 0.01, 1),
+    mark: { x: clamp(x, -MARK.x, MARK.x), y: clamp(y, MARK.minY, MARK.maxY) },
+  });
+  let best;
+  let score = -Infinity;
+  for (let i = 0; i < 7; i++) {
+    const move = aim(x, 0.1 + random() * (target ? Math.min(1.9, target.p.z) : 1.4), random());
+    const { kind, gap, p } = yield* simulate(move, options);
+    if (kind === 'repeat' || kind === 'left' || kind === 'timeout') continue;
+    const value = target ? (kind === 'touch' ? 1 : -gap) : p.z + Math.abs(p.x);
+    if (value > score) {
+      score = value;
+      best = move;
+    }
+  }
+  best ??= aim(x, 0.4, 0.25);
+  const { mark, power } = best;
+  const error = rival.error;
+  const move = aim(mark.x + vary(error), mark.y + vary(error), power + vary(error));
+  if (!target && (yield* simulate(move, options)).kind !== 'miss') return best;
+  return move;
+}

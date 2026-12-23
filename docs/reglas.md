@@ -23,7 +23,7 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 
 ## Cómo se aplican
 
-- Tocar el piso o la moneda rival antes de la pared invalida el tiro: se repite y nunca cuenta como victoria.
+- Tocar el piso, un obstáculo o la moneda rival antes de la pared invalida el tiro: se repite y nunca cuenta como victoria. Después de la pared, un obstáculo solo devuelve o detiene la moneda.
 - El toque tiene prioridad sobre la medición. Cada captura se concede una sola vez.
 - La cuarta mide 20 cm virtuales para todos. Es ajustable y no es una medida oficial tica.
 - Con las monedas planas se mide entre bordes: `max(0, distancia entre centros - radio A - radio B)`. Exactamente 20 cm gana.
@@ -35,7 +35,10 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 ## Modos
 
 - **Práctica:** el compañero virtual deja su moneda con un tiro real de la misma física. Se puede repetir sin castigo.
-- **Duelo:** dos jugadores por turnos en el mismo dispositivo.
+- **Duelo:** dos jugadores por turnos en el mismo dispositivo o contra uno de tres rivales virtuales. Todos tiran con la misma física.
+- **Retos (reglas de la casa):** cinco por patio. Cada piso cambia el deslizamiento, el rebote y la resistencia a rodar. En algunos retos se tira desde un lugar fijo.
+- Gana las monedas en orden antes de agotar los tiros. Vale una cuarta o un toque, salvo cuando se pide tocar. Salir del patio gasta un tiro; repetir por un tiro inválido o que no se detuvo no lo gasta.
+- Cada reto superado abre el siguiente y da de una a tres estrellas según los tiros usados. Se conserva la mejor marca. Los logros solo recuerdan lo conseguido.
 - **Después:** proximidad para tres o más jugadores, y la raya si se confirma su regla.
 
 ## Pendiente

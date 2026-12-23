@@ -299,3 +299,29 @@ describe('physics', () => {
     }
   }, 60000);
 });
+
+describe('yards', () => {
+  beforeAll(initPhysics);
+  function run(options) {
+    const t = createTable(null, options);
+    t.throwCoin(aimedVelocity({ x: 0, y: 0.35 }, 0.4));
+    while (!t.shot.done) t.step();
+    const result = { ...t.shot, p: t.coin.now.p };
+    t.free();
+    return result;
+  }
+  it('keeps barrio as the default and changes the other floors', () => {
+    expect(run()).toEqual(run({ yard: 'barrio' }));
+    expect(new Set(['barrio','escuela','pulperia','estacion'].map(yard => run({ yard }).p.z)).size).toBe(4);
+  });
+  it('cannot cross a tall box before the wall', () => {
+    const shot = run({ obstacles: [{ x: 0, z: 1, w: 1, h: 2, d: 0.2 }] });
+    expect(shot.invalid).toBe(true);
+    expect(shot.p.z).toBeGreaterThan(1.1);
+  });
+  it('can bounce off a low box after the wall', () => {
+    const shot = run({ obstacles: [{ x: 0, z: 0.5, w: 1, h: 0.3, d: 0.1 }] });
+    expect(shot.invalid).toBe(false);
+    expect(shot.p.z).toBeLessThan(0.45);
+  });
+});
