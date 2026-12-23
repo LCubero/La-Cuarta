@@ -16,3 +16,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Se mejoraron los controles del prototipo: barra de fuerza grande junto a la pared, más rango de fuerza en el modo de un gesto y el aro de pulso se quita al volver a un tiro sencillo con teclado.
 - El prototipo pasó a ser el juego: patio de barrio, monedas ficticias con relieve, modos Práctica y Duelo, pausa, guardado y sonido.
 - Se puede caminar libremente por el patio, con la cámara siguiendo al jugador. Se agregaron las huellas, la moneda en la mano, el polvo, la mano que mide la cuarta y la marca de la última fuerza.
+- Las flechas del teclado caminan y, al tirar, los pies ya no se mueven: jalar hacia un lado dirige el tiro hacia el otro.

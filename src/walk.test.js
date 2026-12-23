@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { FROM, SIDE, sideAt } from './shot.js';
-import { walk, pullSide } from './walk.js';
+import { FROM, MARK, SIDE } from './shot.js';
+import { walk, steer } from './walk.js';
 
 test('walking respects all four limits', () => {
   expect(walk(FROM, -5, -5)).toEqual({ ...FROM, x: -SIDE, z: 1.5 });
@@ -11,12 +11,17 @@ test('a common distance still allows sideways steps', () => {
   expect(walk(FROM, 0.2, 1, { z: 3 })).toEqual({ ...FROM, x: 0.2, z: 3 });
 });
 
-test.each([0, 100, 350])('relative pull starting at %i px', start => {
-  expect(pullSide(-1, start, start, 400)).toBe(-1);
-  expect(pullSide(-1, start, start + 40, 400)).toBeCloseTo(-1 + sideAt(0.6));
+test('a pull that is almost straight keeps the chosen point', () => {
+  for (const px of [-20, 0, 20]) expect(steer(0.4, px, 400)).toBe(0.4);
 });
 
-test('long pulls cross the centre and stop at the yard edges', () => {
-  expect(pullSide(-SIDE, 0, 400, 400)).toBe(SIDE);
-  expect(pullSide(SIDE, 400, 0, 400)).toBe(-SIDE);
+test('pulling to one side sends the coin to the other, more the further it goes', () => {
+  expect(steer(0.4, 100, 400)).toBeCloseTo(0);
+  expect(steer(0.4, -100, 400)).toBeCloseTo(0.8);
+  expect(steer(0, 400, 400)).toBeLessThan(steer(0, 200, 400));
+});
+
+test('steering stays on the wall of the yard', () => {
+  expect(steer(MARK.x, -400, 400)).toBe(MARK.x);
+  expect(steer(-MARK.x, 400, 400)).toBe(-MARK.x);
 });

@@ -4,7 +4,7 @@ import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, bonuses, clamp, focusO
 import { createTable, initPhysics, rivalShot } from './physics.js';
 import { arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
-import { walk, pullSide } from './walk.js';
+import { walk, steer } from './walk.js';
 import { feet, holdCoin, measure, puff, updateEffects } from './effects.js';
 import { duel, play, practice } from './match.js';
 import { load, save } from './store.js';
@@ -285,24 +285,12 @@ function stride(dx, dz) {
   const before = setup.from;
   setup.from = walk(before, dx, dz, game.spot);
   if (before.z !== setup.from.z) showDistance();
-  if (drag?.kind === 'pull') {
-    drag.side += setup.from.x - before.x;
-    refreshPull();
-  } else if (state.focus !== null && !isHard()) {
-    Object.assign(state, { power: 0, focus: null });
-    say('Tiro sencillo: mantén espacio para cargar.');
-  }
 }
 
-function refreshPull() {
-  if (!state.power || !isHard()) state.focus = null;
-  else state.focus ??= 0;
-  const ready = state.focus === null ? 'Suelta para tirar.' : `Bono +${bonuses(setup.from, game.target?.p ?? { z: 0 }).length}: suelta con el aro cerrado.`;
-  say(state.power ? `${ready} Sube para cancelar.` : 'Jala más hacia abajo para tirar.');
-}
-
+// First find your place, then throw: the feet stay still once a throw has begun.
+const throwing = () => Boolean(drag) || state.charging || state.focus !== null;
 function beginWalk(id, direction) {
-  if (paused || tuning() || state.phase !== 'aim' || walking.has(id)) return;
+  if (paused || tuning() || state.phase !== 'aim' || throwing() || walking.has(id)) return;
   const [x, z] = directions[direction];
   if (game.spot && z) return;
   walking.set(id, [x, z]);
@@ -327,6 +315,8 @@ for (const direction of Object.keys(directions)) {
 window.addEventListener('blur', () => walking.clear());
 document.addEventListener('keyup', e => {
   walking.delete(e.key);
+});
+document.addEventListener('keydown', e => {
   if (e.key === 'Shift') for (const key of Object.keys(walkKeys)) walking.delete(key);
 });
 
@@ -376,7 +366,8 @@ canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
   const hit = wallPoint(e);
   const kind = state.mode === 'flick' ? 'swipe' : hit && hit.y > 0 ? 'mark' : 'pull';
-  drag = { id: e.pointerId, kind, side: setup.from.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
+  walking.clear();
+  drag = { id: e.pointerId, kind, aim: mark.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   if (kind === 'mark') moveMark(hit.x, hit.y);
 });
 
@@ -401,11 +392,15 @@ canvas.addEventListener('pointermove', (e) => {
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
   } else if (drag.kind === 'pull') {
-    setup.from.x = pullSide(drag.side, drag.trail[0].x, e.clientX, canvas.clientWidth);
+    mark.x = steer(drag.aim, e.clientX - drag.trail[0].x, canvas.clientWidth);
     state.power = pullPower((e.clientY - drag.y) / canvas.clientHeight);
     drag.x = e.clientX;
     drag.now = e.clientY;
-    refreshPull();
+    // The ring starts once there is strength to throw with, and only for a hard shot.
+    if (!state.power || !isHard()) state.focus = null;
+    else state.focus ??= 0;
+    const ready = state.focus === null ? 'Suelta para tirar.' : `Bono +${bonuses(setup.from, game.target?.p ?? { z: 0 }).length}: suelta con el aro cerrado.`;
+    say(state.power ? `${ready} Sube para cancelar.` : 'Jala más hacia abajo para tirar.');
   } else {
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
@@ -430,10 +425,12 @@ $('out').addEventListener('click', () => zoomStep(1 / 1.4));
 canvas.addEventListener('pointerup', (e) => {
   lift(e);
   if (e.pointerId !== drag?.id) return;
-  const { kind, trail } = drag;
+  const { kind, trail, aim } = drag;
   drag = null;
   if (kind === 'pull') {
-    if (state.power) throwCoin(velocity());
+    const vel = velocity();
+    mark.x = aim;
+    if (state.power) throwCoin(vel);
     else say('Tiro cancelado. Jala hacia abajo para tirar.');
   } else if (kind === 'swipe') {
     const end = { x: e.clientX, y: e.clientY, t: e.timeStamp };
@@ -447,6 +444,7 @@ canvas.addEventListener('pointerup', (e) => {
 
 function cancel() {
   if (state.phase !== 'aim') return;
+  if (drag?.kind === 'pull') mark.x = drag.aim;
   drag = null;
   Object.assign(state, { power: 0, charging: false, focus: null });
   say('Tiro cancelado.');
@@ -461,13 +459,13 @@ canvas.addEventListener('blur', () => {
 canvas.addEventListener('blur', () => !paused && (state.charging || (state.focus !== null && !drag)) && cancel());
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-canvas.addEventListener('keydown', (e) => {
+function onKey(e) {
   if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '-')) return zoomStep(e.key === '+' ? 1.4 : 1 / 1.4);
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
   if (!step && e.key !== ' ' && e.key !== 'Escape') return;
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
-  if (step && e.shiftKey) {
+  if (step && !e.shiftKey) {
     if (!e.repeat) beginWalk(e.key, walkKeys[e.key]);
     return;
   }
@@ -476,10 +474,19 @@ canvas.addEventListener('keydown', (e) => {
   else if (e.key === ' ') {
     if (e.repeat) return;
     if (state.focus !== null) return throwCoin(velocity());
+    walking.clear();
     state.power = 0;
     state.charging = true;
     say('Suelta espacio para tirar. Escape cancela.');
   } else moveMark(mark.x + step[0] * 0.03, mark.y + step[1] * 0.03);
+}
+canvas.addEventListener('keydown', onKey);
+// The arrows walk without having to select the yard first.
+document.addEventListener('keydown', (e) => {
+  if (e.target === canvas || paused || !game || !/^(BODY|BUTTON)$/.test(e.target.tagName) || e.target.closest('dialog')) return;
+  if (!walkKeys[e.key] && (e.key !== ' ' || e.target !== document.body)) return;
+  canvas.focus({ preventScroll: true });
+  onKey(e);
 });
 canvas.addEventListener('keyup', (e) => {
   if (paused || e.key !== ' ' || !state.charging) return;
@@ -534,6 +541,8 @@ $('game').onchange = e => {
   save(prefs);
   start();
 };
+// Otherwise the next arrow key would change the mode instead of walking.
+$('game').onclick = () => canvas.focus({ preventScroll: true });
 $('again').onclick = () => { reset(false); canvas.focus(); };
 $('next').onclick = () => { start(); canvas.focus(); };
 for (const input of document.getElementsByName('mode')) {

@@ -69,7 +69,7 @@ La ventaja es pequeña: en unos 450 tiros por caso hacia la moneda, con fuerza a
 
 El patio, 4 × 4 m, es provisional.
 
-**Desde el juego en `src/`**, el jugador camina con botones o teclado, la cámara lo sigue y el tiro sale de donde está parado. Jalar de lado mueve desde ese lugar; el modo de un gesto ya no cambia el lado. Lo que sigue describe el prototipo.
+**Desde el juego en `src/`**, el jugador camina con botones o teclado, la cámara lo sigue y el tiro sale de donde está parado. Al tirar, los pies no se mueven, como pidió Luis Diego: jalar hacia un lado dirige el tiro hacia el otro. Lo que sigue describe el prototipo.
 
 Luis Diego se queda con los dos controles. El lado y la dirección salen del arrastre, no de barras, porque así lo pidió. Se puede tirar hasta 1,9 m a cada lado, casi en la línea del patio; la cámara gira con el tirador y la fuerza no cambia con el ángulo. **Ajustar** deja solo distancia (inicial 2,5 m), altura de la mano e inclinación de la moneda.
 
