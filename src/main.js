@@ -386,8 +386,9 @@ canvas.addEventListener('pointerdown', (e) => {
   if (state.phase !== 'aim' || drag || state.charging || e.button) return;
   if (state.focus !== null) cancel();
   canvas.setPointerCapture(e.pointerId);
+  const grabbed = onFeet(e); // before wallPoint: both use the same scratch vector
   const hit = wallPoint(e);
-  const kind = onFeet(e) ? 'feet' : state.mode === 'flick' ? 'swipe' : hit && hit.y > 0 ? 'mark' : 'pull';
+  const kind = grabbed ? 'feet' : state.mode === 'flick' ? 'swipe' : hit && hit.y > 0 ? 'mark' : 'pull';
   walking.clear();
   drag = { id: e.pointerId, kind, aim: mark.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   if (kind === 'mark') moveMark(hit.x, hit.y);
