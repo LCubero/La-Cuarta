@@ -31,5 +31,9 @@ Load when: changing physics, rendering, interface, controls, art, audio, or save
 
 - Before designing, research similar games and interfaces (web, GitHub, images) for ideas.
 - Keep it friendly, ordered, aligned, and readable: consistent margins and spacing, nothing overlapping or touching, no layout jumps.
+- One visual language: what can be moved has yellow arrows; what cannot is grey or has none.
+- Every number on screen carries its name, and every button says where it leads.
+- Any wait (rival, flight, result) ends with a tap, a click, or space. Skipping never changes the outcome.
+- Heavy first-time work happens while loading, never during a throw. Check it with a throttled CPU.
 - Measure in the browser, never assume: alignment, overflow, overlap, layout shift, and WCAG AA contrast, on phone, tablet, laptop, and large screens, in portrait and landscape.
 - Cover the main browser engines (Chromium, WebKit, Firefox). Name every device or system not tested; emulation is not a real device.
