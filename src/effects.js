@@ -109,7 +109,7 @@ ruler.visible = tag.visible = false;
 let reveal = 0;
 
 /** Lay an open 20 cm hand from the edge of coin a towards coin b, with the gap (metres) labelled in cm. null hides it. */
-export function measure(a, b, gap) {
+export function measure(a, b, gap, touched) {
   ruler.visible = tag.visible = a != null && b != null && gap != null;
   if (!ruler.visible) return;
   reveal = 0;
@@ -122,7 +122,7 @@ export function measure(a, b, gap) {
   tail.scale.x = gap - CUARTA;
   tail.position.x = gap / 2;
 
-  const win = gap <= CUARTA + 1e-9;
+  const win = touched || gap <= CUARTA + 1e-9;
   const map = tag.material.map;
   const g = map.image.getContext('2d');
   g.clearRect(0, 0, 512, 112);
@@ -133,7 +133,7 @@ export function measure(a, b, gap) {
   g.fillStyle = '#fff8df';
   g.font = 'bold 50px sans-serif';
   g.textAlign = 'center';
-  g.fillText((win ? '¡Cuarta! ' : 'Lejos · ') + (gap * 100).toFixed(1).replace('.', ',') + ' cm', 256, 73, 458);
+  g.fillText((touched ? '¡Toque! ' : win ? '¡Cuarta! ' : 'Lejos · ') + (gap * 100).toFixed(1).replace('.', ',') + ' cm', 256, 73, 458);
   map.needsUpdate = true;
 }
 

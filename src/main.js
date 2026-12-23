@@ -45,6 +45,8 @@ const sides = [0, 0];
 const strengths = new Map();
 const playerKey = () => game.solo ? 'practice' : game.turn;
 const walking = new Map();
+const RELEASE_S = 0.12; // the drawn coin goes from the hand to its real path
+const hand = new THREE.Vector3();
 let table;
 let drag = null;
 
@@ -112,6 +114,7 @@ function throwCoin(vel) {
   state.charging = false;
   state.phase = 'fly';
   state.shooter = game.turn;
+  hand.copy((game.turn === 1 ? mine : theirs).position);
   walking.clear();
   for (const button of $('walk').querySelectorAll('button')) button.disabled = true;
   strengths.set(playerKey(), state.power);
@@ -135,7 +138,7 @@ function updateResult() {
   if (!s.done) return void (s.invalid ? say(RESULTS.repeat()) : s.touch && say(RESULTS.touch()));
   state.phase = 'done';
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
-    measure(table.coin.now.p, table.rival.now.p, s.gap);
+    measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
   }
   const extra = bonuses(setup.from, game.target?.p ?? { z: 0 });
   const won = game.paid;
@@ -151,7 +154,7 @@ function updateResult() {
   }
   const award = `+${game.award} pts${extra.length ? `: ${extra.join(', ')}` : ''}.`;
   if (game.winner) say(`¡Jugador ${game.winner} gana el duelo! ${award}`);
-  else if (game.award) say(game.solo ? `${result} ${award}` : `J${state.shooter} gana ${award}`);
+  else if (game.award) say(game.solo ? `${result} ${award}` : `J${state.shooter} gana por ${game.kind === 'touch' ? 'toque' : 'cuarta'} ${award}`);
   else say(won && (s.touch || game.kind === 'cuarta') ? `${result} Ya ganaste esta moneda.` : result);
   if (game.solo || game.winner) showBoard();
   else {
@@ -452,6 +455,9 @@ canvas.addEventListener('pointercancel', (e) => {
   lift(e);
   if (drag) cancel();
 });
+canvas.addEventListener('blur', () => {
+  for (const key of Object.keys(walkKeys)) walking.delete(key);
+});
 canvas.addEventListener('blur', () => !paused && (state.charging || (state.focus !== null && !drag)) && cancel());
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
@@ -661,7 +667,11 @@ function frame(now) {
   const player = table.coin ? state.shooter : game.turn;
   const [moving, target] = player === 1 ? [mine, theirs] : [theirs, mine];
   moving.visible = true;
-  if (table.coin) place(moving, table.coin, k);
+  if (table.coin) {
+    place(moving, table.coin, k);
+    const t = clamp(table.shot.time / RELEASE_S, 0, 1);
+    if (t < 1) moving.position.lerpVectors(hand, point.copy(moving.position), t * t * (3 - 2 * t));
+  }
   target.visible = cuartaRing.visible = Boolean(table.rival);
   if (table.rival) {
     place(target, table.rival, k);
