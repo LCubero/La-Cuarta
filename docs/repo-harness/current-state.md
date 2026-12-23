@@ -42,4 +42,10 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Luis Diego abre <https://l4.ld9.dev/> en su celular y confirma que va bien; con eso se cierra RH-W-0005. Después, alguien que no conoce el juego abre el tutorial sin explicación, y se ve si entiende cómo tirar. Si Luis Diego acepta el estilo, se cierra RH-W-0002.
+Luis Diego está probando la versión publicada en <https://l4.ld9.dev/> y regresará con observaciones. Al retomar:
+
+1. Aplicar lo que reporte, en un solo lote y comprobado antes de avisarle.
+2. Preguntarle si acepta el estilo visual (cierra RH-W-0002) y si la versión publicada va bien en su celular (cierra RH-W-0005).
+3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación.
+
+Cada publicación nueva necesita su permiso.
