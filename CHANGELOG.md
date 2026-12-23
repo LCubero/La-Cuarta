@@ -44,3 +44,5 @@ Este archivo registra los cambios completados en orden cronológico.
 - Las huellas llevan flechas cuando se pueden mover y se ven grises cuando no. El punto de la pared también lleva flechas cuando se puede mover.
 - El inicio dice qué reto sigue, con su número.
 - Segunda publicación en `l4.ld9.dev`, commit `c7e84b5`. Se ensayó volver a la versión anterior.
+- La moneda que se busca lleva un marcador blanco con punto rojo, para no confundirla con las flechas amarillas de lo que se puede mover.
+- Levantar el dedo justo cuando la moneda ya paró no causa un error interno.
