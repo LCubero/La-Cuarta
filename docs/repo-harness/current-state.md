@@ -12,7 +12,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
-- RH-W-0004 y RH-W-0006, avance: primera versión jugable con Práctica y Duelo, patio y monedas. Falta confirmar un celular real.
+- RH-W-0004, RH-W-0006 y RH-W-0007, avance: juego completo en local, con todos los modos. Pasan 138 pruebas y tres revisiones independientes jugando; los fallos encontrados se corrigieron. La tercera ronda de arreglos, con el juego abierto en dos pestañas, la comprobó solo quien la hizo. Falta un celular real.
 - RH-W-0003, avance: 1.000 tiros sin atravesar superficies y mismo resultado a 30, 60 y 120 Hz.
 - RH-W-0002, avance: Luis Diego aprobó los dos controles, con la barra de fuerza junto a la pared y más rango en el modo de un gesto.
 - RH-W-0002, avance: prototipo con dos controles, tiro desde los costados, zoom, vista movible, puntos y aro de pulso en tiros difíciles. Probado en Chromium, WebKit y Firefox emulando pantallas; falta confirmar un celular real.
@@ -25,10 +25,13 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 <!-- doc-role:pending-work -->
 
 - RH-W-0002, RH-W-0003, RH-W-0004, RH-W-0006 y RH-W-0007 están activos. El resto está en [roadmap.md](roadmap.md).
-- Faltan de Luis Diego: años en que jugaba y celular de referencia.
+- Faltan de Luis Diego: su opinión del juego completo, años en que jugaba y celular de referencia.
+- Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
+- Las comprobaciones de pantalla son locales, en `.repo-harness/tmp/e3/`; el repositorio solo guarda las pruebas de reglas y física.
+- La rama `feat/juego-base` está solo en esta computadora, sin subir.
 
 ## Siguiente paso
 
 <!-- doc-role:next-step -->
 
-Luis Diego prueba los retos, los rivales y los lugares en local (`npm run play -- --host`), también en un celular, y dice qué cambiar. Con eso se cierra RH-W-0002.
+Encender el juego con `npm run play -- --host`. Luis Diego juega unos retos, una racha y un duelo contra la Abuela Luz, también en un celular, y dice qué cambiaría primero: dificultad, sonidos de ambiente o estilo. Si acepta el estilo, se cierra RH-W-0002.
