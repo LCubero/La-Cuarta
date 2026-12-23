@@ -33,3 +33,11 @@ export function play(game, shot, coin, from) {
   if (scores[turn - 1] >= game.goal) return { ...won, winner: turn };
   return { ...won, starter: 3 - starter, turn: 3 - starter, target: null, spot: null };
 }
+
+/** How to correct a miss, from where the coin stopped. More strength ends further from the wall. */
+export function advice(coin, target) {
+  const x = coin.p.x - target.p.x;
+  const z = coin.p.z - target.p.z;
+  if (Math.abs(x) > Math.abs(z)) return `Apunta más a la ${x > 0 ? 'izquierda' : 'derecha'}.`;
+  return z > 0 ? 'Un poco más suave.' : 'Un poco más fuerte.';
+}

@@ -23,8 +23,10 @@ const bench = { kind: 'banco', x: 0, z: 0.45, w: 1, h: 0.45, d: 0.32 };
 /** Where the next coin waits. The lane in front of the coin is always free, so walking there makes it winnable. */
 export function streakTurn(n, random) {
   const z = Math.min(0.95, 0.12 + 0.024 * n + 0.05 * random());
-  const reach = Math.min(1.1, 0.08 * n);
-  let x = n < 2 ? 0 : (random() * 2 - 1) * reach;
+  // From the second coin on it waits to one side: walk there, or aim there.
+  const reach = Math.min(1.1, 0.12 + 0.1 * n);
+  const side = random() < 0.5 ? -1 : 1;
+  let x = n ? side * reach * (0.5 + 0.5 * random()) : 0;
   const yards = n < 3 ? ['barrio'] : n < 6 ? ['barrio', 'pulperia', 'estacion'] : ['barrio', 'pulperia', 'estacion', 'escuela'];
   const yard = yards[Math.floor(random() * yards.length)];
   let obstacles = [];

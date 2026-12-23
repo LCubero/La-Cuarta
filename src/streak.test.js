@@ -33,3 +33,10 @@ test('starts straight and introduces obstacles and lateral movement', () => {
   expect(turns.some(t => !t.place && t.obstacles.length && t.coin.x)).toBe(true);
   expect(new Set(turns.map(t => t.yard)).size).toBeGreaterThan(1);
 });
+
+test('only the first coin waits straight ahead', () => {
+  for (let i = 0; i < 20; i++) {
+    expect(streakTurn(0, () => i / 20).coin.x).toBe(0);
+    for (let n = 1; n < 6; n++) expect(Math.abs(streakTurn(n, () => i / 20).coin.x)).toBeGreaterThan(0.08);
+  }
+});

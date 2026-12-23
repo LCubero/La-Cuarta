@@ -88,7 +88,7 @@ export function lives(streak, best) {
   const el = $('score');
   el.innerHTML = ICONS.vida.repeat(streak.lives);
   el.append(' ' + streak.wins + ' en fila · Récord ' + best);
-  el.setAttribute('aria-label', streak.lives + ' vidas. ' + el.textContent);
+  el.setAttribute('aria-label', streak.lives + (streak.lives === 1 ? ' vida. ' : ' vidas. ') + el.textContent);
 }
 
 function add(parent, tag, text = '') {

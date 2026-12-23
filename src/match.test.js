@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { duel, play, practice } from './match.js';
+import { advice, duel, play, practice } from './match.js';
 
 const pose = { p: { z: 0.9 } };
 const from = { x: 0.5, z: 3 };
@@ -60,4 +60,14 @@ test('practice repeats freely but only pays once per target', () => {
   const win = play(practice(pose, 2), { ...shot, gap: 0 }, {}, from);
   expect(win.scores[0]).toBe(6);
   expect(play(win, { ...shot, touch: true }, {}, from)).toMatchObject({ turn: 1, scores: [6, 0], target: pose });
+});
+
+const at = (x, z) => ({ p: { x, z } });
+test.each([
+  [at(0, 1.2), at(0, 0.5), 'Un poco más suave.'],
+  [at(0, 0.3), at(0.1, 0.9), 'Un poco más fuerte.'],
+  [at(0.6, 0.5), at(0, 0.6), 'Apunta más a la izquierda.'],
+  [at(-0.6, 0.5), at(0, 0.6), 'Apunta más a la derecha.'],
+])('a miss says how to correct', (coin, target, text) => {
+  expect(advice(coin, target)).toBe(text);
 });

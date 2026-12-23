@@ -14,7 +14,7 @@ import { setCoin, setYard, arc, buildScene, camera, cuartaRing, markRing, mine, 
 
 import { walk, steer } from './walk.js';
 import { celebrate, feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
-import { duel, play, practice } from './match.js';
+import { advice, duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { ambience, audio, jolt, sound } from './sound.js';
 
@@ -46,7 +46,7 @@ const RESULTS = {
   opened: () => 'Ahí quedó la moneda.',
   touch: () => '¡La tocaste!',
   cuarta: (s) => `¡Cuarta! Quedó a ${cm(s.gap)} cm.`,
-  miss: (s) => s.gap <= 0.23 ? `¡Por poquito! A ${cm(s.gap)} cm.` : `Quedó a ${cm(s.gap)} cm. La cuarta son 20 cm.`,
+  miss: (s) => s.gap <= 0.23 ? `¡Por poquito! A ${cm(s.gap)} cm.` : `Quedó a ${cm(s.gap)} cm. ${rival && state.shooter === 2 ? '' : advice(table.coin.now, table.rival.now)}`.trim(),
   left: () => 'Se salió del patio.',
   repeat: () => 'No pegó primero en la pared. Se repite.',
   timeout: () => 'La moneda no paró. Se repite.',
