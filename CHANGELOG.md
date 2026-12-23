@@ -21,3 +21,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - La moneda frena y se cae como debe: ya no rueda de canto durante varios segundos. Se midió contra una simulación más fina.
 - Una flecha señala la moneda rival, las rayas del patio suben por la pared, y jalar la moneda siempre tira, también con zoom.
 - Sonidos nuevos: la moneda tintinea y repiquetea según sus golpes, y al ganar suena una marimba.
+- Pantalla de inicio, 20 retos con estrellas en cuatro lugares, obstáculos, tres rivales virtuales y 14 logros. Cada lugar tiene su propio piso.

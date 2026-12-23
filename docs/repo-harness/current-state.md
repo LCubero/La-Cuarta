@@ -6,7 +6,7 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en la rama `feat/juego-base`, sin fusionar ni publicar: patio, monedas con relieve, Práctica, Duelo, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en la rama `feat/juego-base`, sin fusionar ni publicar: cuatro lugares, 20 retos con estrellas, Práctica, Duelo de dos personas o contra tres rivales, 14 logros, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 
@@ -24,11 +24,11 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:pending-work -->
 
-- RH-W-0002, RH-W-0003, RH-W-0004 y RH-W-0006 están activos. El resto está en [roadmap.md](roadmap.md).
+- RH-W-0002, RH-W-0003, RH-W-0004, RH-W-0006 y RH-W-0007 están activos. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: años en que jugaba y celular de referencia.
 
 ## Siguiente paso
 
 <!-- doc-role:next-step -->
 
-Luis Diego juega un duelo con otra persona en un celular (`npm run play -- --host`) y dice si le gusta el estilo. Con eso se cierra RH-W-0002.
+Luis Diego prueba los retos, los rivales y los lugares en local (`npm run play -- --host`), también en un celular, y dice qué cambiar. Con eso se cierra RH-W-0002.
