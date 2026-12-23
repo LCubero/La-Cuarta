@@ -19,7 +19,7 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 | 11 | Los tiros ganados dan puntos: 1 a una cuarta, 2 por tocar, y +1 por cada dificultad. | Regla de la casa |
 | 12 | En duelo, cada jugador tiene una moneda y retoma su última posición lateral en cada turno. El bono por costado depende de dónde tira cada uno. Si falla, deja la suya como objetivo y el rival recoge la propia para tirar. Si sale del patio, el rival tira y la moneda del que salió ocupa el lugar del objetivo. | Regla de la casa |
 | 13 | La primera moneda de la ronda no da puntos: fija el objetivo y la distancia a la pared, no el costado. Si sale del patio, abre el otro jugador. | Regla de la casa |
-| 14 | Gana el duelo quien llegue a 10 puntos o más. | Regla de la casa |
+| 14 | Gana el duelo quien llegue a 5 puntos o más (corto, por defecto) o a 10 o más (largo). | Regla de la casa |
 
 ## Cómo se aplican
 
@@ -36,11 +36,11 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 
 - **Práctica:** el compañero virtual deja su moneda con un tiro real de la misma física. Se puede repetir sin castigo.
 - **Duelo:** dos jugadores por turnos en el mismo dispositivo o contra uno de tres rivales virtuales. Todos tiran con la misma física.
-- **Retos (reglas de la casa):** cinco por patio. Cada piso cambia el deslizamiento, el rebote y la resistencia a rodar. En algunos retos se tira desde un lugar fijo.
+- **Retos (reglas de la casa):** cinco por patio. Cada piso cambia el deslizamiento, el rebote y la resistencia a rodar. En todos los retos se tira desde un lugar fijo, que puede cambiar de una moneda a otra.
 - Gana las monedas en orden antes de agotar los tiros. Vale una cuarta o un toque, salvo cuando se pide tocar. Salir del patio gasta un tiro; repetir por un tiro inválido o que no se detuvo no lo gasta.
 - Cada reto superado abre el siguiente y da de una a tres estrellas según los tiros usados. Se conserva la mejor marca. Los logros solo recuerdan lo conseguido.
 - **Racha (regla de la casa):** gana monedas seguidas, cada vez un poco más difíciles. Hay 3 vidas: fallar o salir del patio gasta una, y cada 5 monedas se recupera una. Repetir un tiro inválido no gasta vida. Se guarda el récord.
-- **Reto del día (regla de la casa):** es el mismo para todos en cada fecha y cambia a medianoche, hora del dispositivo. Superarlo días seguidos suma; saltarse un día vuelve a empezar la cuenta, pero se conserva la mejor.
+- **Reto del día (regla de la casa):** también se tira desde un lugar fijo por moneda. Es el mismo para todos en cada fecha y cambia a medianoche, hora del dispositivo. Superarlo días seguidos suma; saltarse un día vuelve a empezar la cuenta, pero se conserva la mejor.
 - **Colección:** diez monedas ficticias que se consiguen jugando. Solo cambian el dibujo, nunca el tiro.
 - **Después:** proximidad para tres o más jugadores, y la raya si se confirma su regla.
 

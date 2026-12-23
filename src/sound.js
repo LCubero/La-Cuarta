@@ -7,6 +7,7 @@ const COINS = [7800, 8500]; // copper and silver, a little apart so each player 
 const MODES = [[1, 1, 0.22], [1.73, 0.6, 0.13], [2.33, 0.35, 0.08]];
 const MARIMBA = [[1, 1, 0.9], [4, 0.28, 0.22], [10, 0.07, 0.07]]; // tuned bars: 1 : 4 : 10
 const TUNES = {
+  tap: [[0, 660]],
   stars: [[0, 988], [0.14, 1175], [0.28, 1568]],
   award: [[0.35, 1175], [0.48, 1568], [0.62, 1976]],
   win: [[0, 784], [0.11, 988], [0.22, 1175]],
@@ -97,6 +98,12 @@ function coin(ctx, out, base, force, ring, start) {
 /** kind: wall, floor, touch, win, touchWin, match, award or stars. speed in m/s; player 1 or 2; pan -1 to 1. */
 export function play(ctx, out, kind, speed, { player = 1, pan = 0 } = {}, start = ctx.currentTime) {
   if (TUNES[kind]) {
+    if (kind === 'tap') {
+      const quiet = ctx.createGain();
+      quiet.gain.value = 0.25;
+      quiet.connect(out);
+      out = quiet;
+    }
     for (const [at, hz] of TUNES[kind]) {
       for (const [ratio, loud, fade] of MARIMBA) tone(ctx, out, hz * ratio, 0.2 * loud, fade * (kind === 'match' ? 1.2 : 1), start + at);
       knock(ctx, out, 900, 0.8, 0.05, 0.02, start + at); // the mallet
@@ -138,7 +145,75 @@ export function jolt(v, w, body) {
   return Math.max(Math.abs(a.y - v.y), 0.5 * COIN.radius * Math.hypot(b.x - w.x, b.z - w.z));
 }
 
+let yard, bed, pauseTimer;
+function stopBed() {
+  if (!bed) return;
+  const { bus, base, timer } = bed;
+  clearTimeout(timer);
+  const t = context.currentTime;
+  const level = bus.gain.value;
+  bus.gain.cancelScheduledValues(t);
+  bus.gain.setValueAtTime(level, t);
+  bus.gain.setTargetAtTime(0, t, 0.04);
+  base.stop(t + 0.25);
+  bed = null;
+}
+
+export function ambience(place) {
+  yard = place;
+  if (!output || bed?.place === place) return;
+  stopBed();
+  const ctx = context;
+  const bus = ctx.createGain();
+  bus.gain.value = 0;
+  bus.gain.setTargetAtTime(1, ctx.currentTime, 0.3);
+  bus.connect(output);
+  const hum = place === 'pulperia';
+  const base = hum ? ctx.createOscillator() : ctx.createBufferSource();
+  const volume = ctx.createGain();
+  volume.gain.value = hum ? 0.007 : place === 'estacion' ? 0.13 : 0.065;
+  volume.connect(bus);
+  if (hum) {
+    base.frequency.value = 119;
+    base.connect(volume);
+  } else {
+    const wind = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const data = wind.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    base.buffer = wind;
+    base.loop = true;
+    const breeze = ctx.createBiquadFilter();
+    breeze.frequency.value = place === 'estacion' ? 480 : 300;
+    base.connect(breeze).connect(volume);
+  }
+  base.start();
+  bed = { place, bus, base };
+  let calls = 0;
+  function call() {
+    const t = ctx.currentTime;
+    if (hum) {
+      for (let i = 0; i < 5; i++) tone(ctx, bus, 3900, 0.003, 0.05, t + i * 0.06);
+    } else if (place === 'estacion') {
+      for (const hz of [294, 370]) tone(ctx, bus, hz, 0.009, 2.4, t);
+    } else if (place === 'escuela' && ++calls % 4 === 0) {
+      for (const dt of [0, 0.55]) tone(ctx, bus, 880, 0.011, 1.4, t + dt);
+    } else {
+      const hz = 1800 + 800 * Math.random();
+      for (const [i, ratio] of [1, 1.22, 1.12].entries()) tone(ctx, bus, hz * ratio, 0.006, 0.16, t + i * 0.14);
+    }
+    bed.timer = setTimeout(call, (place === 'estacion' ? 34000 : hum ? 2300 : 6000) * (1 + Math.random()));
+  }
+  bed.timer = setTimeout(call, place === 'estacion' ? 17000 : 2400);
+}
+
 export function audio(enabled, discard = true) {
+  clearTimeout(pauseTimer);
+  if (!enabled) stopBed();
+  if (!enabled && !discard && output) {
+    output.gain.setTargetAtTime(0, context.currentTime, 0.012);
+    pauseTimer = setTimeout(() => context.suspend().catch(() => {}), 65);
+    return;
+  }
   if (!enabled && discard && output) {
     masters.get(output).disconnect();
     output = null;
@@ -150,6 +225,8 @@ export function audio(enabled, discard = true) {
     context = new AudioContext({ latencyHint: 'interactive' });
   }
   output ??= mixer(context);
+  output.gain.setTargetAtTime(1, context.currentTime, 0.012);
+  if (yard) ambience(yard);
   context.resume().catch(() => {});
 }
 

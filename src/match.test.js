@@ -48,9 +48,13 @@ test('lost opening passes the opening', () => {
   expect(play(open, { ...shot, left: true }, {}, from)).toMatchObject({ turn: 2, starter: 2, target: null, spot: null });
 });
 test.each([5, 8])('first to reach or pass ten ends play from %i', initial => {
-  const end = play({ ...next, scores: [0, initial] }, { ...shot, touch: true }, pose, from);
+  const end = play({ ...next, goal: 10, scores: [0, initial] }, { ...shot, touch: true }, pose, from);
   expect(end.winner).toBe(2);
   expect(play(end, shot, pose, from)).toEqual(end);
+});
+test.each([[undefined, 2], [5, 2], [10, null]])('five points with goal %s', (goal, winner) => {
+  const opened = play(duel(0.1, goal), shot, pose, from);
+  expect(play(opened, { ...shot, touch: true }, pose, from).winner).toBe(winner);
 });
 test('practice repeats freely but only pays once per target', () => {
   const win = play(practice(pose, 2), { ...shot, gap: 0 }, {}, from);

@@ -1,8 +1,8 @@
 import { bonuses, judge, points } from './shot.js';
 
-export function duel(draw) {
+export function duel(draw, goal = 5) {
   const starter = draw < 0.5 ? 1 : 2;
-  return { starter, turn: starter, scores: [0, 0], spot: null, target: null, winner: null };
+  return { goal, starter, turn: starter, scores: [0, 0], spot: null, target: null, winner: null };
 }
 
 export function practice(target, score) {
@@ -30,6 +30,6 @@ export function play(game, shot, coin, from) {
   scores[turn - 1] += award;
   const won = { ...next, scores, award };
   if (game.solo) return { ...won, paid: true };
-  if (scores[turn - 1] >= 10) return { ...won, winner: turn };
+  if (scores[turn - 1] >= game.goal) return { ...won, winner: turn };
   return { ...won, starter: 3 - starter, turn: 3 - starter, target: null, spot: null };
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#102d29" />
     <title>La Cuarta</title>
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="./assets/cuarta.svg" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -14,7 +14,7 @@
       <div class="tools">
         <button id="sound" aria-pressed="false">Sonido</button>
         <button id="pause" disabled>Pausa</button>
-        <button id="help" aria-label="Cómo se juega" aria-haspopup="dialog"><span>Cómo se juega</span><b aria-hidden="true">?</b></button>
+        <button id="help" aria-label="Cómo se juega" aria-haspopup="dialog"></button>
       </div>
       <div id="board">
         <strong id="turn" aria-live="polite">Tu turno</strong>
@@ -29,12 +29,14 @@
 
     <main>
       <canvas id="view" tabindex="0" role="application" aria-label="Patio de juego" aria-describedby="status"></canvas>
+      <span id="hint" hidden></span>
       <div id="focus" aria-hidden="true" hidden><div class="target"></div><div id="ring"></div></div>
       <div id="power" aria-hidden="true" hidden><div class="track"><div id="fill"></div><div id="previous" hidden></div></div><span id="percent"></span></div>
     </main>
 
     <footer>
       <div class="message">
+        <span id="greeting" hidden></span>
         <p id="status" role="status">Cargando…</p>
         <p id="toast" role="status" aria-live="polite"></p>
       </div>
@@ -46,11 +48,13 @@
         <span id="distance"></span>
       </div>
       <div class="actions">
+        <button id="skip" hidden>Saltar tutorial</button>
         <button id="adjust" type="button" aria-haspopup="dialog">Ajustar</button>
         <button id="again" type="button" disabled>Repetir</button>
         <button id="next" type="button" disabled>Nueva</button>
       </div>
     </footer>
+    <img alt="" id="prize" />
     <section id="menu" hidden aria-labelledby="title">
       <div class="panel">
         <div class="row"><h1 id="title" tabindex="-1"></h1><button id="back">Inicio</button></div>
@@ -80,17 +84,25 @@
     <dialog id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title" tabindex="-1" autofocus>Cómo se juega</h2>
       <p>Pega primero en la pared. Toca la otra moneda (2 puntos) o queda a 20 cm o menos de su borde (1 punto).</p>
-      <p><b>Retos:</b> gana todas las monedas antes de quedarte sin tiros. Cuantos menos uses, más estrellas ganas. Cada reto abre el siguiente.</p>
-      <p><b>Práctica:</b> apunta a la moneda de plata. Repite cuanto quieras; cada moneda da puntos una sola vez. Nueva cambia el objetivo.</p>
-      <p><b>Duelo:</b> comparte el dispositivo o elige un rival. El sorteo decide quién abre. Si abres, fija la distancia para la ronda. Cada uno elige su lado.</p>
-      <p>Si fallas, tu moneda queda como objetivo. Si sales del patio, pierdes el turno y se conserva el lugar del objetivo. Sin pared primero o si no se detiene, repite. Alternen la apertura en cada ronda. Gana quien llegue a 10. Cambiar de modo termina el duelo.</p>
-      <p><b>Camina</b> con las flechas de la pantalla o del teclado, o arrastra las huellas a donde quieras pararte. Elige A o B en Ajustar.</p>
-      <p><b>A:</b> marca la pared, jala la moneda o el piso y suelta. Tus pies no se mueven: si jalas hacia un lado, el tiro sale hacia el otro. En tiros difíciles, espera el aro verde. Sube para cancelar.</p>
-      <p><b>B:</b> desliza desde la moneda o el piso hacia la pared. Más rapidez da más fuerza. Tiras desde donde estás.</p>
-      <p>La flecha amarilla señala la moneda que buscas. Marca la pared entre las rayas blancas. En la barra, la raya blanca es tu fuerza anterior. El polvo señala los golpes y la mano mide la cuarta.</p>
-      <p>Gana un punto extra por cada dificultad: distancia de 6 pasos (3 m) o más, lado a 50 cm o más del centro y objetivo a 80 cm o más de la pared.</p>
-      <p><b>Vista:</b> usa dos dedos o la rueda para acercar. Mueve la vista con dos dedos, el botón derecho o Mayús + rueda.</p>
-      <p><b>Teclado:</b> camina con las flechas o W A S D. Apunta con Mayús y esas mismas teclas. Mantén espacio para cargar y suelta. Si aparece el aro, pulsa espacio cuando cierre. Esc cancela. Usa + y − para el zoom y P para pausar.</p>
+      <button id="learn">Jugar el tutorial</button>
+      <details open><summary>Cómo tirar</summary>
+        <p>En Retos y el reto del día tiras desde un lugar fijo. En los demás modos, usa las flechas o arrastra las huellas. La flecha amarilla señala tu objetivo.</p>
+        <p><b>A:</b> marca entre las rayas de la pared. Jala la moneda o el piso hacia abajo y suelta. Si aparece un aro, espera el verde. Sube para cancelar.</p>
+        <p><b>B:</b> en Ajustar elige Deslizar. Empuja la moneda hacia la pared. Más rapidez da más fuerza.</p>
+      </details>
+      <details><summary>Teclado y vista</summary>
+        <p>Camina con flechas o WASD. Con Mayús, apunta. En los retos, apunta sin Mayús. Mantén espacio y suelta. Si aparece el aro, pulsa espacio al cerrar. Esc cancela y P pausa.</p>
+        <p>Acerca con dos dedos, rueda o + y −. Mueve con dos dedos, botón derecho o Mayús + rueda.</p>
+      </details>
+      <details><summary>Retos, Racha y Práctica</summary>
+        <p>Gana todas las monedas con pocos tiros para sumar estrellas. El reto del día cambia a medianoche.</p>
+        <p>En Racha tienes tres vidas. Cada cinco monedas recuperas una. En Práctica repite sin límite: solo puntúas una vez por moneda.</p>
+      </details>
+      <details><summary>Duelo y puntos extra</summary>
+        <p>Gana quien llegue a 5 o 10. Tras el sorteo, alternen la apertura. Quien abre fija la distancia. Cada uno elige su lado.</p>
+        <p>Si fallas, tu moneda queda como objetivo. Si sale, pierdes el turno y se mantiene el lugar. Sin pared primero, repite.</p>
+        <p>Un punto extra por cada dificultad: tirar desde 3 m, a 50 cm del centro o con objetivo a 80 cm de la pared o más.</p>
+      </details>
       <form method="dialog"><button>Entendido</button></form>
     </dialog>
     <script type="module" src="./main.js"></script>

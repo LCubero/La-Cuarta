@@ -3,11 +3,94 @@ import { LEVELS, isOpen, totalStars } from './levels.js';
 import { RIVALS } from './rival.js';
 import { AWARDS } from './awards.js';
 
+import { ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
+import { coinImage } from './textures.js';
+import { COINS, progressOf, unlocked } from './collection.js';
+import { today, dailyLevel, dayNumber } from './daily.js';
+import { save } from './store.js';
+
 const $ = id => document.getElementById(id);
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
-// The open hand of the coin, thumb to little finger: the "cuarta".
-const COIN = '<svg viewBox="0 0 512 512" aria-hidden="true"><circle class="rim" cx="256" cy="256" r="250"/><circle class="face" cx="256" cy="256" r="212"/><path transform="translate(61 72) scale(.76)" d="M56 256Q56 230 91 243L168 270Q187 276 179 249L121 111C112 81 145 74 157 99L218 213Q227 227 228 205L218 53C216 21 256 20 258 52L273 202Q277 219 284 202L326 85C336 58 369 71 362 99L330 246Q327 264 345 258L430 239Q456 232 456 256Q456 269 439 277L364 327Q317 360 312 416Q251 436 190 416Q184 373 124 332L69 281Q56 270 56 256Z"/></svg>';
-const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
+const LOCK = ICONS.candado;
+const shortDay = day => new Date(day + 'T12:00:00').toLocaleDateString('es-CR', { day: 'numeric', month: 'long' });
+/** A button of the play bar: icon to see, words to hear and to read on hover. */
+export function face(el, icon, label) {
+  el.innerHTML = ICONS[icon];
+  el.title = label;
+  el.setAttribute('aria-label', label);
+}
+function image(parent, src, alt = '') {
+  const img = add(parent, 'img');
+  Object.assign(img, { src, alt });
+  return img;
+}
+
+function days(daily, date) {
+  const count = daily.last && dayNumber(date) - dayNumber(daily.last) <= 1 ? daily.streak : 0;
+  return count === 1 ? '1 día' : count + ' días';
+}
+
+const phrases = {
+  start: ['¡Juguemos!', '¡Qué gusto!', '¡Dale, vamos!'],
+  good: ['¡Qué buena!', '¡Así se hace!', '¡Qué pulso!'],
+  miss: ['¡Ánimo!', '¡A la próxima!', '¡Vamos de nuevo!'],
+  win: ['¡Buen duelo!', '¡Pura vida!', '¡Qué partida!'],
+  lose: ['¡Bien ganado!', '¡Qué nivel!', '¡Te luciste!'],
+};
+let line = 0;
+export function greet(rival, moment) {
+  const box = $('greeting');
+  box.hidden = !rival;
+  if (!rival) return;
+  const happy = ['good', 'win', 'lose'].includes(moment);
+  box.innerHTML = (happy ? HAPPY_PORTRAITS : PORTRAITS)[rival.id];
+  box.append(phrases[moment][line++ % phrases[moment].length]);
+}
+
+export function announce(fresh, owned, prefs) {
+  const notices = fresh.map(id => '★ ' + AWARDS.find(a => a.id === id).name);
+  for (const id of unlocked(prefs)) {
+    if (!owned.includes(id)) notices.push('¡Nueva moneda: ' + COINS.find(c => c.id === id).name + '!');
+  }
+  $('toast').textContent = notices.join(' · ');
+  return notices.length > 0;
+}
+
+export function hintAt(lesson, x, y) {
+  const canvas = $('view');
+  const hint = $('hint');
+  const text = ['', 'Muévete', 'Marca', 'Jala ↓'][lesson];
+  const left = x > canvas.clientWidth / 2;
+  const label = left ? text + ' →' : '← ' + text;
+  if (hint.textContent !== label) hint.textContent = label;
+  const pad = Math.max(36, Math.min(canvas.clientWidth, canvas.clientHeight) * 0.11);
+  const offset = left ? x - pad - hint.offsetWidth : x + pad;
+  hint.style.left = Math.max(0, Math.min(offset, canvas.clientWidth - hint.offsetWidth)) + 'px';
+  hint.style.top = Math.max(0, Math.min(y - 15, canvas.clientHeight - 32)) + 'px';
+}
+
+export function dailyTitle(day, daily) {
+  return shortDay(day) + ' · ' + days(daily, day) + ' · ' + stars(daily.last === day ? daily.stars : 0);
+}
+
+export function flyCoin(id, x, y) {
+  const dest = $('score').getBoundingClientRect();
+  const prize = $('prize');
+  prize.src = coinImage(id);
+  prize.animate([
+    { transform: `translate(${x}px,${y}px) scale(.4)`, opacity: 0 },
+    { opacity: 1, offset: 0.22 },
+    { transform: `translate(${dest.left + dest.width / 2}px,${dest.top}px) rotate(360deg)`, opacity: 0 },
+  ], { duration: 700, easing: 'ease-in', delay: 150 });
+}
+
+export function lives(streak, best) {
+  const el = $('score');
+  el.innerHTML = ICONS.vida.repeat(streak.lives);
+  el.append(' ' + streak.wins + ' en fila · Récord ' + best);
+  el.setAttribute('aria-label', streak.lives + ' vidas. ' + el.textContent);
+}
+
 function add(parent, tag, text = '') {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -31,7 +114,9 @@ export function screens(prefs, start, home, toggleSound) {
     document.body.classList.remove('browsing');
     start(options);
   };
+  let dayTimer;
   function page(title, wide = false) {
+    clearTimeout(dayTimer);
     document.body.classList.add('browsing');
     menu.hidden = false;
     menu.classList.toggle('wide', wide);
@@ -39,6 +124,9 @@ export function screens(prefs, start, home, toggleSound) {
     $('title').textContent = title;
     choices.className = '';
     choices.replaceChildren();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      choices.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1 }], 190);
+    }
     menu.scrollTop = 0;
     $('title').focus();
   }
@@ -46,28 +134,80 @@ export function screens(prefs, start, home, toggleSound) {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !menu.hidden && !$('back').hidden && !document.querySelector('dialog[open]')) home();
   });
+  const tutorial = () => launch({ yard: 'barrio', tutorial: true });
+  const streak = () => launch({ streak: true });
+  const daily = () => level(dailyLevel(today()));
+  const upcoming = () => LEVELS.find(l => open(l) && !prefs.progress[l.id])
+    ?? LEVELS.find(l => prefs.progress[l.id] < 3);
+  $('learn').onclick = () => {
+    $('guide').close();
+    home();
+    tutorial();
+  };
   function index() {
     page('La Cuarta');
     choices.className = 'home';
-    const logo = add(choices, 'div');
-    logo.className = 'logo';
-    logo.innerHTML = COIN;
-    add(choices, 'p', 'Una pared, dos monedas y una cuarta.').className = 'motto';
-    const main = button(choices, 'Retos', levels, 'challenges');
-    add(main, 'span', `★ ${totalStars(prefs.progress)} / ${LEVELS.length * 3}`);
-    add(button(choices, 'Práctica', () => setup(false), 'practice'), 'span', 'A tu ritmo');
-    add(button(choices, 'Duelo', () => setup(true), 'duel'), 'span', 'De a dos o contra un rival');
-    const medals = button(choices, 'Logros', awards, 'awards');
-    add(medals, 'span', `${prefs.awards.length} / ${AWARDS.length}`);
-    const tools = add(choices, 'div');
-    tools.className = 'row';
-    const sound = button(tools, 'Sonido', () => {
-      toggleSound();
+    const next = upcoming();
+    const resume = next ? () => level(next) : levels;
+    const main = button(choices, prefs.tutorial ? 'Seguir' : 'Aprende a jugar',
+      prefs.tutorial ? resume : tutorial, 'launch');
+    main.className = 'primary';
+    add(main, 'span', prefs.tutorial ? next?.name ?? 'Todos los retos' : 'Tres pasos en el patio');
+    const coin = image(main, coinImage(prefs.coin), COINS.find(c => c.id === prefs.coin).name);
+    main.prepend(coin);
+    function tile(id, icon, title, detail, action) {
+      const el = button(choices, '', action, id);
+      el.innerHTML = ICONS[icon];
+      add(el, 'b', title);
+      if (detail) add(el, 'span', detail);
+      return el;
+    }
+    tile('streak', 'racha', 'Racha', 'Récord ' + prefs.streak, streak);
+    const challenge = tile('daily', 'dia', 'Reto del día', 'Pendiente', daily);
+    function refreshDay() {
+      const current = today();
+      const done = prefs.daily.last === current;
+      challenge.lastChild.textContent = (done ? stars(prefs.daily.stars) : 'Pendiente') + ' · ' + days(prefs.daily, current);
+    }
+    refreshDay();
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    dayTimer = setTimeout(() => { if (challenge.isConnected) refreshDay(); }, midnight - Date.now() + 100);
+    tile('duel', 'duelo', 'Duelo', 'A 5 o 10 puntos', () => setup(true));
+    tile('practice', 'practica', 'Práctica', 'A tu ritmo', () => setup(false));
+    tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, levels);
+    tile('collection', 'coleccion', 'Colección', unlocked(prefs).length + ' / ' + COINS.length, collection);
+    tile('awards', 'logros', 'Logros', prefs.awards.length + ' / ' + AWARDS.length, awards);
+    tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
+    const sound = button(choices, '', () => { toggleSound(); refresh(); }, 'menu-sound');
+    function refresh() {
+      sound.innerHTML = ICONS[prefs.sound ? 'sonido' : 'silencio'];
+      sound.append(prefs.sound ? 'Sonido activado' : 'Activar sonido');
       sound.setAttribute('aria-pressed', prefs.sound);
-    }, 'menu-sound');
-    sound.setAttribute('aria-pressed', prefs.sound);
-    button(tools, 'Cómo se juega', () => $('guide').showModal());
-    main.focus();
+    }
+    refresh();
+    main.focus({ preventScroll: true });
+  }
+  function collection() {
+    page('Colección', true);
+    choices.className = 'collection';
+    for (const coin of COINS) {
+      const { now, goal } = progressOf(coin, prefs);
+      const card = button(choices, '', () => {
+        prefs.coin = coin.id;
+        save(prefs);
+        for (const item of choices.children) {
+          item.setAttribute('aria-pressed', item === card);
+          if (!item.disabled) item.lastChild.textContent = item === card ? '✓ En uso' : 'Usar';
+        }
+      }, coin.id);
+      card.disabled = now < goal;
+      card.setAttribute('aria-pressed', coin.id === prefs.coin);
+      image(card, coinImage(coin.id));
+      add(card, 'b', coin.name);
+      add(card, 'small', coin.text);
+      add(card, 'strong', card.disabled ? now + ' / ' + goal : coin.id === prefs.coin ? '✓ En uso' : 'Usar');
+    }
   }
   function setup(duel) {
     page(duel ? 'Duelo' : 'Práctica', duel);
@@ -81,7 +221,8 @@ export function screens(prefs, start, home, toggleSound) {
         const input = add(card, 'input');
         Object.assign(input, { type: 'radio', name, value: id, checked: id === current });
         const body = add(card, 'span');
-        if (name === 'place') add(body, 'i').className = 'view ' + id;
+        if (name === 'place') image(body, YARD_IMAGES[id]).className = 'view';
+        if (name === 'rival') add(body, 'i').innerHTML = PORTRAITS[id] ?? ICONS.duelo;
         add(body, 'b', title);
         if (text) add(body, 'small', text);
       }
@@ -90,7 +231,8 @@ export function screens(prefs, start, home, toggleSound) {
     const rival = duel && cards('rival', 'Con quién juegas', [{ id: '', title: 'Dos personas', text: 'Por turnos, en este dispositivo.' },
       ...RIVALS.map(r => ({ id: r.id, title: r.name, text: r.text }))], prefs.rival ?? '');
     const yard = cards('place', 'Dónde', yards.map(([id, y]) => ({ id, title: y.name.replace(' del tren', '') })), 'barrio');
-    button(choices, 'Jugar', () => launch({ yard: yard(), duel, rival: duel ? rival() || null : null }), 'play');
+    const goal = duel && cards('length', 'Meta', [{ id: '5', title: 'Corto · 5 puntos' }, { id: '10', title: 'Largo · 10 puntos' }], '5');
+    button(choices, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
   }
   const level = l => launch({ yard: l.yard, level: l });
   function levels() {
@@ -102,8 +244,7 @@ export function screens(prefs, start, home, toggleSound) {
     for (const [id, yard] of yards) {
       const place = add(map, 'section');
       const own = LEVELS.filter(l => l.yard === id);
-      const banner = add(place, 'div');
-      banner.className = 'view ' + id;
+      image(place, YARD_IMAGES[id]).className = 'view';
       const head = add(place, 'div');
       head.className = 'row';
       add(head, 'h2', yard.name);
@@ -126,7 +267,18 @@ export function screens(prefs, start, home, toggleSound) {
     }
     (choices.querySelector('#continue') ?? $('back')).focus();
   }
-  function result(run) {
+  function streakEnd(s, old) {
+    page(s.wins > old ? '¡Nuevo récord!' : 'Fin de la racha');
+    image(choices, coinImage(prefs.coin)).className = 'logo';
+    add(choices, 'h2', s.wins + ' en fila · Récord anterior: ' + old);
+    button(choices, 'Otra racha', streak).className = 'primary';
+  }
+  function learned() {
+    page('¡Ya sabes jugar!');
+    add(choices, 'p', 'Rebota en la pared y toca la moneda o queda a 20 cm o menos.');
+    button(choices, 'Seguir', () => level(upcoming() ?? LEVELS[0])).className = 'primary';
+  }
+  function result(run, date) {
     page(run.won ? '¡Lo lograste!' : '¡Otro intento!');
     add(choices, 'h2', run.level.name);
     const rating = add(choices, 'p', stars(run.stars));
@@ -134,9 +286,10 @@ export function screens(prefs, start, home, toggleSound) {
     rating.setAttribute('role', 'img');
     rating.setAttribute('aria-label', run.stars + ' de 3 estrellas');
     add(choices, 'p', run.won ? `Tiros: ${run.used}` : run.level.hint);
-    const next = LEVELS[LEVELS.indexOf(run.level) + 1];
+    if (date) add(choices, 'p', shortDay(date) + ' · ' + days(prefs.daily, date) + ' · Mejor: ' + stars(prefs.daily.last === date ? prefs.daily.stars : 0));
+    const next = !date && LEVELS[LEVELS.indexOf(run.level) + 1];
     if (run.won && next) button(choices, 'Siguiente', () => level(next));
-    button(choices, 'Repetir', () => level(run.level));
+    button(choices, date && date !== today() ? 'Reto de hoy' : 'Repetir', date ? daily : () => level(run.level));
     button(choices, 'Retos', levels);
     const main = choices.querySelector('button');
     main.className = 'primary';
@@ -151,11 +304,12 @@ export function screens(prefs, start, home, toggleSound) {
       card.className = own ? 'own' : '';
       const medal = add(card, 'div');
       medal.className = 'medal';
-      medal.innerHTML = own ? COIN : LOCK;
+      if (own) image(medal, PAGE_ICON);
+      else medal.innerHTML = LOCK;
       add(card, 'h2', a.name);
       add(card, 'p', a.text);
       add(card, 'strong', own ? '★ Conseguido' : 'Pendiente');
     }
   }
-  return { index, result };
+  return { index, result, streakEnd, learned };
 }

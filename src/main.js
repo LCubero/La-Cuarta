@@ -2,18 +2,21 @@
 import * as THREE from 'three';
 import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, swipeThrow, zoomAt } from './shot.js';
 import { createTable, initPhysics, rivalShot } from './physics.js';
-import { screens } from './screens.js';
+import { startStreak, playStreak, streakTurn } from './streak.js';
+import { finishDaily } from './daily.js';
+import { unlocked } from './collection.js';
+import { screens, face, greet, lives, flyCoin, dailyTitle, announce, hintAt } from './screens.js';
 import { YARDS } from './yards.js';
 import { startLevel, playLevel } from './levels.js';
-import { AWARDS, earned } from './awards.js';
+import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
-import { setYard, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
+import { setCoin, setYard, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { celebrate, feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { duel, play, practice } from './match.js';
 import { load, save } from './store.js';
-import { audio, jolt, sound } from './sound.js';
+import { ambience, audio, jolt, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -21,20 +24,28 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const cm = (m) => (m * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 });
 
 const prefs = load();
-let game, run, rival, bot;
+let game, run, rival, bot, streak, recordToBeat, day, goal;
+let lesson = 0;
+const hints = ['', 'Arrastra las huellas o usa una flecha.', 'Marca la pared en el círculo. Con teclado: Mayús + flecha.', 'Jala la moneda un poco hacia abajo y suelta. O mantén espacio y suelta.'];
 let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
-const fixed = () => Boolean(run?.level.place);
+const fixed = () => Boolean(run);
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
 const ui = screens(prefs, enter, home, toggleSound);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
-const instruction = () => run ? run.level.hint : state.mode === 'aim' ? 'Muévete con las huellas. Marca la pared, jala la moneda y suelta.' : 'Muévete con las huellas. Desliza de la moneda a la pared.';
+function instruction() {
+  if (lesson) return hints[lesson];
+  if (streak) return 'Toca o queda a 20 cm. Cada 5 monedas recuperas una vida.';
+  if (run) return run.level.hint;
+  return state.mode === 'aim' ? 'Muévete con las huellas. Marca la pared, jala la moneda y suelta.'
+    : 'Muévete con las huellas. Desliza de la moneda a la pared.';
+}
 const RESULTS = {
   opened: () => 'Ahí quedó la moneda.',
   touch: () => '¡La tocaste!',
   cuarta: (s) => `¡Cuarta! Quedó a ${cm(s.gap)} cm.`,
-  miss: (s) => `Quedó a ${cm(s.gap)} cm. La cuarta son 20 cm.`,
+  miss: (s) => s.gap <= 0.23 ? `¡Por poquito! A ${cm(s.gap)} cm.` : `Quedó a ${cm(s.gap)} cm. La cuarta son 20 cm.`,
   left: () => 'Se salió del patio.',
   repeat: () => 'No pegó primero en la pared. Se repite.',
   timeout: () => 'La moneda no paró. Se repite.',
@@ -53,7 +64,7 @@ const setup = { from: { ...FROM }, tilt: TILT };
 
 const sides = [0, 0];
 const strengths = new Map();
-const playerKey = () => run ? run.level.id : game.solo ? 'practice' : game.turn;
+const playerKey = () => run ? run.level.id : streak ? 'streak' : lesson ? 'lesson' : game.solo ? 'practice' : game.turn;
 const walking = new Map();
 const RELEASE_S = 0.12; // the drawn coin goes from the hand to its real path
 const hand = new THREE.Vector3();
@@ -69,29 +80,41 @@ const say = (text) => {
 };
 
 function showScore(coin = run?.coin) {
+  $('score').removeAttribute('aria-label');
+  if (streak) return lives(streak, prefs.streak);
+  if (lesson) {
+    $('score').textContent = 'Paso ' + lesson + ' de 3';
+    return;
+  }
   if (run) {
     const { level, used } = run;
     $('score').textContent = `Moneda ${coin + 1} de ${level.coins.length} · Tiros: ${level.throws - used}`;
     return;
   }
   $('score').textContent = game.solo ? `${score} pts · Récord ${prefs.best}`
-    : `J1: ${game.scores[0]} · ${rival?.name ?? 'J2'}: ${game.scores[1]} / 10`;
+    : `J1: ${game.scores[0]} · ${rival?.name ?? 'J2'}: ${game.scores[1]} / ${game.goal}`;
 }
 
 function showBoard() {
   $('turn').classList.toggle('silver', game.turn === 2);
   $('goal').hidden = !run;
   if (run) $('goal').textContent = run.level.need === 'touch' ? 'Toca la moneda' : 'Toca o queda a 20 cm o menos';
-  if (run) $('turn').textContent = YARDS[options.yard].name + ' · ' + run.level.name;
+  if (run) $('turn').textContent = day ? dailyTitle(day, prefs.daily) : YARDS[options.yard].name + ' · ' + run.level.name;
+  else if (lesson) $('turn').textContent = 'Aprende a jugar';
+  else if (streak) $('turn').textContent = 'Racha · ' + YARDS[options.yard].name;
   else if (game.solo) $('turn').textContent = 'Tu turno';
   else if (game.winner) $('turn').textContent = `¡Ganó ${name(game.winner)}!`;
   else $('turn').textContent = `${name(game.turn)} · ${game.turn === 1 ? 'cobre' : 'plata'}`;
   showScore();
-  $('again').hidden = !!run || !game.solo;
+  $('skip').hidden = !lesson;
+  $('adjust').hidden = !!lesson;
+  $('again').hidden = !!lesson || !!streak || !!run || !game.solo;
   $('again').disabled = state.phase !== 'done';
   $('next').disabled = false;
-  $('next').hidden = !!run || !game.solo && !game.winner;
+  $('next').hidden = !!lesson || !!streak || !!run || !game.solo && !game.winner;
   $('next').textContent = game.solo ? 'Nueva' : 'Otra partida';
+  $('walk').hidden = fixed();
+  canvas.style.cursor = '';
   for (const button of $('walk').querySelectorAll('button')) {
     button.disabled = fixed() || !!bot || state.phase !== 'aim' || (game.spot && ['closer', 'further'].includes(button.id));
   }
@@ -101,8 +124,8 @@ function showBoard() {
   showDistance();
 }
 
-function reset(newRival, message = instruction()) {
-  $('toast').textContent = '';
+function reset(newRival, message = instruction(), glide = false) {
+  clearEffects();
   if (newRival) game = practice(rivalShot(Math.random, options), score);
   walking.clear();
   measure(null);
@@ -117,41 +140,67 @@ function reset(newRival, message = instruction()) {
   const previous = strengths.get(playerKey());
   $('previous').hidden = previous === undefined;
   if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
+  greet(bot && rival, 'start');
   say(bot ? rival.name + ' prepara el tiro…' : message);
   showBoard();
   endCloseUp();
-  frameCamera(true);
+  frameCamera(!glide);
+}
+
+function soloTarget({ x, z }) {
+  return practice({ p: { x, y: COIN.half, z }, q: { x: 0, y: 0, z: 0, w: 1 } }, 0);
 }
 
 function start() {
   if (run) {
     if (run.won !== null) return;
     const coin = run.level.coins[run.coin];
-    game = practice({ p: { ...coin, y: COIN.half }, q: { x: 0, y: 0, z: 0, w: 1 } }, 0);
+    const { x, z } = coin.from ?? run.level.place;
+    if (coin.from && (run.used === 0 || x !== setup.from.x)) mark.x = clamp(x, -MARK.x, MARK.x);
+    const glide = run.coin > 0 && (x !== setup.from.x || z !== setup.from.z);
+    Object.assign(setup.from, { x, z });
+    game = soloTarget(coin);
+    reset(false, instruction(), glide);
+  } else if (lesson || streak) {
+    game = soloTarget(lesson ? { x: 0, z: 0.4 } : options.coin);
     reset(false);
   } else if (prefs.mode === 'practice') reset(true);
   else {
     sides.fill(0);
     strengths.delete(1);
     strengths.delete(2);
-    game = duel(Math.random());
+    game = duel(Math.random(), goal);
     reset(false, `${name(game.turn)} ganó el sorteo. Camina y abre.`);
   }
 }
 
-function enter({ yard, level, duel, rival: id }) {
+function changeYard(next) {
+  options = next;
+  setYard(next.yard, next.obstacles);
+  ambience(next.yard);
+}
+
+function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: endless }) {
+  view = { zoom: 1, x: 0, y: 0, pan: 0 };
+  goal = points;
+  day = level?.id.startsWith('dia-') ? level.id.slice(4) : null;
+  lesson = tutorial ? 1 : 0;
+  state.mode = tutorial ? 'aim' : prefs.control;
+  streak = endless ? startStreak() : null;
+  recordToBeat = prefs.streak;
+  setCoin(1, prefs.coin);
+  setCoin(2, 'cuarta');
   run = level ? startLevel(level) : null;
   rival = RIVALS.find(r => r.id === id);
   prefs.mode = duel ? 'duel' : 'practice';
   if (duel) prefs.rival = id;
   save(prefs);
-  options = { yard, obstacles: level?.obstacles ?? [] };
-  setYard(yard, options.obstacles);
+  changeYard(streak ? streakTurn(0, Math.random) : { yard, obstacles: level?.obstacles ?? [] });
   Object.assign(setup.from, { x: FROM.x, z: FROM.z }, level?.place);
   Object.assign(mark, { x: 0, y: 0.6 });
   start();
+  if (level?.id === 'barrio-1' && !prefs.progress[level.id]) say('Posición fija. Marca la pared, jala y suelta.');
   resize();
-  if (fixed()) say('Posición fija. ' + instruction());
   pause(false);
 }
 
@@ -159,7 +208,10 @@ function home() {
   bot?.plan.return();
   table?.free();
   table = null;
-  bot = rival = run = null;
+  bot = rival = run = streak = null;
+  lesson = 0;
+  view = { zoom: 1, x: 0, y: 0, pan: 0 };
+  clearEffects();
   Object.assign(state, { phase: 'home', hold: 0, charging: false, focus: null, power: 0 });
   dropDrag();
   measure(null);
@@ -169,7 +221,7 @@ function home() {
   $('toast').textContent = '';
   Object.assign(setup.from, FROM);
   readSliders();
-  setYard('barrio');
+  changeYard({ yard: 'barrio', obstacles: [] });
   ui.index();
   endCloseUp();
   pause(false);
@@ -207,6 +259,8 @@ function throwCoin(vel) {
   strengths.set(playerKey(), state.power);
   if (!game.solo) sides[game.turn - 1] = setup.from.x;
   debt = 0;
+  suspense = null;
+  $('hint').hidden = true;
   $('adjust').disabled = true;
   $('next').disabled = !game.solo;
   drag = null;
@@ -227,6 +281,22 @@ function updateResult() {
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
   }
+  const owned = unlocked(prefs);
+  if (streak || lesson) {
+    const kind = judge(s);
+    const captured = kind === 'touch' || kind === 'cuarta';
+    say(RESULTS[kind](s));
+    if (streak) {
+      streak = playStreak(streak, s);
+      prefs.streak = Math.max(streak.wins, prefs.streak);
+    } else if (captured) prefs.tutorial = true;
+    game.paid = captured;
+    if (captured && prefs.sound) sound(kind === 'touch' ? 'touchWin' : 'win');
+    record(owned, kind, captured);
+    showScore();
+    state.hold = HOLD_S;
+    return;
+  }
   if (run) {
     const before = run;
     run = playLevel(run, s);
@@ -234,8 +304,9 @@ function updateResult() {
     const kind = judge(s);
     say(kind === 'cuarta' && !captured ? '¡Cerca! Necesitas tocarla.' : RESULTS[kind](s));
     if (captured && prefs.sound) sound(kind === 'touch' ? 'touchWin' : 'win');
-    if (run.won) prefs.progress[run.level.id] = Math.max(run.stars, prefs.progress[run.level.id] || 0);
-    record(kind, captured);
+    if (day && run.won) prefs.daily = finishDaily(prefs.daily, day, run.stars);
+    else if (run.won) prefs.progress[run.level.id] = Math.max(run.stars, prefs.progress[run.level.id] || 0);
+    record(owned, kind, captured);
     showScore(before.coin);
     state.hold = HOLD_S;
     return;
@@ -252,7 +323,9 @@ function updateResult() {
       prefs.best = Math.max(prefs.best, score);
     }
   }
-  if (!bot) record(game.kind, game.award > 0, target);
+  if (!bot) record(owned, game.kind, game.award > 0, target);
+  else if (game.award) cheer();
+  if (rival) greet(rival, game.winner ? game.winner === 1 ? 'lose' : 'win' : game.award ? 'good' : game.kind === 'opened' ? 'start' : 'miss');
   const award = `+${game.award} pts${extra.length ? `: ${extra.join(', ')}` : ''}.`;
   if (game.winner) say(`¡${name(game.winner)} gana el duelo! ${award}`);
   else if (game.award) say(game.solo ? `${result} ${award}` : `${name(state.shooter)} gana por ${game.kind === 'touch' ? 'toque' : 'cuarta'} ${award}`);
@@ -265,7 +338,8 @@ function updateResult() {
 }
 
 let toastTime = 0;
-function record(kind, captured, target = game.target) {
+function record(owned, kind, captured, target = game.target) {
+  if (captured) cheer();
   prefs.counts.throws++;
   if (captured) prefs.counts.wins++;
   const event = { kind, target, shot: table.shot, gap: table.shot.gap, from: setup.from, control: state.mode,
@@ -277,23 +351,38 @@ function record(kind, captured, target = game.target) {
     fresh.push(...ids);
   }
   if (captured) check('throw');
-  if (run?.won) check('level');
+  if (run?.won && !day) check('level');
   if (rival && game.winner === 1) check('duel');
   save(prefs);
-  if (fresh.length) {
-    $('toast').textContent = '★ ' + AWARDS.find(a => a.id === fresh[0]).name + (fresh.length > 1 ? ' +' + (fresh.length - 1) : '');
-    toastTime = 2.2;
+  if (announce(fresh, owned, prefs)) {
+    toastTime = 2.5;
     if (prefs.sound) sound('award');
   }
 }
 
 function nextTurn() {
   state.hold = 0;
+  if (lesson || streak) {
+    if (streak?.over || (lesson && game.paid)) {
+      canvas.parentElement.inert = true;
+      measure(null);
+      clearEffects();
+      return streak ? ui.streakEnd(streak, recordToBeat) : ui.learned();
+    }
+    const advance = streak && game.paid;
+    if (advance) changeYard(streakTurn(streak.wins, Math.random));
+    start();
+    if (lesson) say('¡Otra vez! Apunta al centro y prueba con 20 % de fuerza.');
+    if (advance && !calm.matches) canvas.animate([{ opacity: 0.35 }, { opacity: 1 }], 220);
+    return;
+  }
   if (run) {
     if (run.won === null) return start();
     if (run.won && prefs.sound) sound('stars');
     canvas.parentElement.inert = true;
-    ui.result(run);
+    measure(null);
+    clearEffects();
+    ui.result(run, day);
     return;
   }
   if (bot) {
@@ -398,6 +487,32 @@ function resize() {
   }
 }
 
+function skipLesson() {
+  prefs.tutorial = true;
+  save(prefs);
+  home();
+}
+$('skip').onclick = skipLesson;
+
+function advance() {
+  lesson++;
+  showScore();
+  say(instruction());
+}
+function moved(before) {
+  if (lesson === 1 && (setup.from.x !== before.x || setup.from.z !== before.z)) advance();
+}
+function pointHint() {
+  const hint = $('hint');
+  hint.hidden = throwing() || state.power > 0;
+  if (hint.hidden) return;
+  const anchor = [null, feet, markRing, mine][lesson];
+  point.copy(anchor.position).project(camera);
+  const x = (1 + point.x) * canvas.clientWidth / 2;
+  const y = (1 - point.y) * canvas.clientHeight / 2;
+  hintAt(lesson, x, y);
+}
+
 // --- Input -----------------------------------------------------------------
 const ray = new THREE.Raycaster();
 const wallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
@@ -451,6 +566,7 @@ const directions = {
 function stride(dx, dz) {
   const before = setup.from;
   setup.from = walk(before, dx, dz, game.spot);
+  moved(before);
   if (before.z !== setup.from.z) showDistance();
 }
 
@@ -491,6 +607,7 @@ function moveMark(x, y) {
   if (Math.abs(x) > MARK.x + 0.05) say('El punto queda dentro de las rayas de la pared.');
   mark.x = clamp(x, -MARK.x, MARK.x);
   mark.y = clamp(y, MARK.minY, MARK.maxY);
+  if (lesson === 2) advance();
 }
 
 // Two fingers zoom and move the view; they never throw.
@@ -534,10 +651,10 @@ canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
   // Both before wallPoint: they use the same scratch vector.
   const coin = onCoin(e);
-  const grabbed = !coin && onFeet(e);
-  if (grabbed && fixed()) return;
+  const grabbed = !fixed() && !coin && onFeet(e);
   const hit = wallPoint(e);
   const kind = grabbed ? 'feet' : state.mode === 'flick' ? 'swipe' : !coin && hit && hit.y > 0 ? 'mark' : 'pull';
+  if ((lesson === 1 && !grabbed) || (lesson === 2 && kind === 'pull')) return;
   walking.clear();
   drag = { id: e.pointerId, kind, aim: mark.x, x: e.clientX, y: e.clientY, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
   if (kind === 'mark') moveMark(hit.x, hit.y);
@@ -563,12 +680,13 @@ canvas.addEventListener('pointermove', (e) => {
     grab.x = e.clientX;
     return;
   }
-  if (!drag && e.pointerType === 'mouse') canvas.style.cursor = state.phase === 'aim' && (onCoin(e) || onFeet(e)) ? 'grab' : '';
+  if (!drag && e.pointerType === 'mouse') canvas.style.cursor = state.phase === 'aim' && (onCoin(e) || (!fixed() && onFeet(e))) ? 'grab' : '';
   if (e.pointerId !== drag?.id) return;
   if (drag.kind === 'feet') {
     const floor = floorPoint(e);
     if (!floor) return;
     setup.from = walk(drag.from, floor.x - drag.floor.x, floor.z - drag.floor.z, game.spot);
+    moved(drag.from);
     showDistance();
   } else if (drag.kind === 'mark') {
     const hit = wallPoint(e);
@@ -658,14 +776,15 @@ function onKey(e) {
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
   if (bot) return;
-  if (step && !e.shiftKey) {
+  if (fixed() && step && (state.phase !== 'aim' || throwing())) return;
+  if (step && !e.shiftKey && !fixed()) {
     if (!e.repeat) beginWalk(key, walkKeys[key]);
     return;
   }
   if (e.key === 'Escape') return cancel();
   if (state.phase !== 'aim' || drag) return;
   if (e.key === ' ') {
-    if (e.repeat) return;
+    if (e.repeat || (lesson && lesson < 3)) return;
     if (state.focus !== null) return throwCoin(velocity());
     walking.clear();
     state.power = 0;
@@ -700,7 +819,13 @@ function pause(on) {
   if (on && drag) cancel();
   pinch = grab = null;
   fingers.clear();
-  $('pause').textContent = on ? 'Seguir' : 'Pausa';
+  for (const el of [canvas, $('prize')]) {
+    for (const animation of el.getAnimations()) {
+      if (on) animation.pause();
+      else animation.play();
+    }
+  }
+  face($('pause'), on ? 'seguir' : 'pausa', on ? 'Seguir' : 'Pausa');
   for (const el of document.querySelectorAll('main, footer, .zoom, #help, #sound')) el.inert = on || browsing();
   if (!browsing() || changed) audio(!on && prefs.sound, false);
   if (!on && !browsing()) canvas.focus({ preventScroll: true });
@@ -721,11 +846,21 @@ $('help').onclick = () => {
   pause(true);
 };
 $('guide').onclose = () => { if (!document.hidden && !browsing()) pause(false); };
-$('sound').setAttribute('aria-pressed', prefs.sound);
+function showSound() {
+  face($('sound'), prefs.sound ? 'sonido' : 'silencio', 'Sonido');
+  $('sound').setAttribute('aria-pressed', prefs.sound);
+}
+showSound();
+face($('home'), 'inicio', 'Inicio');
+face($('pause'), 'pausa', 'Pausa');
+face($('help'), 'ayuda', 'Cómo se juega');
 $('sound').onclick = toggleSound;
+document.addEventListener('click', e => {
+  if (prefs.sound && !paused && e.target.closest('button, .cards label')) sound('tap');
+});
 function toggleSound() {
   prefs.sound = !prefs.sound;
-  $('sound').setAttribute('aria-pressed', prefs.sound);
+  showSound();
   audio(prefs.sound);
   save(prefs);
 };
@@ -734,7 +869,8 @@ for (const type of ['pointerdown', 'keydown']) {
 }
 let wasPaused;
 $('home').onclick = () => {
-  if (game.winner || (game.solo && (!run || run.won !== null))) return home();
+  if (lesson) return skipLesson();
+  if (game.winner || (game.solo && !streak && (!run || run.won !== null))) return home();
   wasPaused = paused;
   pause(true);
   $('leave').returnValue = '';
@@ -753,7 +889,7 @@ for (const input of document.getElementsByName('mode')) {
   input.addEventListener('change', () => {
     prefs.control = state.mode = input.value;
     save(prefs);
-    if (state.phase === 'aim' || (game?.solo && state.phase === 'done')) reset(false);
+    if (state.phase === 'aim' || (game?.solo && state.phase === 'done' && !state.hold)) reset(false);
   });
 }
 
@@ -771,13 +907,13 @@ for (const id of Object.keys(SLIDERS)) {
   $(id).addEventListener('input', () => {
     readSliders();
     // Moving a slider after a throw goes back to aiming at the same coin.
-    if (state.phase === 'done') reset(false);
+    if (state.phase === 'done' && !state.hold) reset(false);
   });
 }
 $('defaults').addEventListener('click', () => {
   for (const id of Object.keys(SLIDERS)) if (!$(id).disabled) $(id).value = $(id).defaultValue;
   readSliders();
-  if (state.phase === 'done') reset(false);
+  if (state.phase === 'done' && !state.hold) reset(false);
 });
 $('adjust').onclick = () => {
   walking.clear();
@@ -827,6 +963,44 @@ function drawPower() {
   if ($('percent').textContent !== text) $('percent').textContent = text;
 }
 
+function clearEffects() {
+  $('hint').hidden = true;
+  $('toast').textContent = '';
+  toastTime = 0;
+  for (const el of [canvas, $('prize')]) for (const a of el.getAnimations()) a.cancel();
+  updateEffects(1, true);
+}
+
+function cheer() {
+  const p = table.rival.now.p;
+  celebrate(p, !!game.winner || !!run?.won || table.shot.touch);
+  if (prefs.sound && !bot) navigator.vibrate?.(28);
+  if (calm.matches) return;
+  const r = canvas.getBoundingClientRect();
+  point.copy(p).project(camera);
+  const x = r.left + (1 + point.x) * r.width / 2;
+  const y = r.top + (1 - point.y) * r.height / 2;
+  flyCoin(state.shooter === 1 ? 'cuarta' : prefs.coin, x, y);
+}
+
+// One short easing envelope per throw. The physics clock still ticks at table.hz.
+let suspense;
+function playback(dt) {
+  const { shot, rival, coin } = table;
+  if (calm.matches || !rival || !shot.wall || shot.invalid || suspense >= 0.58) return dt;
+  if (suspense === null) {
+    const v = coin.body.linvel();
+    const a = coin.now.p, b = rival.now.p;
+    const gap = Math.hypot(a.x - b.x, a.z - b.z) - 2 * COIN.radius;
+    const speed = Math.hypot(v.x, v.y, v.z);
+    if (shot.touch || a.y > 0.06 || speed < 0.08 || speed > 1.6 ||
+        (Math.abs(gap - 0.2) > 0.045 && gap > 0.055)) return dt;
+    suspense = 0;
+  }
+  suspense += dt;
+  return dt * (1 - 0.62 * Math.sin(Math.PI * Math.min(1, suspense / 0.58)) ** 2);
+}
+
 let last = 0;
 let debt = 0;
 const heard = () => ({ player: state.shooter, pan: clamp((table.coin.now.p.x - setup.from.x) / 3, -0.7, 0.7) });
@@ -841,7 +1015,10 @@ function step() {
     puff(table.coin.now.p, 'wall', speed);
     if (prefs.sound) sound('wall', speed, heard());
   }
-  if (prefs.sound && !touch && table.shot.touch) sound('touch', speed, heard());
+  if (prefs.sound && !touch && table.shot.touch) {
+    sound('touch', speed, heard());
+    navigator.vibrate?.(12);
+  }
   if (v.y < -0.15 && table.coin.body.linvel().y >= 0 && table.coin.now.p.y < 0.02) puff(table.coin.now.p, 'floor', -v.y);
   if (prefs.sound && table.shot.wall && wall && table.coin.now.p.y < 0.02) {
     const knock = jolt(v, w, table.coin.body);
@@ -881,7 +1058,7 @@ function frame(now) {
   drawFocus();
   if (state.charging) state.power = Math.min(1, state.power + dt / 1.5);
   if (state.phase === 'fly') {
-    debt += dt;
+    debt += playback(dt);
     while (debt >= 1 / table.hz) {
       step();
       debt -= 1 / table.hz;
@@ -906,7 +1083,7 @@ function frame(now) {
   }
 
   const aiming = state.phase === 'aim';
-  feet.visible = aiming;
+  feet.visible = aiming && !fixed();
   pointer.visible = aiming && Boolean(table.rival);
   if (pointer.visible) pointer.position.set(target.position.x, 0, target.position.z);
   feet.position.x = setup.from.x;
@@ -937,6 +1114,7 @@ function frame(now) {
   look.lerp(lookGoal, ease);
   camera.lookAt(look);
   if (aiming) holdCoin(moving, camera, state.power);
+  if (lesson && aiming) pointHint();
   updateEffects(dt, calm.matches);
   renderer.render(scene, camera);
 
