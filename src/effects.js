@@ -86,17 +86,21 @@ export function showSteps(free, deep, busy, calm) {
 }
 scene.add(feet);
 
-/** A small arrow over the coin to reach, which is only a few pixels wide from afar. The caller sets position. */
+/** A map pin over the coin to reach. Not an arrow: yellow arrows mean that something can be moved. The coin is only a few pixels wide from afar. The caller sets position. */
 export const pointer = new THREE.Group();
 const arrow = new THREE.Sprite(new THREE.SpriteMaterial({
   map: paint(64, (g) => {
-    const shape = new Path2D('M10 12 H54 L32 52 Z');
+    const shape = new Path2D('M32 58 C26 46 13 38 13 24 A19 19 0 0 1 51 24 C51 38 38 46 32 58 Z');
     g.lineJoin = 'round';
-    g.lineWidth = 14;
+    g.lineWidth = 8;
     g.strokeStyle = '#14181d';
     g.stroke(shape);
-    g.fillStyle = '#ffd54a';
+    g.fillStyle = '#ffffff';
     g.fill(shape);
+    g.fillStyle = '#d3352b';
+    g.beginPath();
+    g.arc(32, 24, 9, 0, 2 * Math.PI);
+    g.fill();
   }),
   sizeAttenuation: false, depthTest: false, depthWrite: false,
 }));
@@ -326,7 +330,11 @@ function stars(dt, calm) {
 export function updateEffects(dt, calm) {
   stars(dt, calm);
   beat += dt;
-  arrow.position.y = 0.03 + (calm ? 0 : 0.012 * Math.abs(Math.sin(beat * 3)));
+  // Close to the wall the pin would cover the wall point: there it hangs below the coin, over the floor.
+  const below = pointer.position.z < 0.3;
+  const hop = calm ? 0 : 0.012 * Math.abs(Math.sin(beat * 3));
+  arrow.material.rotation = below ? Math.PI : 0;
+  arrow.position.set(0, below ? 0 : 0.03 + hop, below ? 0.05 + hop : 0);
   if (tag.visible) {
     reveal = calm ? 1 : Math.min(1, reveal + dt * 7);
     hand.material.opacity = tail.material.opacity = tag.material.opacity = reveal;

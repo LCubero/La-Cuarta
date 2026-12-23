@@ -406,6 +406,7 @@ function record(owned, kind, captured, target = game.target) {
 // Each tap ends one wait: the rival getting ready, or the coin in the air. A stray second tap right after throwing does not count.
 const waiting = () => state.phase === 'fly' || (bot && state.phase === 'aim');
 function skip() {
+  if (!waiting()) return; // the wait ended while the finger was still down
   if (state.phase !== 'fly') bot.rush = true;
   else if (table.shot.time > 0.3) state.skip = true;
 }
