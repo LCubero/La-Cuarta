@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { COIN, FROM, MARK, arcPoint, aimedVelocity, bonuses, focusOpen, judge, launch, panBy, points, pullPower, sideAt, swipePower, swipeThrow, zoomAt } from './shot.js';
-import { createTable, initPhysics, rivalShot } from './physics.js';
+import { COIN, FROM, MARK, arcPoint, aimedVelocity, autoMark, bonuses, focusOpen, judge, launch, panBy, points, pullPower, settle, sideAt, swipePower, swipeThrow, zoomAt } from './shot.js';
+import { createTable, finish, initPhysics, rivalShot } from './physics.js';
 
 const hit = { wall: true, invalid: false, touch: false, left: false, stopped: true, gap: 1 };
 
@@ -196,6 +196,42 @@ describe('physics', () => {
     }
     expect(table.shot.wall).toBe(true);
     expect(worst).toBeLessThan(0.015);
+  });
+
+  it.each([[0.3, 0], [0.6, 0.4], [1, -1.2]])('skipping the wait keeps the outcome at power %s towards %s', (power, x) => {
+    const play = (skip) => {
+      const table = createTable(farRival);
+      table.throwCoin(aimedVelocity({ x, y: 0.7 }, power));
+      while (!table.shot.wall) table.step();
+      let calls = 0;
+      // In slices of 50 steps, as a slow phone would do it.
+      while (!table.shot.done) skip ? finish(table, () => ++calls % 50 === 0) : table.step();
+      const end = { shot: { ...table.shot }, coin: table.coin.now, rival: table.rival.now };
+      table.free();
+      return end;
+    };
+    expect(play(true)).toEqual(play(false));
+  });
+
+  it.each([[0, 0.12], [0.3, 0.2], [-0.4, 0.3], [0.5, 0.4], [-0.8, 0.55], [0.3, 0.7], [1.1, 0.95]])('pulling alone can win a coin in %s, %s', (x, z) => {
+    const target = { p: { x, y: COIN.half, z }, q: { x: 0, y: 0, z: 0, w: 1 } };
+    let wins = 0;
+    for (let power = 0.025; power < 1; power += 0.05) {
+      const table = createTable(target);
+      table.throwCoin(aimedVelocity(autoMark(FROM, target.p), power));
+      finish(table);
+      wins += ['touch', 'cuarta'].includes(judge(table.shot));
+      table.free();
+    }
+    expect(wins).toBeGreaterThanOrEqual(2); // of 20 strengths: neither impossible nor a single lucky one
+  });
+
+  it('brings a moved view back and keeps a chosen zoom', () => {
+    let v = { zoom: 1.05, x: 0.03, y: 0.02, pan: 0.4 };
+    for (let i = 0; i < 60; i++) v = settle(v, 0.15);
+    expect(v).toEqual({ zoom: 1, x: 0, y: 0, pan: 0 });
+    expect(settle(v, 0.15)).toBe(v);
+    expect(settle({ zoom: 2, x: 0.3, y: 0.1, pan: 0.2 }, 1)).toEqual({ zoom: 2, x: 0.3, y: 0.1, pan: 0 });
   });
 
   it('lets the point be placed across the whole yard wall', () => {

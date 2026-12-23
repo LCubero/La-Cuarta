@@ -38,6 +38,7 @@ function settings(value) {
     mode: value?.mode === 'duel' ? 'duel' : 'practice',
     control: value?.control === 'flick' ? 'flick' : 'aim',
     sound: value?.sound === true,
+    vibrate: value?.vibrate !== false,
     best: count(value?.best),
   };
 }

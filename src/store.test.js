@@ -3,7 +3,7 @@ import { load, save } from './store.js';
 
 const defaults = {
   coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
-  mode: 'practice', control: 'aim', sound: false, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0 }, rival: null };
+  mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
   expect(load({ getItem: () => raw })).toEqual(defaults);
 });
@@ -14,7 +14,7 @@ test('blocked access does not prevent play', () => {
 });
 test('unknown fields are discarded', () => {
   let raw;
-  const settings = { ...defaults, mode: 'duel', control: 'flick', sound: true, best: 12 };
+  const settings = { ...defaults, mode: 'duel', control: 'flick', sound: true, vibrate: false, best: 12 };
   save({ ...settings, other: true }, { setItem: (_, value) => { raw = value; } });
   expect(JSON.parse(raw)).toEqual(settings);
   expect(load({ getItem: () => raw })).toEqual(settings);

@@ -1,11 +1,11 @@
 // Input, camera and turn flow. Rules live in match.js and shot.js, physics in physics.js, looks in scene.js.
 import * as THREE from 'three';
-import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, swipeThrow, zoomAt } from './shot.js';
-import { createTable, initPhysics, rivalShot } from './physics.js';
-import { startStreak, playStreak, streakTurn } from './streak.js';
+import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, autoMark, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, settle, swipeThrow, zoomAt } from './shot.js';
+import { createTable, finish, initPhysics, rivalShot } from './physics.js';
+import { startStreak, playStreak, streakTurn, takeSteps } from './streak.js';
 import { finishDaily } from './daily.js';
 import { unlocked } from './collection.js';
-import { screens, face, greet, lives, flyCoin, dailyTitle, announce, hintAt } from './screens.js';
+import { screens, face, soundFace, greet, lives, flyCoin, dailyTitle, announce, hintAt } from './screens.js';
 import { YARDS } from './yards.js';
 import { startLevel, playLevel } from './levels.js';
 import { earned } from './awards.js';
@@ -13,7 +13,7 @@ import { planShot, RIVALS } from './rival.js';
 import { setCoin, setYard, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { celebrate, feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { celebrate, clash, feet, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { ambience, audio, jolt, sound } from './sound.js';
@@ -29,7 +29,7 @@ let lesson = 0;
 const hints = ['', 'Arrastra las huellas o usa una flecha.', 'Marca la pared en el círculo. Con teclado: Mayús + flecha.', 'Jala la moneda un poco hacia abajo y suelta. O mantén espacio y suelta.'];
 let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
-const fixed = () => Boolean(run);
+const fixed = () => Boolean(run || (streak && !streak.walking));
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
 const ui = screens(prefs, enter, home, toggleSound, leave);
 let score = 0; // practice points of this visit; only the record is saved
@@ -38,10 +38,10 @@ let tip = ''; // how to correct the last miss, kept in sight for the next try
 function instruction() {
   if (tip) return `Corrige: ${tip[0].toLowerCase()}${tip.slice(1)}`;
   if (lesson) return hints[lesson];
-  if (streak) return 'Toca o queda a 20 cm. Cada 5 monedas recuperas una vida.';
+  if (streak) return streak.walking ? 'Camina con las huellas o las flechas. Vale por un tiro.' : 'Toca o queda a 20 cm. Cada 5 monedas ganas una vida y Pasos.';
   // The hints talk about marking and pulling, which control B does not do.
   if (run) return state.mode === 'flick' && /jala|marca/i.test(run.level.hint) ? 'Desliza de la moneda a la pared.' : run.level.hint;
-  return state.mode === 'aim' ? 'Muévete con las huellas. Marca la pared, jala la moneda y suelta.'
+  return state.mode === 'aim' ? 'Jala la moneda y suelta. Toca la pared si quieres afinar.'
     : 'Muévete con las huellas. Desliza de la moneda a la pared.';
 }
 const RESULTS = {
@@ -63,6 +63,11 @@ let renderer;
 const state = { phase: 'loading', mode: prefs.control, power: 0, charging: false, focus: null, hold: 0 };
 const HOLD_S = 2.5; // a duel shows where the coin landed before the next turn
 const mark = { x: 0, y: 0.6 };
+let chosen = false; // the player moved the wall point; until then it aims at the coin by itself
+let aimedAt; // whose throw and which coin that choice was for
+function autoAim() {
+  if (!chosen && !bot && game.target) Object.assign(mark, autoMark(setup.from, game.target.p));
+}
 const setup = { from: { ...FROM }, tilt: TILT };
 
 const sides = [0, 0];
@@ -78,6 +83,11 @@ const velocity = (power = state.power) => aimedVelocity(mark, power, setup.from)
 // Shots that earn a bonus are the hard ones: only those need concentration.
 const isHard = () => bonuses(setup.from, game.target?.p ?? { z: 0 }).length > 0;
 const tuning = () => $('settings').open;
+const modes = document.getElementsByName('mode');
+function lockControls(on) {
+  $('adjust').disabled = $('steps').disabled = on;
+  for (const input of modes) input.disabled = on;
+}
 const say = (text) => {
   if ($('status').textContent !== text) $('status').textContent = text;
 };
@@ -110,7 +120,9 @@ function showBoard() {
   else $('turn').textContent = `${name(game.turn)} · ${game.turn === 1 ? 'cobre' : 'plata'}`;
   showScore();
   $('skip').hidden = !lesson;
-  $('adjust').hidden = !!lesson;
+  $('adjust').hidden = $('modes').hidden = !!lesson;
+  $('steps').hidden = !streak?.steps || streak.walking;
+  $('steps').textContent = `Pasos · ${streak?.steps}`;
   $('again').hidden = !!lesson || !!streak || !!run || !game.solo;
   $('again').disabled = state.phase !== 'done';
   $('next').disabled = false;
@@ -121,7 +133,7 @@ function showBoard() {
   for (const button of $('walk').querySelectorAll('button')) {
     button.disabled = fixed() || !!bot || state.phase !== 'aim' || (game.spot && ['closer', 'further'].includes(button.id));
   }
-  $('adjust').disabled = Boolean(game.winner || bot);
+  lockControls(Boolean(game.winner || bot));
   if (!game.solo && state.phase === 'aim') setup.from.x = sides[game.turn - 1];
   if (game.spot) setup.from.z = game.spot.z;
   showDistance();
@@ -142,12 +154,16 @@ function reset(newRival, message, glide = false) {
   } : null;
   Object.assign(state, { phase: 'aim', power: 0, charging: false, focus: null, hold: 0 });
   dropDrag();
+  const goal = `${game.turn} ${game.target?.p.x} ${game.target?.p.z}`;
+  if (goal !== aimedAt) chosen = false;
+  aimedAt = goal;
   const previous = strengths.get(playerKey());
   $('previous').hidden = previous === undefined;
   if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
   greet(bot && rival, 'start');
   say(bot ? rival.name + ' prepara el tiro…' : message);
   showBoard();
+  autoAim();
   endCloseUp();
   frameCamera(!glide);
 }
@@ -161,12 +177,12 @@ function start() {
     if (run.won !== null) return;
     const coin = run.level.coins[run.coin];
     const { x, z } = coin.from ?? run.level.place;
-    if (coin.from && (run.used === 0 || x !== setup.from.x)) mark.x = clamp(x, -MARK.x, MARK.x);
     const glide = run.coin > 0 && (x !== setup.from.x || z !== setup.from.z);
     Object.assign(setup.from, { x, z });
     game = soloTarget(coin);
     reset(false, undefined, glide);
   } else if (lesson || streak) {
+    if (fixed()) Object.assign(setup.from, { x: FROM.x, z: FROM.z });
     game = soloTarget(lesson ? { x: 0, z: 0.4 } : options.coin);
     reset(false);
   } else if (prefs.mode === 'practice') reset(true);
@@ -204,8 +220,9 @@ function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: e
   changeYard(streak ? streakTurn(0, Math.random) : { yard, obstacles: level?.obstacles ?? [] });
   Object.assign(setup.from, { x: FROM.x, z: FROM.z }, level?.place);
   Object.assign(mark, { x: 0, y: 0.6 });
+  aimedAt = null;
   start();
-  if (level?.id === 'barrio-1' && !prefs.progress[level.id]) say(state.mode === 'flick' ? 'Posición fija. Desliza de la moneda a la pared.' : 'Posición fija. Marca la pared, jala y suelta.');
+  if (level?.id === 'barrio-1' && !prefs.progress[level.id]) say(state.mode === 'flick' ? 'Posición fija. Desliza de la moneda a la pared.' : 'Posición fija. Jala la moneda y suelta.');
   resize();
   pause(false);
 }
@@ -258,6 +275,7 @@ function animateRival(dt) {
 function throwCoin(vel) {
   state.charging = false;
   state.phase = 'fly';
+  state.skip = false;
   state.shooter = game.turn;
   hand.copy((game.turn === 1 ? mine : theirs).position);
   walking.clear();
@@ -267,11 +285,11 @@ function throwCoin(vel) {
   debt = 0;
   suspense = null;
   $('hint').hidden = true;
-  $('adjust').disabled = true;
+  lockControls(true);
   $('next').disabled = !game.solo;
   drag = null;
   endCloseUp();
-  // Easy shots and control B have no ring: the coin always leaves the hand flat.
+  // Easy shots and swipes have no ring: the coin always leaves the hand flat.
   const { steady, tilt, spin } = launch(state.focus === null ? 0 : focusOpen(state.focus), Math.random, bot ? TILT : setup.tilt);
   const ringed = state.focus !== null;
   state.focus = null;
@@ -282,7 +300,12 @@ function throwCoin(vel) {
 
 function updateResult() {
   const s = table.shot;
-  if (!s.done) return void (s.invalid ? say(RESULTS.repeat()) : s.touch && say(bot ? '¡Toque!' : RESULTS.touch()));
+  if (!s.done) {
+    if (s.invalid) say(RESULTS.repeat());
+    else if (s.touch) say(bot ? '¡Toque!' : RESULTS.touch());
+    else if (s.wall && s.time > 1.5) say('Toca el patio o pulsa espacio para adelantar.');
+    return;
+  }
   state.phase = 'done';
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
@@ -292,9 +315,11 @@ function updateResult() {
   if (streak || lesson) {
     const kind = judge(s);
     const captured = kind === 'touch' || kind === 'cuarta';
+    const had = streak?.steps;
     say(RESULTS[kind](s));
     if (streak) {
       streak = playStreak(streak, s);
+      if (streak.steps > had) say(`${RESULTS[kind](s)} Ganaste Pasos: camina en un tiro.`);
       prefs.streak = Math.max(streak.wins, prefs.streak);
     } else if (captured) prefs.tutorial = true;
     game.paid = captured;
@@ -365,6 +390,11 @@ function record(owned, kind, captured, target = game.target) {
     toastTime = 2.5;
     if (prefs.sound) sound('award');
   }
+}
+
+// Only once the coin has bounced: a stray second tap must not swallow the throw.
+function skip() {
+  if (state.phase === 'fly' && (table.shot.wall || table.shot.invalid)) state.skip = true;
 }
 
 function nextTurn() {
@@ -452,6 +482,7 @@ function frameCamera(jump) {
 
 // --- Zoom ------------------------------------------------------------------
 let view = { zoom: 1, x: 0, y: 0, pan: 0 };
+let looking = 0; // seconds a wheel or trackpad look lasts: it has no release
 function applyView() {
   const { clientWidth: w, clientHeight: h } = canvas;
   camera.setViewOffset(w, h, (view.x + view.pan) * w, view.y * h, w / view.zoom, h / view.zoom);
@@ -468,6 +499,15 @@ function zoomStep(factor) {
 }
 function pan(dx) {
   view = panBy(view, dx);
+  applyView();
+}
+// Moving the view is only for looking: once released it goes back to where the player throws from.
+function returnView(dt) {
+  looking = Math.max(0, looking - dt);
+  if (pinch || grab || looking) return;
+  const next = settle(view, calm.matches ? 1 : 1 - Math.exp(-dt * 9));
+  if (next === view) return;
+  view = next;
   applyView();
 }
 // A close or moved view would lose the flying coin. A wide view is kept.
@@ -575,6 +615,7 @@ function stride(dx, dz) {
   setup.from = walk(before, dx, dz, game.spot);
   moved(before);
   if (before.z !== setup.from.z) showDistance();
+  autoAim();
 }
 
 // First find your place, then throw: the feet stay still once a throw has begun.
@@ -611,6 +652,7 @@ document.addEventListener('keydown', e => {
 });
 
 function moveMark(x, y) {
+  chosen = true;
   if (Math.abs(x) > MARK.x + 0.05) say('El punto queda dentro de las rayas de la pared.');
   mark.x = clamp(x, -MARK.x, MARK.x);
   mark.y = clamp(y, MARK.minY, MARK.maxY);
@@ -621,6 +663,7 @@ function moveMark(x, y) {
 const fingers = new Map();
 let pinch = null;
 let grab = null; // right mouse button: move the view
+let tap = null; // a still finger during the flight skips; a pinch or a slide does not
 function readPinch() {
   const r = canvas.getBoundingClientRect();
   const [a, b] = [...fingers.values()];
@@ -638,6 +681,7 @@ const lift = (e) => {
 
 canvas.addEventListener('pointerdown', (e) => {
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  tap = state.phase === 'fly' && !e.button && fingers.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
   if (fingers.size === 2) {
     canvas.setPointerCapture(e.pointerId);
     if (drag) {
@@ -673,6 +717,7 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('pointermove', (e) => {
   if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (e.pointerId === tap?.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12) tap = null;
   if (pinch) {
     if (fingers.size !== 2) return;
     const next = readPinch();
@@ -695,6 +740,7 @@ canvas.addEventListener('pointermove', (e) => {
     setup.from = walk(drag.from, floor.x - drag.floor.x, floor.z - drag.floor.z, game.spot);
     moved(drag.from);
     showDistance();
+    autoAim();
   } else if (drag.kind === 'mark') {
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
@@ -720,6 +766,7 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (drag) return;
+  looking = 0.7;
   const r = canvas.getBoundingClientRect();
   const unit = e.deltaMode ? 33 : 1;
   // Shift and wheel, or a sideways trackpad move, shifts the view.
@@ -733,6 +780,8 @@ $('out').addEventListener('click', () => zoomStep(1 / 1.4));
 
 canvas.addEventListener('pointerup', (e) => {
   lift(e);
+  if (e.pointerId === tap?.id) skip();
+  tap = null;
   if (e.pointerId !== drag?.id) return;
   const { kind, trail, aim } = drag;
   drag = null;
@@ -747,6 +796,7 @@ canvas.addEventListener('pointerup', (e) => {
     const thrown = swipeThrow([...trail, end], canvas.clientHeight, () => wallPoint(e));
     if (!thrown) return say('Muy suave. Desliza más rápido hacia arriba.');
     if (thrown.mark) moveMark(thrown.mark.x, thrown.mark.y);
+    chosen = false; // a swipe aims anew every time
     state.power = thrown.power;
     throwCoin(velocity());
   }
@@ -766,6 +816,7 @@ function cancel() {
 }
 canvas.addEventListener('pointercancel', (e) => {
   lift(e);
+  tap = null;
   if (drag) cancel();
 });
 canvas.addEventListener('blur', () => {
@@ -782,6 +833,7 @@ function onKey(e) {
   if (!step && e.key !== ' ' && e.key !== 'Escape') return;
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
+  if (state.phase === 'fly' && e.key === ' ' && !e.repeat) return skip();
   if (bot) return;
   if (fixed() && step && (state.phase !== 'aim' || throwing())) return;
   if (step && !e.shiftKey && !fixed()) {
@@ -824,7 +876,7 @@ function pause(on) {
   walking.clear();
   last = 0;
   if (on && drag) cancel();
-  pinch = grab = null;
+  pinch = grab = tap = null;
   fingers.clear();
   for (const el of [canvas, $('prize')]) {
     for (const animation of el.getAnimations()) {
@@ -832,26 +884,40 @@ function pause(on) {
       else animation.play();
     }
   }
-  face($('pause'), on ? 'seguir' : 'pausa', on ? 'Seguir' : 'Pausa');
-  for (const el of document.querySelectorAll('main, footer, .zoom, #help, #sound')) el.inert = on || browsing();
+  for (const el of document.querySelectorAll('main, footer, header')) el.inert = on || browsing();
   if (!browsing() || changed) audio(!on && prefs.sound, false);
   if (!on && !browsing()) canvas.focus({ preventScroll: true });
 }
 $('pause').onpointerdown = e => e.preventDefault();
-$('pause').onclick = () => pause(!paused);
+$('pause').onclick = rest;
+function rest() {
+  pause(true);
+  $('rest').returnValue = '';
+  $('rest').showModal();
+}
+$('rest').onclose = () => {
+  if ($('rest').open) return; // reopened before this event arrived
+  pause(false);
+  ({ home: () => leave(), adjust, help })[$('rest').returnValue]?.();
+};
 document.addEventListener('keyup', e => {
   if (paused && e.key === ' ' && state.charging) cancel();
 });
 document.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !tuning() && game && !browsing() && !$('leave').open) pause(!paused);
+  if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !tuning() && game && !browsing() && !$('leave').open) {
+    if ($('rest').open) $('rest').close();
+    else rest();
+  }
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !browsing()) pause(true);
+  if (!document.hidden || browsing()) return;
+  if (document.querySelector('dialog[open]')) pause(true);
+  else rest();
 });
-$('help').onclick = () => {
+function help() {
   $('guide').showModal();
   pause(true);
-};
+}
 $('guide').onclose = () => { if (!document.hidden && !browsing()) pause(false); };
 // What another tab wins or chooses is known here at once, so this one never saves it away.
 window.addEventListener('storage', () => {
@@ -859,7 +925,7 @@ window.addEventListener('storage', () => {
   showSound();
   audio(prefs.sound && !paused && !document.hidden);
   setCoin(1, prefs.coin);
-  for (const input of document.getElementsByName('mode')) input.checked = input.value === prefs.control;
+  for (const input of modes) input.checked = input.value === prefs.control;
   // In the middle of a throw the new control waits for the next one: see reset.
   if (!lesson && state.mode !== prefs.control && state.phase === 'aim' && !drag && !state.charging && state.focus === null) {
     state.mode = prefs.control;
@@ -868,21 +934,27 @@ window.addEventListener('storage', () => {
   if (browsing() && $('challenges')) ui.index();
 });
 function showSound() {
-  face($('sound'), prefs.sound ? 'sonido' : 'silencio', 'Sonido');
-  $('sound').setAttribute('aria-pressed', prefs.sound);
+  soundFace($('sound'), prefs.sound);
+  $('vibration').textContent = prefs.vibrate ? 'Vibración activada' : 'Activar vibración';
 }
 showSound();
-face($('home'), 'inicio', 'Inicio');
 face($('pause'), 'pausa', 'Pausa');
-face($('help'), 'ayuda', 'Cómo se juega');
 $('sound').onclick = toggleSound;
+// Only offered where it can be felt: iPhones and computers do not vibrate from a page.
+$('vibration').hidden = !navigator.vibrate || !matchMedia('(pointer: coarse)').matches;
+$('vibration').onclick = () => {
+  prefs.vibrate = !prefs.vibrate;
+  showSound();
+  save(prefs);
+  vibrate(28);
+};
 document.addEventListener('click', e => {
   if (prefs.sound && !paused && e.target.closest('button, .cards label')) sound('tap');
 });
 function toggleSound() {
   prefs.sound = !prefs.sound;
   showSound();
-  audio(prefs.sound);
+  audio(prefs.sound && !paused);
   save(prefs);
 };
 for (const type of ['pointerdown', 'keydown']) {
@@ -900,7 +972,6 @@ function leave(then = () => {}) {
   $('leave').returnValue = '';
   $('leave').showModal();
 }
-$('home').onclick = () => leave();
 $('leave').onclose = () => {
   if ($('leave').returnValue === 'leave') {
     home();
@@ -908,11 +979,19 @@ $('leave').onclose = () => {
   } else pause(wasPaused || document.hidden);
 };
 // These keep the focus on the yard: losing it cancels a throw that is ready.
-for (const id of ['sound', 'in', 'out']) $(id).onmousedown = (e) => e.preventDefault();
+for (const id of ['in', 'out']) $(id).onmousedown = (e) => e.preventDefault();
+$('steps').onclick = () => {
+  streak = takeSteps(streak);
+  showBoard();
+  say(instruction());
+  canvas.focus();
+};
 $('again').onclick = () => { reset(false); canvas.focus(); };
 $('next').onclick = () => { tip = ''; start(); canvas.focus(); };
-for (const input of document.getElementsByName('mode')) {
+for (const input of modes) {
   input.checked = input.value === prefs.control;
+  // After a tap the keys go back to the yard; with the keyboard the choice keeps the focus.
+  input.addEventListener('click', (e) => { if (e.detail) canvas.focus({ preventScroll: true }); });
   input.addEventListener('change', () => {
     prefs.control = state.mode = input.value;
     save(prefs);
@@ -942,10 +1021,11 @@ $('defaults').addEventListener('click', () => {
   readSliders();
   if (state.phase === 'done' && !state.hold) reset(false);
 });
-$('adjust').onclick = () => {
+function adjust() {
   walking.clear();
   $('settings').showModal();
-};
+}
+$('settings').onclose = () => { if (paused && !document.hidden) pause(false); };
 readSliders();
 
 // --- Loop ------------------------------------------------------------------
@@ -998,10 +1078,11 @@ function clearEffects() {
   updateEffects(1, true);
 }
 
+const vibrate = (ms) => { if (prefs.vibrate) navigator.vibrate?.(ms); };
 function cheer() {
   const p = table.rival.now.p;
   celebrate(p, !!game.winner || !!run?.won || table.shot.touch);
-  if (prefs.sound && !bot) navigator.vibrate?.(28);
+  if (!bot) vibrate(28);
   if (calm.matches) return;
   const r = canvas.getBoundingClientRect();
   point.copy(p).project(camera);
@@ -1031,6 +1112,11 @@ function playback(dt) {
 let last = 0;
 let debt = 0;
 const heard = () => ({ player: state.shooter, pan: clamp((table.coin.now.p.x - setup.from.x) / 3, -0.7, 0.7) });
+function hit(speed) {
+  clash(point.addVectors(table.coin.now.p, table.rival.now.p).multiplyScalar(0.5), calm.matches);
+  vibrate(18);
+  if (prefs.sound) sound('touch', speed, heard());
+}
 function step() {
   if (table.shot.done) return table.step();
   const { wall, touch } = table.shot;
@@ -1042,10 +1128,7 @@ function step() {
     puff(table.coin.now.p, 'wall', speed);
     if (prefs.sound) sound('wall', speed, heard());
   }
-  if (prefs.sound && !touch && table.shot.touch) {
-    sound('touch', speed, heard());
-    navigator.vibrate?.(12);
-  }
+  if (!touch && table.shot.touch) hit(speed);
   if (v.y < -0.15 && table.coin.body.linvel().y >= 0 && table.coin.now.p.y < 0.02) puff(table.coin.now.p, 'floor', -v.y);
   if (prefs.sound && table.shot.wall && wall && table.coin.now.p.y < 0.02) {
     const knock = jolt(v, w, table.coin.body);
@@ -1071,6 +1154,7 @@ function frame(now) {
     return;
   }
   if (toastTime && !(toastTime = Math.max(0, toastTime - dt))) $('toast').textContent = '';
+  returnView(dt);
   if (bot && state.phase === 'aim') animateRival(dt);
   if (walking.size) {
     let dx = 0, dz = 0;
@@ -1085,7 +1169,14 @@ function frame(now) {
   drawFocus();
   if (state.charging) state.power = Math.min(1, state.power + dt / 1.5);
   if (state.phase === 'fly') {
-    debt += playback(dt);
+    if (state.skip) {
+      // A few milliseconds per frame: a slow phone speeds the coin up instead of freezing.
+      const end = performance.now() + 8;
+      const { touch } = table.shot;
+      finish(table, () => performance.now() > end);
+      if (!touch && table.shot.touch) hit(2);
+      debt = 0;
+    } else debt += playback(dt);
     while (debt >= 1 / table.hz) {
       step();
       debt -= 1 / table.hz;
@@ -1110,7 +1201,8 @@ function frame(now) {
   }
 
   const aiming = state.phase === 'aim';
-  feet.visible = aiming && !fixed();
+  feet.visible = aiming;
+  feet.children[0].material.opacity = fixed() ? 0.55 : 1; // fainter when they cannot be dragged
   pointer.visible = aiming && Boolean(table.rival);
   if (pointer.visible) pointer.position.set(target.position.x, 0, target.position.z);
   feet.position.x = setup.from.x;
@@ -1151,7 +1243,7 @@ try {
   await initPhysics();
   renderer = buildScene(canvas);
   new ResizeObserver(resize).observe(canvas);
-  $('home').disabled = $('pause').disabled = false;
+  $('pause').disabled = false;
   home();
   requestAnimationFrame((now) => {
     last = now;

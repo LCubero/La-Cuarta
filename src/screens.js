@@ -19,6 +19,11 @@ export function face(el, icon, label) {
   el.title = label;
   el.setAttribute('aria-label', label);
 }
+export function soundFace(el, on) {
+  el.innerHTML = ICONS[on ? 'sonido' : 'silencio'];
+  el.append(on ? 'Sonido activado' : 'Activar sonido');
+  el.dataset.on = on; // the words already say the state: a pressed state would say it twice
+}
 function image(parent, src, alt = '') {
   const img = add(parent, 'img');
   Object.assign(img, { src, alt });
@@ -182,13 +187,8 @@ export function screens(prefs, start, home, toggleSound, leave) {
     tile('collection', 'coleccion', 'Colección', unlocked(prefs).length + ' / ' + COINS.length, collection);
     tile('awards', 'logros', 'Logros', prefs.awards.length + ' / ' + AWARDS.length, awards);
     tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
-    const sound = button(choices, '', () => { toggleSound(); refresh(); }, 'menu-sound');
-    function refresh() {
-      sound.innerHTML = ICONS[prefs.sound ? 'sonido' : 'silencio'];
-      sound.append(prefs.sound ? 'Sonido activado' : 'Activar sonido');
-      sound.setAttribute('aria-pressed', prefs.sound);
-    }
-    refresh();
+    const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
+    soundFace(sound, prefs.sound);
     main.focus({ preventScroll: true });
   }
   function collection() {

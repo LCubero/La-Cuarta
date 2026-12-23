@@ -81,9 +81,8 @@ const dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1),
 dust.frustumCulled = false;
 dust.visible = false;
 scene.add(dust);
-const grains = Array.from({ length: count }, () => ({
-  position: new THREE.Vector3(), velocity: new THREE.Vector3(), life: 0,
-}));
+const grain = () => ({ position: new THREE.Vector3(), velocity: new THREE.Vector3(), life: 0 });
+const grains = Array.from({ length: count }, grain);
 const matrix = new THREE.Matrix4();
 let next = 0;
 
@@ -101,6 +100,61 @@ export function puff(point, surface, speed) {
     grain.velocity.set(Math.random() - 0.5, surface === 'wall' ? side : out, surface === 'wall' ? out : side)
       .multiplyScalar(0.48 + strength);
   }
+}
+
+// The moment to look forward to: a flash, a wave on the floor and golden glints where the coins meet.
+const flash = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: paint(256, (g) => {
+    g.translate(128, 128);
+    const glow = g.createRadialGradient(0, 0, 0, 0, 0, 120);
+    glow.addColorStop(0, '#fffdf0');
+    glow.addColorStop(0.25, '#ffe58ae6');
+    glow.addColorStop(1, '#ffb93800');
+    g.fillStyle = glow;
+    for (let i = 0; i < 8; i++) {
+      g.rotate(Math.PI / 4);
+      const long = i % 2 ? 70 : 122;
+      g.fill(new Path2D(`M-13 0 L0 -${long} L13 0 L0 13 Z`));
+    }
+  }),
+  transparent: true, depthTest: false, depthWrite: false,
+}));
+flash.renderOrder = 4;
+const wave = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 48),
+  new THREE.MeshBasicMaterial({ color: '#fff0b8', transparent: true, depthWrite: false }));
+wave.rotation.x = -Math.PI / 2;
+const glints = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),
+  new THREE.MeshBasicMaterial({ color: '#ffd75e' }), 18);
+glints.frustumCulled = false;
+const shards = Array.from({ length: 18 }, grain);
+scene.add(flash, wave, glints);
+const CLASH_S = 0.5;
+let clashed = CLASH_S;
+
+/** point: where the two coins meet. calm: only the flash, without movement. */
+export function clash(point, calm) {
+  clashed = 0;
+  flash.position.set(point.x, point.y + 0.01, point.z);
+  wave.position.set(point.x, 0.0018, point.z);
+  for (const [i, shard] of shards.entries()) {
+    const angle = (i / shards.length) * 2 * Math.PI + Math.random() * 0.3;
+    const out = 0.25 + Math.random() * 0.45;
+    shard.life = calm ? 0 : 0.28 + Math.random() * 0.22;
+    shard.position.copy(flash.position);
+    shard.velocity.set(Math.cos(angle) * out, 0.5 + Math.random() * 0.7, Math.sin(angle) * out);
+  }
+}
+
+function drawClash(dt, calm) {
+  clashed = Math.min(CLASH_S, clashed + dt);
+  const t = clashed / CLASH_S;
+  flash.visible = t < 1;
+  wave.visible = t < 1 && !calm;
+  flash.scale.setScalar(calm ? 0.3 : 0.1 + 0.14 * Math.sin(Math.PI * Math.min(1, t * 1.6 + 0.2)));
+  flash.material.opacity = (1 - t) ** 1.5;
+  wave.scale.setScalar(0.02 + 0.17 * (1 - (1 - t) ** 3));
+  wave.material.opacity = 0.9 * (1 - t);
+  drawGrains(shards, glints, dt, calm, 0.012);
 }
 
 const ruler = new THREE.Group();
@@ -235,16 +289,21 @@ export function updateEffects(dt, calm) {
     tag.scale.set(width, width * 112 / 512, 1);
   }
 
+  drawClash(dt, calm);
+  drawGrains(grains, dust, dt, calm, 0.04);
+}
+
+function drawGrains(list, mesh, dt, calm, size) {
   let active = 0;
-  for (const grain of grains) {
+  for (const grain of list) {
     grain.life = calm ? 0 : grain.life - dt;
     if (grain.life <= 0) continue;
     grain.velocity.y -= 3.5 * dt;
     grain.position.addScaledVector(grain.velocity, dt);
-    const r = grain.life * 0.04;
-    dust.setMatrixAt(active++, matrix.makeScale(r, r, r).setPosition(grain.position));
+    const r = grain.life * size;
+    mesh.setMatrixAt(active++, matrix.makeScale(r, r, r).setPosition(grain.position));
   }
-  dust.count = active;
-  dust.visible = active > 0;
-  if (active) dust.instanceMatrix.needsUpdate = true;
+  mesh.count = active;
+  mesh.visible = active > 0;
+  if (active) mesh.instanceMatrix.needsUpdate = true;
 }

@@ -119,13 +119,18 @@ export function createTable(rivalPose, { yard = 'barrio', obstacles = [] } = {})
   };
 }
 
+/** Runs the throw to its end with the same steps, so skipping never changes the outcome. */
+export function finish(table, late = () => false) {
+  while (!table.shot.done && !late()) table.step();
+}
+
 /** The virtual partner leaves its coin with a real shot of the same physics. */
 export function rivalShot(random, options) {
   for (let i = 0; i < 60; i++) {
     const table = createTable(null, options);
     const { tilt, spin } = launch(random(), random);
     table.throwCoin(aimedVelocity({ x: random() * 0.7 - 0.35, y: 0.2 + random() * 0.7 }, random() * 0.6), FROM, tilt, spin);
-    while (!table.shot.done) table.step();
+    finish(table);
     const { shot, coin } = table;
     table.free();
     const { p } = coin.now;

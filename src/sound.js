@@ -5,6 +5,7 @@ import { COIN } from './shot.js';
 const COINS = [7800, 8500]; // copper and silver, a little apart so each player is recognisable
 // Free round plate: ratio to the first mode, loudness, seconds to fade.
 const MODES = [[1, 1, 0.22], [1.73, 0.6, 0.13], [2.33, 0.35, 0.08]];
+const CLINK = [[0.31, 0.07, 0.5], [0.46, 0.06, 0.65], [0.68, 0.045, 0.45]]; // ratio, loudness, seconds
 const MARIMBA = [[1, 1, 0.9], [4, 0.28, 0.22], [10, 0.07, 0.07]]; // tuned bars: 1 : 4 : 10
 const TUNES = {
   tap: [[0, 660]],
@@ -130,10 +131,15 @@ export function play(ctx, out, kind, speed, { player = 1, pan = 0 } = {}, start 
   } else {
     // The sound to look forward to: brighter, longer and never faint.
     const clear = Math.max(0.7, force);
-    knock(ctx, side, 4200, 0.7, 2.4 * clear, 0.012, start);
-    for (const hz of COINS) {
-      tone(ctx, side, hz * 0.42, 0.07 * clear, 0.09, start);
-      coin(ctx, side, hz, clear * 1.8, 1.9, start);
+    tone(ctx, side, 620, 0.16 * clear, 0.05, start); // the weight of the blow
+    // Two coins never part cleanly: they chatter, each time softer.
+    for (const [at, level] of [[0, 1], [0.052, 0.5], [0.088, 0.25]]) {
+      knock(ctx, side, 4200, 0.7, 2.6 * clear * level, 0.012, start + at);
+      for (const hz of COINS) {
+        // A phone speaker loses the real 8 kHz ring: these lower partials carry it.
+        for (const [ratio, loud, fade] of CLINK) tone(ctx, side, hz * ratio, loud * clear * level, fade, start + at);
+        coin(ctx, side, hz, clear * 1.5 * level, 2.2, start + at);
+      }
     }
   }
 }

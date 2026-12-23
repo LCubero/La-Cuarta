@@ -25,9 +25,9 @@ function level(id, name, hint, coins, throws, place = null, obstacles = [], need
 }
 
 export const LEVELS = [
-  level('barrio-1', 'De frente', 'Marca la pared, jala la moneda hacia abajo y suelta.', [point(0, 0.4)], 6),
+  level('barrio-1', 'De frente', 'Jala la moneda hacia abajo y suelta.', [point(0, 0.4)], 6),
   level('barrio-2', 'En la acera', 'Jala un poquito más que antes.', [point(0, 0.48)], 6),
-  level('barrio-3', 'A un lado', 'Marca a la izquierda: la moneda sigue hacia ese lado.', [point(-0.5, 0.5)], 6, point(0, 2.5)),
+  level('barrio-3', 'A un lado', 'Jala y suelta: el punto de la pared ya señala la dirección.', [point(-0.5, 0.5)], 6, point(0, 2.5)),
   level('barrio-4', 'De esquina', 'Desde aquí, apunta un poco a la derecha.', [point(0.2, 0.75)], 5, point(-0.65, 2.5)),
   level('barrio-5', 'Ida y vuelta', 'Primero a la izquierda, luego a la derecha.', [point(-0.4, 0.45), point(0.4, 0.6)], 9, point(0, 2.5)),
 

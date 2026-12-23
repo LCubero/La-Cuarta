@@ -49,13 +49,19 @@ h1 {
 
 
 
+/* One frame around both choices: it reads as a single switch. */
 .modes {
+  flex: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  min-width: 0;
+  gap: 2px;
+  min-width: max-content;
+  max-width: 400px;
   padding: 0;
   border: 0;
+  border-radius: 10px;
+  background: #0b211e;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .modes legend {
@@ -95,9 +101,21 @@ button {
   text-align: center;
 }
 
-.modes input:checked + span,
-#next:enabled,
-#sound[aria-pressed="true"] {
+.modes span {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+.modes input:checked + span {
+  border-color: var(--accent);
+  background: #28544d;
+  color: var(--text);
+}
+.modes input:disabled { cursor: default; }
+.modes input:disabled + span { color: #a6bfb4; }
+.modes input:checked:disabled + span { border-color: #4b7367; background: #194139; }
+
+#next:enabled {
   border-color: var(--accent);
   background: var(--accent);
   color: #102d29;
@@ -115,6 +133,7 @@ canvas:focus-visible {
 
 button {
   cursor: pointer;
+  overflow-wrap: break-word;
 }
 
 button:disabled {
@@ -144,7 +163,7 @@ canvas {
 
 #walk {
   display: grid;
-  grid-template-columns: repeat(4, minmax(44px, 1fr)) 6em;
+  grid-template-columns: repeat(4, minmax(44px, 1fr)) minmax(min-content, 6em);
   align-items: center;
   gap: 5px;
   text-align: center;
@@ -288,24 +307,18 @@ canvas {
 [hidden] { display: none !important; }
 
 header {
-  grid-template-columns: auto 1fr auto auto;
-  grid-template-areas: "game board zoom tools";
-  max-width: 1140px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  max-width: 960px;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
   padding-block: 8px;
 }
 
-h1 { grid-area: name; color: #f5be69; }
-#home { grid-area: game; }
-.tools { grid-area: tools; }
-.zoom { grid-area: zoom; }
-.tools, .actions { display: flex; gap: 8px; }
+h1 { color: #f5be69; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } /* wraps only with very large text */
 .actions button { flex: 1; }
 #board {
-  grid-area: board;
   display: grid;
-  justify-content: center;
   font-variant-numeric: tabular-nums;
 }
 
@@ -313,7 +326,6 @@ h1 { grid-area: name; color: #f5be69; }
 #turn.silver { color: #d1e6ff; }
 #score { color: var(--muted); }
 body:not(.browsing) main[inert] { opacity: 0.45; }
-#pause { background: #743b30; border-color: #e5a991; }
 
 @media (min-width: 900px) and (min-height: 601px) {
   footer {
@@ -321,7 +333,7 @@ body:not(.browsing) main[inert] { opacity: 0.45; }
     grid-template-columns: 1fr 1fr;
     align-items: center;
   }
-  .message { grid-column: 1 / -1; height: 1.3em; text-align: center; }
+  .message { grid-column: 1 / -1; height: 1.3em; }
 }
 .message {
   font-weight: 600;
@@ -349,15 +361,14 @@ dialog > * + * { margin-top: 14px; }
 .tune output { color: var(--accent); float: right; }
 
 @media (orientation: landscape) and (max-height: 600px) {
-  body { grid-template: auto 1fr / minmax(0, 1fr) clamp(300px, 40vw, 360px); }
+  body { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) clamp(300px, 40vw, 360px); }
   main { grid-area: 1 / 1 / 3 / 2; }
-  footer { align-content: end; padding-top: 0; }
+  footer { align-content: safe end; padding-top: 0; overflow-y: auto; } /* scrolls only with very large text */
 }
 
 @media (max-width: 480px), (orientation: landscape) and (max-height: 600px) {
   :root { --gap: 8px; font-size: 14px; }
   header, footer { padding-inline: 8px; }
-  .zoom, .actions, .tools { gap: 5px; }
   h1 { font-size: 1rem; }
   button, .modes span { padding: 3px; }
 }
@@ -367,36 +378,13 @@ dialog > * + * { margin-top: 14px; }
 
 }
 
-@media (max-width: 1040px), (orientation: landscape) and (max-height: 600px) {
-  header {
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "game tools" "board zoom";
-    gap: 8px 14px;
-  }
-
-  #board { justify-content: start; }
-  .zoom button { flex: 1; }
-}
-
 @media (max-width: 540px), (orientation: landscape) and (max-height: 600px) {
-  header {
-    grid-template-columns: 1fr auto;
-    gap: 6px 9px;
-    padding-block: 6px;
-  }
-  #game, .tools, .zoom { gap: 4px; }
-  #game span, .tools button { padding-inline: 2px; }
-  .tools button { flex: none; }
-  .tools button { min-width: 44px; }
-  .zoom { justify-self: end; }
   #score { font-size: 0.94rem; }
   :is(button, .modes input):focus-visible, .modes input:focus-visible + span {
     outline-offset: -3px;
     outline-width: 2px;
   }
-  .modes input:checked:focus-visible + span, #next:focus-visible, #sound[aria-pressed="true"]:focus-visible {
-    outline-color: #652f1e;
-  }
+  #next:focus-visible, .primary:focus-visible { outline-color: #652f1e; }
 }
 
 #menu {
@@ -427,14 +415,14 @@ dialog > * + * { margin-top: 14px; }
 #choices { margin-top: 16px; display: grid; gap: 10px; }
 #choices > button { font-size: 1.13rem; min-height: 50px; padding-inline: 16px; }
 #choices button span { font-size: 0.94rem; white-space: nowrap; }
-#play, #continue, .primary, #menu-sound[aria-pressed=true] {
+#play, #continue, .primary, #menu-sound[data-on=true] {
   background: var(--accent);
   color: var(--bg);
   border-color: var(--accent);
   outline-color: #743b30;
 }
 #choices button:focus-visible { outline-offset: -5px; }
-#choices :is(.primary, #play, #menu-sound[aria-pressed=true]):focus-visible { outline-color: #743b30; }
+#choices :is(.primary, #play, #menu-sound[data-on=true]):focus-visible { outline-color: #743b30; }
 #choices h2 { font-size: 1.1rem; }
 #choices ul, #choices ol {
   display: grid;
@@ -467,6 +455,7 @@ li.own { outline: 1px solid var(--accent); }
 .cards label { position: relative; display: grid; cursor: pointer; }
 .cards input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .cards label > span { display: grid; align-content: start; gap: 4px; padding: 9px; border: 2px solid #3d665c; border-radius: 14px; background: #194139; }
+.cards.length label > span { min-height: 44px; align-content: center; }
 .cards small { color: var(--muted); font-size: 0.875rem; line-height: 1.3; }
 .cards input:checked + span { border-color: var(--accent); background: #24524a; }
 .cards input:checked + span b::after { content: ' ✓'; color: var(--accent); }
@@ -480,12 +469,12 @@ li.own { outline: 1px solid var(--accent); }
 .map li b { font-size: 1.15rem; line-height: 1.1; }
 #choices .map li span { font-size: 0.8125rem; letter-spacing: -0.5px; }
 .map li svg { display: block; width: 17px; }
-.tools button, #home { display: grid; place-items: center; }
-.tools button svg, #home svg { display: block; width: 24px; height: 24px; }
-#adjust { display: flex; align-items: center; justify-content: center; gap: 8px; }
-#adjust svg { width: 20px; height: 20px; }
+#pause { width: 44px; padding: 0; }
+#pause svg, #sound svg { display: block; width: 24px; height: 24px; }
+.stack { display: grid; gap: 8px; }
+#sound { display: flex; align-items: center; justify-content: center; gap: 8px; }
+#rest { width: min(320px, 92vw); }
 #choices strong { display: block; line-height: 1.6; }
-#sound, #pause { min-width: 60px; }
 #choices strong, .stars, #toast { color: var(--accent); }
 .stars { font-size: 2rem; }
 /* At the top of the wall: the result of the throw stays readable below. */
@@ -511,18 +500,11 @@ li.own { outline: 1px solid var(--accent); }
 @media (orientation: landscape) and (max-height: 600px) {
   #toast { top: auto; bottom: 8px; }
 }
-.message { overflow: auto; }
+.message { overflow: auto; align-content: safe center; text-align: center; }
 footer:not(:has(#walk:not([hidden]))) .actions { grid-column: 1 / -1; }
 #goal { font-size: .9rem; }
 #board { line-height: 1.24; }
 @media (max-width: 540px), (orientation: landscape) and (max-height: 600px) {
-  header {
-    grid-template-columns: minmax(0, 1fr) 96px;
-    grid-template-areas: "game game" "board zoom";
-  }
-  .tools { grid-area: game; justify-self: end; }
-  #board { min-height: 44px; align-content: center; }
-  #home { justify-self: start; padding-inline: 12px; }
   .message { height: 3.9em; }
 }
 @media (orientation: landscape) and (max-height: 600px) {
@@ -533,13 +515,14 @@ footer:not(:has(#walk:not([hidden]))) .actions { grid-column: 1 / -1; }
   #title:has(+ [hidden]) { font-size: 1.6rem; }
 }
 
-.panel:has(.home) { width: min(100%, 470px); background: #102d29fa; }
+.panel:has(.home) { width: min(100%, max(470px, 29.4rem)); background: #102d29fa; }
 #title:has(+ [hidden]) { font-size: clamp(2rem,6vw,2.8rem); letter-spacing: -.04em; }
 #choices.home { grid-template-columns: repeat(2,minmax(0,1fr)); }
-#choices.home button { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; padding: 10px; text-align: left; justify-items: start; line-height: 1.25; }
+#choices.home button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; padding: 10px; text-align: left; justify-items: start; line-height: 1.25; }
 .home svg, .home img { grid-row: 1 / 3; width: 38px; height: 38px; }
 .home img { width: 68px; height: 68px; filter: drop-shadow(0 3px 3px #60330f55); }
 #choices.home button span { white-space: normal; font-weight: 500; }
+#choices.home button > * { min-width: 0; max-width: 100%; }
 .home > :is(#launch,#menu-sound) { grid-column: 1 / -1; }
 #choices #launch { font-size: 1.45rem; padding: 9px 16px; gap: 0 16px; }
 #launch span { align-self: start; }
@@ -556,7 +539,7 @@ footer:not(:has(#walk:not([hidden]))) .actions { grid-column: 1 / -1; }
 #greeting svg { width: 34px; height: 34px; }
 #hint { position: absolute; pointer-events: none; border-radius: 20px; padding: 5px 8px; background: var(--bg); font-weight: bold; color: var(--accent); }
 #prize { position: fixed; left: -18px; top: -18px; width: 36px; pointer-events: none; opacity: 0; }
-summary { color: var(--accent); font-weight: bold; cursor: pointer; padding-block: 8px; }
+summary { color: var(--accent); font-weight: bold; cursor: pointer; padding-block: 8px; min-height: 44px; line-height: 28px; }
 details p { margin-top: 6px; }
 #board { min-height: 3.75em; align-content: center; }
 @media (max-width: 480px), (max-height: 600px) {
@@ -576,5 +559,16 @@ details p { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   button, .cards span { transition: background-color 180ms, border-color 180ms; }
-  button:enabled:hover:not(.primary,#play,#continue,#next,[aria-pressed=true]) { background-color: #28594d; }
+  button:enabled:hover:not(.primary,#play,#continue,#next,[aria-pressed=true],[data-on=true]) { background-color: #28594d; }
+}
+/* Too narrow for the score beside the buttons: it takes its own row. */
+@media (max-width: 374px), (orientation: landscape) and (max-height: 600px) {
+  header { grid-template-columns: 1fr auto; }
+  .zoom { justify-self: start; }
+  #board { grid-row: 2; grid-column: 1 / -1; min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #rest { width: min(440px, 92vw); }
+  .stack, .tune { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .stack .primary, .stack:has(#vibration:not([hidden])) #home { grid-column: 1 / -1; }
 }

@@ -10,12 +10,6 @@
   </head>
   <body>
     <header>
-      <button id="home" disabled>Inicio</button>
-      <div class="tools">
-        <button id="sound" aria-pressed="false">Sonido</button>
-        <button id="pause" disabled>Pausa</button>
-        <button id="help" aria-label="Cómo se juega" aria-haspopup="dialog"></button>
-      </div>
       <div id="board">
         <strong id="turn" aria-live="polite">Tu turno</strong>
         <span id="score"></span>
@@ -25,6 +19,7 @@
         <button id="out" type="button" aria-label="Alejar">−</button>
         <button id="in" type="button" aria-label="Acercar">+</button>
       </div>
+      <button id="pause" aria-haspopup="dialog" disabled>Pausa</button>
     </header>
 
     <main>
@@ -49,7 +44,12 @@
       </div>
       <div class="actions">
         <button id="skip" hidden>Saltar tutorial</button>
-        <button id="adjust" type="button" aria-haspopup="dialog">Ajustar</button>
+        <fieldset class="modes" id="modes">
+          <legend>Control</legend>
+          <label><input type="radio" name="mode" value="aim" checked /><span>Jalar</span></label>
+          <label><input type="radio" name="mode" value="flick" /><span>Deslizar</span></label>
+        </fieldset>
+        <button id="steps" type="button" hidden></button>
         <button id="again" type="button" disabled>Repetir</button>
         <button id="next" type="button" disabled>Nueva</button>
       </div>
@@ -68,15 +68,22 @@
         <button value="stay">Seguir</button><button value="leave">Salir</button>
       </form>
     </dialog>
-    <dialog id="settings" aria-label="Ajustar">
-      <fieldset class="modes">
-        <legend>Control</legend>
-        <label><input type="radio" name="mode" value="aim" checked /><span>A · Marcar y jalar</span></label>
-        <label><input type="radio" name="mode" value="flick" /><span>B · Deslizar</span></label>
-      </fieldset>
+    <dialog id="rest" aria-labelledby="rest-title">
+      <h2 id="rest-title">Pausa</h2>
+      <form method="dialog" class="stack">
+        <button value="" class="primary" autofocus>Seguir</button>
+        <button id="sound" type="button">Sonido</button>
+        <button id="vibration" type="button" hidden></button>
+        <button id="adjust" value="adjust">Ajustar tiro</button>
+        <button id="help" value="help">Cómo se juega</button>
+        <button id="home" value="home">Salir al inicio</button>
+      </form>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Ajustar tiro</h2>
       <div class="tune" id="tune">
-      <label id="row-hand"><span>Altura <output id="out-hand"></output></span><input id="hand" type="range" min="0.5" max="1.5" step="0.05" value="1" /></label>
-      <label id="row-tilt"><span>Inclinación <output id="out-tilt"></output></span><input id="tilt" type="range" min="-90" max="90" step="5" value="0" /></label>
+      <label id="row-hand"><span>Altura <output id="out-hand"></output></span><input id="hand" aria-label="Altura" type="range" min="0.5" max="1.5" step="0.05" value="1" /></label>
+      <label id="row-tilt"><span>Inclinación <output id="out-tilt"></output></span><input id="tilt" aria-label="Inclinación" type="range" min="-90" max="90" step="5" value="0" /></label>
       </div>
       <button id="defaults">Reiniciar ajustes</button>
       <form method="dialog"><button>Listo</button></form>
@@ -86,17 +93,19 @@
       <p>Pega primero en la pared. Toca la otra moneda (2 puntos) o queda a 20 cm o menos de su borde (1 punto).</p>
       <button id="learn">Jugar el tutorial</button>
       <details open><summary>Cómo tirar</summary>
-        <p>En Retos y el reto del día tiras desde un lugar fijo. En los demás modos, usa las flechas o arrastra las huellas. La flecha amarilla señala tu objetivo.</p>
-        <p><b>A:</b> marca entre las rayas de la pared. Jala la moneda o el piso hacia abajo y suelta. Si aparece un aro, espera el verde. Sube para cancelar.</p>
-        <p><b>B:</b> en Ajustar elige Deslizar. Empuja la moneda hacia la pared. Más rapidez da más fuerza.</p>
+        <p>En Retos, Racha y el reto del día tiras desde un lugar fijo. En Práctica y Duelo, usa las flechas o arrastra las huellas. La flecha amarilla señala tu objetivo.</p>
+        <p>Elige el control debajo del patio.</p>
+        <p><b>Jalar:</b> jala la moneda o el piso hacia abajo y suelta. El punto de la pared ya apunta a la moneda; tócala para moverlo. Si aparece un aro, espera el verde. Sube para cancelar.</p>
+        <p><b>Deslizar:</b> empuja la moneda hacia la pared. Más rapidez da más fuerza.</p>
+        <p>¿Se fue rodando? Después del rebote, toca el patio o pulsa espacio para adelantar.</p>
       </details>
       <details><summary>Teclado y vista</summary>
-        <p>Camina con flechas o WASD. Con Mayús, apunta. En los retos, apunta sin Mayús. Mantén espacio y suelta. Si aparece el aro, pulsa espacio al cerrar. Esc cancela y P pausa.</p>
-        <p>Acerca con dos dedos, rueda o + y −. Mueve con dos dedos, botón derecho o Mayús + rueda.</p>
+        <p>Camina con flechas o WASD. Con Mayús, apunta. Con lugar fijo, apunta sin Mayús. Mantén espacio y suelta. Si aparece el aro, pulsa espacio al cerrar. Esc cancela y P pausa.</p>
+        <p>Acerca con dos dedos, rueda o + y −. Mueve con dos dedos, botón derecho o Mayús + rueda; al soltar, la vista vuelve.</p>
       </details>
       <details><summary>Retos, Racha y Práctica</summary>
         <p>Gana todas las monedas con pocos tiros para sumar estrellas. El reto del día cambia a medianoche.</p>
-        <p>En Racha tienes tres vidas. Cada cinco monedas recuperas una. En Práctica repite sin límite: solo puntúas una vez por moneda.</p>
+        <p>En Racha tienes tres vidas. Cada cinco monedas recuperas una y ganas Pasos: úsalo para caminar en un tiro. En Práctica repite sin límite: solo puntúas una vez por moneda.</p>
       </details>
       <details><summary>Duelo y puntos extra</summary>
         <p>Gana quien llegue a 5 o 10. Tras el sorteo, alternen la apertura. Quien abre fija la distancia. Cada uno elige su lado.</p>

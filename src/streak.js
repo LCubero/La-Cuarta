@@ -2,28 +2,32 @@
 import { judge } from './shot.js';
 
 const LIVES = 3;
-export const BONUS = 5; // every so many coins give a life back
+export const BONUS = 5; // every so many coins give a life back and one use of Pasos
 
-export const startStreak = () => ({ lives: LIVES, wins: 0, over: false });
+export const startStreak = () => ({ lives: LIVES, wins: 0, over: false, steps: 0, walking: false });
 
 export function playStreak(s, shot) {
   const kind = judge(shot);
   if (s.over || kind === 'repeat' || kind === 'timeout') return s;
   if (kind === 'touch' || kind === 'cuarta') {
     const wins = s.wins + 1;
-    return { ...s, wins, lives: Math.min(LIVES, s.lives + Number(wins % BONUS === 0)) };
+    const extra = Number(wins % BONUS === 0);
+    return { ...s, wins, lives: Math.min(LIVES, s.lives + extra), steps: s.steps + extra, walking: false };
   }
   const lives = s.lives - 1;
-  return { ...s, lives, over: lives === 0 };
+  return { ...s, lives, over: lives === 0, walking: false };
 }
+
+/** Spends one use of Pasos: the feet are free until the next throw that counts. */
+export const takeSteps = (s) => (s.steps && !s.walking && !s.over ? { ...s, steps: s.steps - 1, walking: true } : s);
 
 const crate = (x, z) => ({ kind: 'cajon', x, z, w: 0.4, h: 0.42, d: 0.36 });
 const bench = { kind: 'banco', x: 0, z: 0.45, w: 1, h: 0.45, d: 0.32 };
 
-/** Where the next coin waits. The lane in front of the coin is always free, so walking there makes it winnable. */
+/** Where the next coin waits. Every coin can be won from the fixed place, with or without walking. */
 export function streakTurn(n, random) {
   const z = Math.min(0.95, 0.12 + 0.024 * n + 0.05 * random());
-  // From the second coin on it waits to one side: walk there, or aim there.
+  // From the second coin on it waits to one side.
   const reach = Math.min(1.1, 0.12 + 0.1 * n);
   const side = random() < 0.5 ? -1 : 1;
   let x = n ? side * reach * (0.5 + 0.5 * random()) : 0;

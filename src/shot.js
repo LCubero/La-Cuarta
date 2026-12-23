@@ -18,6 +18,15 @@ export function aimedVelocity(mark, power, from = FROM) {
   return { x: (mark.x - from.x) / t, y: (mark.y - from.y) / t + 0.5 * G * t, z: -depth / t };
 }
 
+/**
+ * A wall point from which pulling alone can win. Sideways: in and out at the same angle.
+ * Height: measured with the real physics; a coin close to the wall needs a low hit.
+ */
+export const autoMark = (from, target) => ({
+  x: clamp(from.x + ((target.x - from.x) * from.z) / (from.z + target.z), -MARK.x, MARK.x),
+  y: Math.min(0.6, 0.15 + 0.85 * target.z),
+});
+
 export const arcPoint = (vel, t, from = FROM) => ({
   x: from.x + vel.x * t,
   y: from.y + vel.y * t - 0.5 * G * t * t,
@@ -44,6 +53,15 @@ export function panBy(view, dx) {
   const target = view.x + view.pan + dx;
   const x = view.zoom < 1 ? spare / 2 : clamp(target, 0, spare);
   return { ...view, x, pan: clamp(target - x, -0.8, 0.8) };
+}
+
+/** One step (0 to 1) back to the centred view. A deliberate close or wide view keeps its zoom. */
+export function settle(view, k) {
+  const near = view.zoom > 1 && view.zoom < 1.15; // two fingers never move without a little zoom
+  if (!view.pan && !near) return view;
+  const ease = (v, to = 0) => (Math.abs(v - to) * (1 - k) < 0.002 ? to : v + (to - v) * k);
+  const next = { ...view, pan: ease(view.pan) };
+  return near ? { ...next, zoom: ease(view.zoom, 1), x: ease(view.x), y: ease(view.y) } : next;
 }
 
 /** Pull length as a fraction of the play area height. Short or upward pulls cancel. */

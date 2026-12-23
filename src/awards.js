@@ -11,7 +11,7 @@ export const AWARDS = [
   { id: 'tight', name: 'Apenas cabe', text: 'Gana por una cuarta de 18 a 20 cm.' },
   { id: 'close', name: 'A un pelito', text: 'Gana sin tocar y a 2 cm o menos.' },
   { id: 'ten', name: 'Dos manos', text: 'Gana diez monedas.' },
-  { id: 'flick', name: 'Buen impulso', text: 'Gana con el control B.' },
+  { id: 'flick', name: 'Buen impulso', text: 'Gana con el control Deslizar.' },
   { id: 'yard', name: 'Patio completo', text: 'Supera los cinco retos de un patio.' },
   { id: 'perfect', name: 'Quince estrellas', text: 'Consigue todas las estrellas de un patio.' },
   ...RIVALS.map(({ id, name }) => ({ id, name: 'Duelo con ' + name, text: 'Gánale un duelo a ' + name + '.' })),
