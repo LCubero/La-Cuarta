@@ -43,10 +43,10 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 ### RH-W-0005: Primera publicación
 
-- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `proposed`. **Dependencias:** RH-W-0004.
-- **Completado:** ninguno.
-- **Restante:** publicar en `l4.ld9.dev` con aprobación.
-- **Evidencia:** ninguna todavía.
+- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `active`. **Dependencias:** RH-W-0004.
+- **Completado:** publicado en `l4.ld9.dev` el 22 de diciembre de 2026, a pedido de Luis Diego, fuera de los buscadores.
+- **Restante:** probarlo en el celular de Luis Diego y ensayar la reversión con la próxima versión.
+- **Evidencia:** commit `0b00409` y [estado actual](current-state.md).
 - **Condición del siguiente avance:** funciona en el celular de Luis Diego y la reversión está probada.
 
 ### RH-W-0006: Arte y sonido

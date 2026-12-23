@@ -24,3 +24,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Pantalla de inicio, 20 retos con estrellas en cuatro lugares, obstáculos, tres rivales virtuales y 14 logros. Cada lugar tiene su propio piso.
 - Tutorial, Racha, Reto del día, colección de diez monedas, consejos al fallar, retratos de los rivales, íconos, celebración, cámara lenta y ambiente de cada lugar. Los retos se tiran siempre desde un lugar fijo.
 - El progreso se conserva aunque el juego esté abierto en varias pestañas.
+- Primera publicación en `l4.ld9.dev`, fuera de los buscadores. Commit `0b00409`.

@@ -6,12 +6,13 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en la rama `feat/juego-base`, sin fusionar ni publicar: cuatro lugares, 20 retos con estrellas, Práctica, Duelo de dos personas o contra tres rivales, Racha, Reto del día, colección, 14 logros, tutorial, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en `main`, y publicado en <https://l4.ld9.dev/> sin aparecer en buscadores: cuatro lugares, 20 retos con estrellas, Práctica, Duelo de dos personas o contra tres rivales, Racha, Reto del día, colección, 14 logros, tutorial, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0005, avance: primera publicación el 22 de diciembre de 2026 a las 23:32 (Costa Rica), commit `0b00409`. En vivo se completó un tiro en Chromium, Firefox y WebKit, en escritorio, vertical y horizontal, sin errores. Los archivos publicados son idénticos a los probados.
 - RH-W-0004, RH-W-0006 y RH-W-0007, avance: juego completo en local, con todos los modos. Pasan 138 pruebas y tres revisiones independientes jugando; los fallos encontrados se corrigieron. La tercera ronda de arreglos, con el juego abierto en dos pestañas, la comprobó solo quien la hizo. Falta un celular real.
 - RH-W-0003, avance: 1.000 tiros sin atravesar superficies y mismo resultado a 30, 60 y 120 Hz.
 - RH-W-0002, avance: Luis Diego aprobó los dos controles, con la barra de fuerza junto a la pared y más rango en el modo de un gesto.
@@ -24,14 +25,14 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:pending-work -->
 
-- RH-W-0002, RH-W-0003, RH-W-0004, RH-W-0006 y RH-W-0007 están activos. El resto está en [roadmap.md](roadmap.md).
+- RH-W-0002 a RH-W-0007 están activos. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: su opinión del juego completo, años en que jugaba y celular de referencia.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
 - Las comprobaciones de pantalla son locales, en `.repo-harness/tmp/e3/`; el repositorio solo guarda las pruebas de reglas y física.
-- La rama `feat/juego-base` está solo en esta computadora, sin subir.
+- La reversión del despliegue no se ha ensayado: es la primera versión publicada, así que no hay una anterior a la cual volver.
 
 ## Siguiente paso
 
 <!-- doc-role:next-step -->
 
-Encender el juego con `npm run play -- --host`. Luis Diego juega unos retos, una racha y un duelo contra la Abuela Luz, también en un celular, y dice qué cambiaría primero: dificultad, sonidos de ambiente o estilo. Si acepta el estilo, se cierra RH-W-0002.
+Luis Diego abre <https://l4.ld9.dev/> en su celular (o en local, con `npm run play -- --host`), juega unos retos, una racha y un duelo contra la Abuela Luz, y dice qué cambiaría primero: dificultad, sonidos de ambiente o estilo. Si acepta el estilo, se cierra RH-W-0002.
