@@ -104,7 +104,7 @@ function button(parent, text, action, id) {
   return el;
 }
 
-export function screens(prefs, start, home, toggleSound) {
+export function screens(prefs, start, home, toggleSound, leave) {
   const menu = $('menu');
   const choices = $('choices');
   const yards = Object.entries(YARDS);
@@ -140,9 +140,9 @@ export function screens(prefs, start, home, toggleSound) {
   const upcoming = () => LEVELS.find(l => open(l) && !prefs.progress[l.id])
     ?? LEVELS.find(l => prefs.progress[l.id] < 3);
   $('learn').onclick = () => {
+    // After the dialog has closed and the game has resumed.
+    $('guide').addEventListener('close', () => leave(tutorial), { once: true });
     $('guide').close();
-    home();
-    tutorial();
   };
   function index() {
     page('La Cuarta');
@@ -165,14 +165,17 @@ export function screens(prefs, start, home, toggleSound) {
     tile('streak', 'racha', 'Racha', 'Récord ' + prefs.streak, streak);
     const challenge = tile('daily', 'dia', 'Reto del día', 'Pendiente', daily);
     function refreshDay() {
+      clearTimeout(dayTimer);
+      if (!challenge.isConnected) return;
+      const midnight = new Date();
+      midnight.setHours(24, 0, 0, 0);
+      dayTimer = setTimeout(refreshDay, midnight - Date.now() + 100);
       const current = today();
       const done = prefs.daily.last === current;
       challenge.lastChild.textContent = (done ? stars(prefs.daily.stars) : 'Pendiente') + ' · ' + days(prefs.daily, current);
     }
     refreshDay();
-    const midnight = new Date();
-    midnight.setHours(24, 0, 0, 0);
-    dayTimer = setTimeout(() => { if (challenge.isConnected) refreshDay(); }, midnight - Date.now() + 100);
+    document.onvisibilitychange = () => { if (!document.hidden) refreshDay(); }; // timers sleep with the device
     tile('duel', 'duelo', 'Duelo', 'A 5 o 10 puntos', () => setup(true));
     tile('practice', 'practica', 'Práctica', 'A tu ritmo', () => setup(false));
     tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, levels);

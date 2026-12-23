@@ -31,13 +31,14 @@ let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
 const fixed = () => Boolean(run);
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
-const ui = screens(prefs, enter, home, toggleSound);
+const ui = screens(prefs, enter, home, toggleSound, leave);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
 function instruction() {
   if (lesson) return hints[lesson];
   if (streak) return 'Toca o queda a 20 cm. Cada 5 monedas recuperas una vida.';
-  if (run) return run.level.hint;
+  // The hints talk about marking and pulling, which control B does not do.
+  if (run) return state.mode === 'flick' && /jala|marca/i.test(run.level.hint) ? 'Desliza de la moneda a la pared.' : run.level.hint;
   return state.mode === 'aim' ? 'Muévete con las huellas. Marca la pared, jala la moneda y suelta.'
     : 'Muévete con las huellas. Desliza de la moneda a la pared.';
 }
@@ -199,7 +200,7 @@ function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: e
   Object.assign(setup.from, { x: FROM.x, z: FROM.z }, level?.place);
   Object.assign(mark, { x: 0, y: 0.6 });
   start();
-  if (level?.id === 'barrio-1' && !prefs.progress[level.id]) say('Posición fija. Marca la pared, jala y suelta.');
+  if (level?.id === 'barrio-1' && !prefs.progress[level.id]) say(state.mode === 'flick' ? 'Posición fija. Desliza de la moneda a la pared.' : 'Posición fija. Marca la pared, jala y suelta.');
   resize();
   pause(false);
 }
@@ -868,17 +869,23 @@ for (const type of ['pointerdown', 'keydown']) {
   document.addEventListener(type, () => { if (prefs.sound && !paused) audio(true); }, { once: true });
 }
 let wasPaused;
-$('home').onclick = () => {
-  if (lesson) return skipLesson();
-  if (game.winner || (game.solo && !streak && (!run || run.won !== null))) return home();
+let afterLeave;
+/** Asks first when a game would be lost, then goes home and on to what was asked for. */
+function leave(then = () => {}) {
+  if (lesson) return skipLesson(), then();
+  if (browsing() || game.winner || (game.solo && !streak && (!run || run.won !== null))) return home(), then();
   wasPaused = paused;
+  afterLeave = then;
   pause(true);
   $('leave').returnValue = '';
   $('leave').showModal();
-};
+}
+$('home').onclick = () => leave();
 $('leave').onclose = () => {
-  if ($('leave').returnValue === 'leave') home();
-  else pause(wasPaused || document.hidden);
+  if ($('leave').returnValue === 'leave') {
+    home();
+    afterLeave();
+  } else pause(wasPaused || document.hidden);
 };
 // These keep the focus on the yard: losing it cancels a throw that is ready.
 for (const id of ['sound', 'in', 'out']) $(id).onmousedown = (e) => e.preventDefault();
