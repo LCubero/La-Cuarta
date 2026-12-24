@@ -143,14 +143,8 @@ scene.add(feet);
 /** Lights the floor around the coin to reach, which is only a few pixels wide from afar. The caller sets position. */
 export const pointer = new THREE.Group();
 const glow = chalk(2 * (CUARTA + COIN.radius), (g) => {
-  const light = g.createRadialGradient(256, 256, 0, 256, 256, 256);
-  // A dark centre separates even a foreshortened silver coin from pale tiles.
-  light.addColorStop(0, '#071f3900');
-  light.addColorStop(0.08, '#071f39da');
-  light.addColorStop(0.17, '#102e50a8');
-  light.addColorStop(0.45, '#ffdf6973');
-  light.addColorStop(1, '#ffdf698c');
-  g.fillStyle = light;
+  // Dark enough for a pale coin a few pixels wide to stand out on any floor.
+  g.fillStyle = '#0d4456b0';
   g.beginPath();
   g.arc(256, 256, 256, 0, 2 * Math.PI);
   g.fill();
@@ -306,12 +300,12 @@ export function measure(a, b, gap, touched) {
   const map = tag.material.map;
   const g = map.image.getContext('2d');
   g.clearRect(0, 0, 512, 112);
-  g.fillStyle = win ? '#104942' : '#542717';
+  g.fillStyle = win ? '#126455' : '#102e50';
   g.beginPath();
   g.roundRect(0, 0, 512, 112, 56);
   g.fill();
   g.fillStyle = '#fff8df';
-  g.font = 'bold 50px sans-serif';
+  g.font = '700 62px B, sans-serif';
   g.textAlign = 'center';
   g.fillText(touched ? '¡Se tocaron!' : (win ? '¡Cuarta! ' : 'Lejos · ') + (gap * 100).toFixed(1).replace('.', ',') + ' cm', 256, 73, 458);
   map.needsUpdate = true;

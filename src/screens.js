@@ -3,7 +3,7 @@ import { LEVELS, isOpen, totalStars } from './levels.js';
 import { RIVALS } from './rival.js';
 import { AWARDS } from './awards.js';
 
-import { ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
+import { logo, ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
 import { SHOP, balance, buy } from './shop.js';
 import { coinImage, decorate } from './textures.js';
 import { ALL_COINS as COINS, progressOf, unlocked } from './collection.js';
@@ -23,13 +23,17 @@ export function face(el, icon, label) {
 }
 export function soundFace(el, on) {
   el.innerHTML = ICONS[on ? 'sonido' : 'silencio'];
-  el.append(on ? 'Sonido activado' : 'Activar sonido');
+  const label = on ? 'Sonido activado' : 'Activar sonido';
+  if (el.id === 'menu-sound') face(el, on ? 'sonido' : 'silencio', label);
+  else el.append(label);
   el.dataset.on = on; // the words already say the state: a pressed state would say it twice
 }
 export function fillFace(el) {
   el.hidden = !canFill;
   el.innerHTML = ICONS[filled() ? 'reducir' : 'completa'];
-  el.append(filled() ? 'Salir de pantalla completa' : 'Pantalla completa');
+  const label = filled() ? 'Salir de pantalla completa' : 'Pantalla completa';
+  if (el.id === 'menu-fill') face(el, filled() ? 'reducir' : 'completa', label);
+  else el.append(label);
 }
 function image(parent, src, alt = '') {
   const img = add(parent, 'img');
@@ -69,7 +73,7 @@ export function announce(fresh, owned, prefs) {
 }
 
 export function hintAt(x, y) {
-  const canvas = $('view');
+  const canvas = $('view').parentElement;
   const hint = $('hint');
   const text = 'Jala ↓';
   const left = x > canvas.clientWidth / 2;
@@ -143,15 +147,43 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   };
   let dayTimer;
   let refreshCollection;
-  function page(title, wide = false) {
+  /** The way out, always first in the page and always saying where it leads. */
+  function backTo(label, action) {
+    const back = $('back');
+    back.innerHTML = ICONS.izquierda;
+    back.append(label);
+    back.onclick = action;
+  }
+  /** What the page is about, large, before its choices. */
+  function hero(parent = choices) {
+    const el = add(parent, 'div');
+    el.className = 'hero';
+    return el;
+  }
+  const sheet = () => {
+    const el = add(choices, 'div');
+    el.className = 'sheet';
+    return el;
+  };
+  function confetti() {
+    const box = add(choices, 'div');
+    box.className = 'confetti';
+    box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 22; i++) {
+      const piece = add(box, 'i');
+      piece.style.left = (i * 37 % 100) + '%';
+      piece.style.animationDelay = (i * 53 % 70) / 100 + 's';
+    }
+  }
+  function page(title, wide = false, mood = '') {
+    menu.dataset.mood = mood;
     clearTimeout(dayTimer);
     document.body.classList.add('browsing');
     menu.hidden = false;
     menu.classList.toggle('wide', wide);
     $('back').hidden = title === 'La Cuarta';
     $('title').textContent = title;
-    $('back').textContent = 'Inicio';
-    $('back').onclick = home;
+    backTo('Inicio', home);
     refreshCollection = null;
     choices.className = '';
     choices.replaceChildren();
@@ -186,8 +218,11 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       prefs.tutorial ? resume : tutorial, 'launch');
     main.className = 'primary';
     add(main, 'span', prefs.tutorial ? next ? `Reto ${LEVELS.indexOf(next) + 1} de ${LEVELS.length} · ${next.name}` : 'Todos superados' : 'Un tiro y listo');
-    const coin = image(main, coinImage(prefs.coin), COINS.find(c => c.id === prefs.coin).name);
-    main.prepend(coin);
+    main.insertAdjacentHTML('afterbegin', ICONS.seguir);
+    const brand = add(choices, 'div');
+    brand.className = 'brand';
+    brand.innerHTML = logo();
+    add(brand, 'p', 'Una pared. Dos monedas. Una cuarta.');
     function tile(id, icon, title, detail, action) {
       const el = button(choices, '', action, id);
       el.innerHTML = ICONS[icon];
@@ -218,31 +253,63 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
     soundFace(sound, prefs.sound);
     fillFace(button(choices, '', fill, 'menu-fill'));
-    main.focus({ preventScroll: true });
+    const tools = add(choices, 'div');
+    tools.className = 'utilities';
+    const total = add(tools, 'strong', totalStars(prefs.progress) + ' / ' + LEVELS.length * 3);
+    total.insertAdjacentHTML('afterbegin', ICONS.estrella);
+    total.setAttribute('aria-label', total.textContent + ' estrellas');
+    tools.append(sound, $('menu-fill'), $('guide-link'));
+    const modes = add(choices, 'div');
+    modes.className = 'games';
+    modes.append($('streak'), $('duel'), $('practice'), challenge);
+    add(choices, 'nav').append($('challenges'), $('collection'), $('awards'));
+    main.focus({ preventScroll: true, focusVisible: false });
   }
   function collection(back) {
     page('Personalizar', true);
     if (back) {
-      $('back').textContent = 'Pausa';
-      $('back').onclick = () => {
+      backTo('Pausa', () => {
         refreshCollection = null;
         menu.hidden = true;
         document.body.classList.remove('browsing');
         back();
-      };
+      });
     }
     choices.className = 'collection';
     const wallet = add(choices, 'strong');
     const status = add(choices, 'div');
     status.setAttribute('role', 'status');
-    add(choices, 'p', 'Gana estrellas en Retos. Los diseños no cambian el tiro.');
-    const tabs = add(choices, 'div');
+    const showcase = hero();
+    const box = sheet();
+    const tabs = add(box, 'div');
     tabs.className = 'categories';
-    const intro = add(choices, 'p');
+    const intro = add(box, 'p');
     const groups = [];
     const cards = [];
     let pending = null;
+    let tabType = 'coin';
+    /** What is being bought, or else what is in use, at a size worth looking at. */
+    function feature() {
+      const mine = cards.filter(c => c.type === tabType);
+      const { item } = mine.find(c => c.item.id === pending)
+        ?? mine.find(c => tabType === 'graffiti' ? prefs.murals[c.item.id] : prefs[tabType] === c.item.id)
+        ?? mine[0];
+      showcase.replaceChildren();
+      const art = add(showcase, 'div');
+      art.className = 'art ' + tabType;
+      if (tabType === 'coin') image(art, coinImage(item.id));
+      else {
+        const drawing = add(art, 'canvas');
+        drawing.width = drawing.height = 200;
+        decorate(drawing.getContext('2d'), item.id);
+      }
+      add(showcase, 'b', item.name);
+      add(showcase, 'span', pending ? '¿La compras por ' + item.price + ' estrellas?'
+        : tabType === 'graffiti' ? prefs.murals[item.id] ? 'En tu pared' : prefs.owned.includes(item.id) ? 'Listo para colocar' : item.price + ' estrellas'
+        : prefs[tabType] === item.id ? 'En uso' : item.price + ' estrellas');
+    }
     function refresh() {
+      feature();
       const available = balance(prefs);
       wallet.textContent = 'Estrellas para gastar: ' + available;
       for (const { card, item, type, action } of cards) {
@@ -295,17 +362,18 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       status.textContent = item.name + ': ' + message + '. ' + wallet.textContent;
     }
     for (const [type, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis']]) {
-      const group = add(choices, 'div');
+      const group = add(box, 'div');
       group.className = 'designs';
       const tab = button(tabs, title, () => {
         pending = null;
+        tabType = type;
         for (const entry of groups) {
           entry.group.hidden = entry.group !== group;
           entry.tab.setAttribute('aria-pressed', entry.tab === tab);
         }
         intro.textContent = {
-          coin: 'La moneda que tiras.',
-          trail: 'El rastro que deja en el aire.',
+          coin: 'La moneda que tiras. Los diseños no cambian el tiro.',
+          trail: 'El rastro que deja en el aire. Gana estrellas en Retos.',
           graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.',
         }[type];
         refresh();
@@ -336,9 +404,12 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     groups[0].tab.click();
   }
   function setup(duel) {
-    page(duel ? 'Duelo' : 'Práctica', duel);
+    page(duel ? 'Duelo' : 'Práctica', true);
+    choices.className = 'setup';
+    const showcase = hero();
+    const box = sheet();
     function cards(name, label, options, current) {
-      const field = add(choices, 'fieldset');
+      const field = add(box, 'fieldset');
       field.className = 'cards ' + name;
       add(field, 'legend', label);
       for (const { id, title, text } of options) {
@@ -358,7 +429,21 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       ...RIVALS.map(r => ({ id: r.id, title: r.name, text: r.text }))], prefs.rival ?? '');
     const yard = cards('place', 'Dónde', yards.map(([id, y]) => ({ id, title: y.name.replace(' del tren', '') })), 'barrio');
     const goal = duel && cards('length', 'Meta', [{ id: '5', title: 'Corto · 5 puntos' }, { id: '10', title: 'Largo · 10 puntos' }], '5');
-    button(choices, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
+    function feature() {
+      const id = duel ? rival() : yard();
+      const { name, text } = duel ? RIVALS.find(r => r.id === id) ?? { name: 'Dos personas', text: 'Por turnos, en este dispositivo.' }
+        : { name: YARDS[id].name, text: 'Sin límite de tiros. Tu récord: ' + prefs.best + '.' };
+      showcase.replaceChildren();
+      const art = add(showcase, 'div');
+      art.className = 'art ' + (duel ? 'rival' : 'yard');
+      if (duel) art.innerHTML = PORTRAITS[id] ?? ICONS.duelo;
+      else image(art, YARD_IMAGES[id]);
+      add(showcase, 'b', name);
+      add(showcase, 'span', text);
+    }
+    box.addEventListener('change', feature);
+    feature();
+    button(box, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
   }
   const level = l => launch({ yard: l.yard, level: l });
   function levels() {
@@ -410,25 +495,40 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     }, 'share');
   }
   function streakEnd(s, old) {
-    page(s.wins > old ? '¡Nuevo récord!' : 'Fin de la racha');
-    image(choices, coinImage(prefs.coin)).className = 'logo';
-    add(choices, 'h2', s.wins + ' en fila · Récord anterior: ' + old);
+    page(s.wins > old ? '¡Nuevo récord!' : 'Fin de la racha', false, 'streak');
+    choices.className = 'result';
+    if (s.wins > old) confetti();
+    const flame = add(choices, 'p');
+    flame.className = 'stars one';
+    flame.innerHTML = ICONS.racha;
+    add(choices, 'h2', s.wins + ' en fila');
+    add(choices, 'p', 'Récord anterior: ' + old);
     button(choices, 'Otra racha', streak).className = 'primary';
     if (s.wins) share(`Gané ${s.wins === 1 ? 'una moneda' : s.wins + ' monedas seguidas'} en La Cuarta. ¿Me ganas?`);
   }
   function learned() {
-    page('¡Ya sabes jugar!');
+    page('¡Ya sabes jugar!', false, 'won');
+    choices.className = 'result';
+    confetti();
+    const medal = add(choices, 'p');
+    medal.className = 'stars one';
+    image(medal, coinImage(prefs.coin));
     add(choices, 'p', 'Rebota en la pared y toca la moneda o queda a 20 cm o menos. Para afinar, toca la pared antes de jalar.');
     button(choices, 'Jugar los retos', () => level(upcoming() ?? LEVELS[0])).className = 'primary';
   }
   function result(run, date) {
-    page(run.won ? '¡Lo lograste!' : '¡Otro intento!');
+    page(run.won ? '¡Lo lograste!' : '¡Otro intento!', false, run.won ? 'won' : 'lost');
+    choices.className = 'result';
+    if (run.stars === 3) confetti();
     add(choices, 'h2', run.level.name);
-    const rating = add(choices, 'p', stars(run.stars));
-    rating.className = 'stars';
+    const rating = add(choices, 'p');
+    rating.innerHTML = run.won ? [0,1,2].map(i => i < run.stars ? ICONS.estrella :
+      ICONS.estrella.replace('#ffcc36', '#9bb4c6')).join('') : ICONS.practica;
+    rating.className = run.won ? 'stars' : 'stars one';
     rating.setAttribute('role', 'img');
     rating.setAttribute('aria-label', run.stars + ' de 3 estrellas');
-    add(choices, 'p', run.won ? `Tiros: ${run.used}` : run.level.hint);
+    const note = add(choices, 'p', run.won ? run.used === 1 ? '¡De un solo tiro!' : `Con ${run.used} tiros` : run.level.hint);
+    if (!run.won) note.className = 'advice';
     if (date) add(choices, 'p', shortDay(date) + ' · ' + days(prefs.daily, date) + ' · Mejor: ' + stars(prefs.daily.last === date ? prefs.daily.stars : 0));
     const next = !date && LEVELS[LEVELS.indexOf(run.level) + 1];
     if (run.won && next) button(choices, 'Siguiente', () => level(next));
@@ -442,8 +542,20 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   function awards() {
     page('Tu progreso', true);
     const { throws, wins, touches, duels } = prefs.counts;
-    add(choices, 'h2', 'Estadísticas');
-    const table = add(choices, 'dl');
+    const box = sheet();
+    add(box, 'h2', 'Estadísticas');
+    if (throws) {
+      const tally = add(box, 'div');
+      tally.className = 'tally';
+      tally.setAttribute('aria-hidden', 'true');
+      const count = Math.min(throws, 50);
+      const won = Math.round(wins * count / throws);
+      for (let i = 0; i < count; i++) {
+        if (i < won) image(tally, coinImage(prefs.coin));
+        else add(tally, 'i');
+      }
+    }
+    const table = add(box, 'dl');
     for (const [label, value] of [
       ['Tiros', throws],
       ['Monedas ganadas', wins],
@@ -459,9 +571,9 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       add(box, 'dt', label);
       add(box, 'dd', String(value));
     }
-    add(choices, 'small', 'Se guardan solo en este dispositivo. Los toques y los duelos se cuentan desde diciembre de 2026.');
-    add(choices, 'h2', 'Logros');
-    const list = add(choices, 'ul');
+    add(box, 'small', 'Se guardan solo en este dispositivo. Los toques y los duelos se cuentan desde diciembre de 2026.');
+    add(box, 'h2', 'Logros');
+    const list = add(box, 'ul');
     for (const a of AWARDS) {
       const card = add(list, 'li');
       const own = prefs.awards.includes(a.id);

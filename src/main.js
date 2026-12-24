@@ -1,6 +1,6 @@
 // Input, camera and turn flow. Rules live in match.js and shot.js, physics in physics.js, looks in scene.js.
 import * as THREE from 'three';
-import { COIN, FROM, MARK, TILT, aimedVelocity, arcPoint, autoMark, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, settle, swipeThrow, zoomAt } from './shot.js';
+import { COIN, CUARTA, FROM, MARK, TILT, aimedVelocity, arcPoint, autoMark, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, settle, swipeThrow, zoomAt } from './shot.js';
 import { createTable, finish, initPhysics, rivalShot } from './physics.js';
 import { startStreak, playStreak, streakTurn, takeSteps } from './streak.js';
 import { finishDaily } from './daily.js';
@@ -22,6 +22,7 @@ import { ambience, audio, jolt, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
+const court = canvas.parentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(pointer: coarse)');
 const cm = (m) => (m * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 });
@@ -152,6 +153,7 @@ function showBoard() {
 }
 
 function reset(newRival, message, glide = false) {
+  $('ruler').hidden = true;
   if (!lesson) state.mode = prefs.control;
   message ??= instruction();
   clearEffects();
@@ -327,6 +329,14 @@ function updateResult() {
   state.phase = 'done';
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
+    // The spread hand spans 100 SVG units, one cuarta: it is only shown for what fits on the drawing.
+    const gap = s.touch ? 0 : s.gap;
+    if (gap <= 0.31) {
+      $('gap-marker').setAttribute('cx', 4 + gap * 500);
+      $('gap-value').textContent = s.touch ? '¡Moneda con moneda!' : gap <= CUARTA + 1e-9 ? '¡Cabe en la cuarta!' : `Faltaron ${cm(gap - CUARTA)} cm`;
+      $('ruler').hidden = false;
+      rulerTime = HOLD_S;
+    }
   }
   tip = game.solo && table.rival && judge(s) === 'miss' ? advice(table.coin.now, table.rival.now) : '';
   const owned = unlocked(prefs);
@@ -387,7 +397,7 @@ function updateResult() {
   }
 }
 
-let toastTime = 0;
+let toastTime = 0, rulerTime = 0;
 function record(owned, kind, captured, target = game.target) {
   if (captured) cheer();
   prefs.counts.throws++;
@@ -421,6 +431,7 @@ function skip() {
 }
 
 function nextTurn() {
+  $('ruler').hidden = true;
   state.hold = 0;
   if (lesson || streak) {
     if (streak?.over || (lesson && game.paid)) {
@@ -449,6 +460,12 @@ function nextTurn() {
     Object.assign(mark, bot.mark);
   }
   const again = game.kind === 'repeat' || game.kind === 'timeout';
+  if (!rival && !again) {
+    reset(false, `${name(game.turn)}: ${game.target ? 'acércate a la moneda' : 'te toca abrir'}.`);
+    $('toast').textContent = `Pasa el dispositivo · ${name(game.turn)}`;
+    toastTime = HOLD_S;
+    return;
+  }
   reset(false, `${name(game.turn)}, ${again ? 'repite el tiro' : game.target ? 'acércate a la moneda' : 'te toca abrir'}.`);
 }
 
@@ -460,6 +477,15 @@ const up = new THREE.Vector3();
 const point = new THREE.Vector3();
 const corner = new THREE.Vector3();
 function frameCamera(jump) {
+  if (state.phase === 'home') {
+    // From across the yard: the houses, the mountains and the sky behind the menus.
+    const wide = camera.aspect > 1;
+    eyeGoal.set(0, 1.7, wide ? 5.4 : 7.4);
+    lookGoal.set(0, wide ? 1.75 : 1.35, 0);
+    camera.position.copy(eyeGoal);
+    look.copy(lookGoal);
+    return;
+  }
   const flying = state.phase === 'fly' || state.phase === 'done';
   const close = flying && table.shot.wall && (!calm.matches || state.phase === 'done');
   const tan = (deg) => Math.tan((deg * Math.PI) / 360);
@@ -506,7 +532,7 @@ function frameCamera(jump) {
 let view = { zoom: 1, x: 0, y: 0, pan: 0 };
 let looking = 0; // seconds a wheel or trackpad look lasts: it has no release
 function applyView() {
-  const { clientWidth: w, clientHeight: h } = canvas;
+  const { clientWidth: w, clientHeight: h } = court;
   camera.setViewOffset(w, h, (view.x + view.pan) * w, view.y * h, w / view.zoom, h / view.zoom);
 }
 function zoom(factor, ax, ay) {
@@ -654,14 +680,31 @@ function editMural(item, finish) {
   commit();
 }
 
+// Keep all projections and input in the unobstructed court. Only the final
+// render extends that same frustum behind the two floating control bands.
+let topBand = 0, leftBand = 0;
+function paintCourt() {
+  const v = camera.view;
+  if (!v?.enabled) return renderer.render(scene, camera);
+  const { fullWidth, fullHeight, offsetX, offsetY, width, height } = v;
+  const scale = height / fullHeight;
+  camera.setViewOffset(fullWidth, fullHeight, offsetX - leftBand * scale, offsetY - topBand * scale,
+    canvas.clientWidth * scale, canvas.clientHeight * scale);
+  renderer.render(scene, camera);
+  camera.setViewOffset(fullWidth, fullHeight, offsetX, offsetY, width, height);
+}
+
 function resize() {
-  const { clientWidth: w, clientHeight: h } = canvas;
+  const { clientWidth: w, clientHeight: h } = court;
   if (!w || !h) return;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   arc.material.size = 9 * renderer.getPixelRatio();
-  renderer.setSize(w, h, false);
+  const safe = court.getBoundingClientRect(), screen = canvas.getBoundingClientRect();
+  topBand = safe.top - screen.top;
+  leftBand = safe.left - screen.left;
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   if (editing || (paused && browsing())) return;
-  if (paused && camera.aspect === w / h) return renderer.render(scene, camera);
+  if (paused && camera.aspect === w / h) return paintCourt();
   camera.aspect = w / h;
   applyView();
   frameCamera(true);
@@ -669,7 +712,7 @@ function resize() {
   if (paused) {
     camera.lookAt(look);
     if (state.phase === 'aim') holdCoin(game.turn === 1 ? mine : theirs, camera, state.power);
-    renderer.render(scene, camera);
+    paintCourt();
   }
 }
 
@@ -685,8 +728,8 @@ function pointHint() {
   hint.hidden = throwing() || state.power > 0;
   if (hint.hidden) return;
   point.copy(mine.position).project(camera);
-  const x = (1 + point.x) * canvas.clientWidth / 2;
-  const y = (1 - point.y) * canvas.clientHeight / 2;
+  const x = (1 + point.x) * court.clientWidth / 2;
+  const y = (1 - point.y) * court.clientHeight / 2;
   hintAt(x, y);
 }
 
@@ -695,7 +738,7 @@ const ray = new THREE.Raycaster();
 const wallPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 
 function aimRay(e) {
-  const r = canvas.getBoundingClientRect();
+  const r = court.getBoundingClientRect();
   ray.setFromCamera({ x: ((e.clientX - r.left) / r.width) * 2 - 1, y: 1 - ((e.clientY - r.top) / r.height) * 2 }, camera);
 }
 const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -706,7 +749,7 @@ function floorPoint(e) {
 }
 // About a fingertip around the footprints, however far they are.
 function onFeet(e) {
-  const r = canvas.getBoundingClientRect();
+  const r = court.getBoundingClientRect();
   const at = (x, z) => {
     point.set(x, 0, z).project(camera);
     return [r.left + ((point.x + 1) * r.width) / 2, r.top + ((1 - point.y) * r.height) / 2];
@@ -718,7 +761,7 @@ function onFeet(e) {
 }
 // The coin in the hand is for throwing, even where a close view puts the footprints behind it.
 function onCoin(e) {
-  const r = canvas.getBoundingClientRect();
+  const r = court.getBoundingClientRect();
   const at = (v) => [r.left + ((v.x + 1) * r.width) / 2, r.top + ((1 - v.y) * r.height) / 2];
   const coin = game.turn === 1 ? mine : theirs;
   const [x, y] = at(point.copy(coin.position).project(camera));
@@ -793,7 +836,7 @@ let pinch = null;
 let grab = null; // right mouse button: move the view
 let tap = null; // a still finger during the flight skips; a pinch or a slide does not
 function readPinch() {
-  const r = canvas.getBoundingClientRect();
+  const r = court.getBoundingClientRect();
   const [a, b] = [...fingers.values()];
   return {
     gap: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)),
@@ -855,7 +898,7 @@ canvas.addEventListener('pointermove', (e) => {
     return;
   }
   if (e.pointerId === grab?.id) {
-    pan((grab.x - e.clientX) / canvas.clientWidth / view.zoom);
+    pan((grab.x - e.clientX) / court.clientWidth / view.zoom);
     grab.x = e.clientX;
     return;
   }
@@ -871,10 +914,10 @@ canvas.addEventListener('pointermove', (e) => {
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
   } else if (drag.kind === 'pull') {
-    mark.x = steer(drag.aim, e.clientX - drag.trail[0].x, canvas.clientWidth);
+    mark.x = steer(drag.aim, e.clientX - drag.trail[0].x, court.clientWidth);
     // Near the bottom of the screen there is no room for a full pull: the edge is full strength.
-    const room = (innerHeight - 6 - drag.y) / canvas.clientHeight;
-    state.power = pullPower(((e.clientY - drag.y) / canvas.clientHeight) * Math.max(1, 0.25 / Math.max(room, 0.08)));
+    const room = (innerHeight - 6 - drag.y) / court.clientHeight;
+    state.power = pullPower(((e.clientY - drag.y) / court.clientHeight) * Math.max(1, 0.25 / Math.max(room, 0.08)));
     drag.x = e.clientX;
     drag.now = e.clientY;
     // The ring starts once there is strength to throw with, and only for a hard shot.
@@ -893,7 +936,7 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (drag) return;
   looking = 0.7;
-  const r = canvas.getBoundingClientRect();
+  const r = court.getBoundingClientRect();
   const unit = e.deltaMode ? 33 : 1;
   // Shift and wheel, or a sideways trackpad move, shifts the view.
   const sideways = e.shiftKey ? e.deltaX || e.deltaY : e.deltaX;
@@ -919,7 +962,7 @@ canvas.addEventListener('pointerup', (e) => {
     else say('Jala la moneda hacia abajo y suelta, como una resortera.');
   } else if (kind === 'swipe') {
     const end = { x: e.clientX, y: e.clientY, t: e.timeStamp };
-    const thrown = swipeThrow([...trail, end], canvas.clientHeight, () => wallPoint(e));
+    const thrown = swipeThrow([...trail, end], court.clientHeight, () => wallPoint(e));
     if (!thrown) return say('Muy suave. Desliza más rápido hacia arriba.');
     if (thrown.mark) moveMark(thrown.mark.x, thrown.mark.y);
     chosen = false; // a swipe aims anew every time
@@ -1200,8 +1243,8 @@ function drawFocus() {
   $('focus').hidden = !on;
   if (!on) return;
   const open = focusOpen(state.focus);
-  const { clientWidth: w, clientHeight: h } = canvas;
-  const r = canvas.getBoundingClientRect();
+  const { clientWidth: w, clientHeight: h } = court;
+  const r = court.getBoundingClientRect();
   const edge = RING.open + 4;
   // Around the wall point, where the eyes are: beside the power bar and always above the finger.
   const onRight = $('power').classList.contains('right');
@@ -1217,11 +1260,12 @@ function drawFocus() {
 // Stays up during the flight, so the strength just used can be read.
 function drawPower() {
   const on = (state.phase === 'aim' && (state.power > 0 || state.charging || drag?.kind === 'pull')) || state.phase === 'fly';
+  document.body.classList.toggle('pulling', on && state.phase === 'aim' && !bot);
   $('power').hidden = !on;
   if (!on) return;
   // Changes sides only when the finger comes close.
   if (drag?.kind === 'pull') {
-    const r = canvas.getBoundingClientRect();
+    const r = court.getBoundingClientRect();
     const reach = BAR + 68; // room for the whole hand
     if (drag.x - r.left < reach) $('power').classList.add('right');
     else if (r.right - drag.x < reach) $('power').classList.remove('right');
@@ -1246,7 +1290,7 @@ function cheer() {
   celebrate(p, !!game.winner || !!run?.won || table.shot.touch);
   if (!bot) vibrate(28);
   if (calm.matches) return;
-  const r = canvas.getBoundingClientRect();
+  const r = court.getBoundingClientRect();
   point.copy(p).project(camera);
   const x = r.left + (1 + point.x) * r.width / 2;
   const y = r.top + (1 - point.y) * r.height / 2;
@@ -1307,13 +1351,14 @@ function frame(now) {
   last = now;
 
   if (state.phase === 'home') {
+    camera.lookAt(look);
     updateEffects(dt, calm.matches);
-    renderer.render(scene, camera);
+    paintCourt();
     return;
   }
   if (browsing()) {
     camera.lookAt(look);
-    renderer.render(scene, camera);
+    paintCourt();
     return;
   }
   if (toastTime && !(toastTime = Math.max(0, toastTime - dt))) $('toast').textContent = '';
@@ -1348,6 +1393,7 @@ function frame(now) {
     }
     updateResult();
   } else debt = 0;
+  if (rulerTime && (rulerTime = Math.max(0, rulerTime - dt)) === 0) $('ruler').hidden = true;
   if (state.hold && (state.hold = Math.max(0, state.hold - dt)) === 0) nextTurn();
 
   const k = state.phase === 'fly' ? debt * table.hz : 1;
@@ -1408,7 +1454,7 @@ function frame(now) {
   if (lesson && aiming) pointHint();
   showTrail(tracing && prefs.trail);
   updateEffects(dt, calm.matches);
-  renderer.render(scene, camera);
+  paintCourt();
 
 }
 
@@ -1417,7 +1463,9 @@ try {
   rivalShot(Math.random); // compiles the physics now: on a slow phone it would freeze the first throw
   renderer = buildScene(canvas);
   renderer.compile(scene, camera);
-  new ResizeObserver(resize).observe(canvas);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  observer.observe(court);
   $('pause').disabled = false;
   home();
   requestAnimationFrame((now) => {

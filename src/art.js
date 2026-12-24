@@ -28,7 +28,37 @@ export const ICONS = Object.fromEntries(Object.entries(paths).map(([name, d]) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`,
 ]));
 
-const ink = '#40252a';
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),svg=(body,v='0 0 64 64',a='')=>`<svg aria-hidden="true" viewBox="${v}" ${a}>${body}</svg>`,path=(d,c='none',s='',w=3)=>`<path d="${d}" fill="${c}" ${s?'stroke="'+s+'" stroke-width="'+w+'"':''} stroke-linecap="round" stroke-linejoin="round"/>`,circ=(x,y,r,c,s='none',w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${w}"/>`,group=(tr,b)=>`<g transform="${tr}">${b}</g>`,ink='#102e50',gold='#ffcc36',paper='#fffdf3',red='#f05432',mint='#54dcc0'
+function star(x=32,y=32,r=28,c=gold,s=ink){return path('M'+repeat(10,i=>[x+Math.sin(i*.62832)*r*(i%2?.53:1),y-Math.cos(i*.62832)*r*(i%2?.53:1)]+' ')+'Z',c,s,3)}
+const icons={
+star:star(),play:path('M16 7L55 32 16 57Z',ink,ink,5),pause:path('M20 13V51M44 13V51','none',ink,12),
+back:path('M39 12L18 32 39 52M19 32H56','none','currentColor',7),
+fire:path('M29 3Q31 22 13 29L11 21Q-6 55 30 60Q61 60 56 24L46 32Q48 14 29 3',red,ink,3)+path('M32 27Q31 35 21 43Q17 57 33 57Q52 52 32 27',gold),
+duel:repeat(2,i=>group(i?'translate(64 0) scale(-1 1)':'',path('M7 5L22 9 49 40 39 48 9 20Z',i?mint:'#ff8051',ink)+path('M34 52L52 34M46 46L57 57','none',ink,8)+path('M34 52L52 34','none',gold,4))),
+daily:circ(31,32,24,gold,ink,3)+repeat(8,i=>group('rotate('+45*i+' 31 32)',path('M31 1V11','none',ink,4)))+path('M19 33L28 42 45 22','none',ink,6),
+target:circ(30,35,25,paper,ink,3)+circ(30,35,17,red)+circ(30,35,10,paper)+circ(30,35,5,red)+path('M30 35L57 7M44 20V10L53 3V12H62L55 20Z',mint,ink,3),
+map:path('M4 12L22 6 42 14 60 7V52L42 58 22 50 4 56Z',paper)+path('M22 6L42 14V58L22 50Z','#e6b96e')+path('M11 40Q20 13 32 36T52 24','none','#166a6b',4)+star(50,19,13,red),
+brush:path('M17 38L46 6Q60 -1 57 14L29 46Z',gold,paper)+path('M4 55Q9 51 11 41Q16 27 29 38Q40 56 4 55Z',mint,paper),
+cup:path('M14 14H4Q3 36 26 36M50 14H60Q61 36 38 36','none',gold,5)+path('M13 7H51Q51 35 36 39V50L49 53V58H15V53L28 50V39Q13 35 13 7',gold,paper)+star(32,22,10,red,red),
+move:path('M32 4V60M4 32H60M22 14L32 4 42 14M22 50L32 60 42 50M14 22L4 32 14 42M50 22L60 32 50 42','none','currentColor',5),
+lock:path('M18 32V21A14 14 0 0 1 46 21V32','none',ink,6)+path('M11 27H53V57H11Z',ink,ink)+circ(32,41,5,paper),
+heart:path('M32 56Q-9 26 9 11Q22 2 32 16Q43 2 55 11Q73 26 32 56',red,paper)}
+export function logo(){
+let letters=['M83 15Q61 -5 32 3Q0 11 0 66Q0 126 46 125Q73 124 86 102L60 80Q38 106 38 63Q38 23 60 46Z','M0 0H37V78Q44 100 54 78V0H91V77Q91 125 45 125Q0 125 0 77Z','M0 122L25 0H78L100 122H62L59 101H39L36 122ZM43 74H56L50 30Z','M0 122V0H52Q98 0 92 47Q90 67 73 74L99 122H57L37 80V122ZM37 29V56Q56 56 56 42Q56 27 37 29Z','M0 0H91V35H64V122H26V35H0Z']
+let word=(i,x,y,s,r)=>group(`translate(${x} ${y}) rotate(${r}) scale(${s})`,`<path fill-rule="evenodd" d="${letters[i]||'M0 0H38V87H78V122H0Z'}"/>`)
+let shapes=word(0,27,144,1.03,-4)+word(1,125,137,1,-2)+word(2,217,133,1,0)+word(3,322,132,1,1)+word(4,422,135,1,2)+word(2,502,141,1,3)
+let la='M225 77C268 57 309 -7 262 23C232 43 250 93 206 111Q252 94 277 113M335 67C321 32 268 106 297 105Q311 103 334 69Q312 127 361 87'
+let bird=group('translate(393 11) scale(.86)',path('M55 100L52 134M44 134H62M79 97L75 133M67 133H85','none',ink,6)+path('M82 73L165 93 153 104 101 103 138 117 124 123 69 108','#694b3b',ink,6)+path('M24 42C14 -5 75 -8 88 26Q95 43 119 82C103 126 32 134 20 81Q16 61 24 42','#a87550',ink,6)+path('M24 57Q39 73 72 68Q86 103 104 97Q62 137 29 94Q19 80 24 57','#e3b786')+path('M60 55Q84 26 128 92Q72 104 60 55','#805539',ink,5)+path('M78 60L100 77M75 70L88 81','none','#d79661',4)+path('M28 34L0 45 28 49Z','#ffcd50',ink,5)+circ(48,32,12,'#fff2ca')+circ(46,32,9,ink)+circ(43,28,3,'white')+path('M30 12Q43 2 54 8','none','#e9ae74',4))
+let script=[34,17].map((v,i)=>path(la,'none',i?'#fffdf1':ink,v)).join('')
+let underline=path('M43 310Q288 242 589 302Q276 275 43 310Z','#de2344','#fff8ec',5)
+
+return svg(group('translate(4 12) rotate(-5 310 159)',`<g class="bird">${bird}</g>`+script+group('translate(16 0) skewX(-6)',[[12,ink,22],[8,'#2272ad',13],[0,ink,13],[0,'#fffdf1',1]].map(([y,c,w])=>`<g transform="translate(0 ${y})" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round">${shapes}</g>`).join('')+underline)),'-8 -6 640 362','class="logo pop"')}
+for (const [name, drawing] of Object.entries({
+  racha: icons.fire, dia: icons.daily, practica: icons.target, duelo: icons.duel,
+  retos: icons.map, coleccion: icons.brush, logros: icons.cup, vida: icons.heart,
+  seguir: icons.play, estrella: icons.star,
+})) ICONS[name] = svg(drawing);
+
 function portrait(id, happy) {
   const luz = id === 'luz', memo = id === 'memo';
   const skin = luz ? '#e3a16e' : memo ? '#c97849' : '#a95537';
@@ -59,10 +89,33 @@ function portrait(id, happy) {
 const portraits = happy => Object.fromEntries(['beto', 'memo', 'luz'].map(id => [id, portrait(id, happy)]));
 export const PORTRAITS = portraits(false);
 export const HAPPY_PORTRAITS = portraits(true);
+// Painted façades share the same hillside, scale and corrugated zinc roof.
+function postcard(id, paint, roof) {
+  const rect = (x,y,w,h,c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const windows = repeat(3, i => group('translate(' + (65+i*72) + ' 55)',
+    rect(0,0,44,35,paper)+rect(3,3,38,29,ink)+path('M22 2V33M2 17H42','none',paper,2)));
+  const shop = rect(88,48,144,57,ink) + repeat(2,j =>
+    rect(88,76+j*24,144,4,'#e4a772') + repeat(10,i => group('translate('+(96+14*i)+' '+(76+j*24)+')',
+      path(i%3?'M-4 0V-12L-2 -14V-19H2V-14L4 -12V0Z':'M-5 0V-12H5V0Z',[mint,gold,red][(i+j)%3]) + rect(-4,-9,8,5,paper)))) +
+    rect(113,21,94,32,'#ad331e')+'<text x="160" y="44" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="white">La Loma</text>';
+  const bell = path('M134 30L160 4L186 30V48H134Z',paper,ink)+circ(160,43,4,ink)+path('M147 40Q151 37 151 30A9 9 0 0 1 169 30Q169 37 173 40Z',gold,ink);
+  const clock = circ(160,44,24,paper,ink,4)+path('M160 28V44L170 51','none',ink,4);
+  const corridor = repeat(4,i=>rect(46+74*i,42,7,70,'#804534'))+rect(38,105,244,9,'#804534');
+  const scene = rect(0,0,320,120,'#74cfee') + circ(51,25,19,'#fff4af') +
+    path('M0 58L90 12L155 62L252 14L320 58V120H0Z','#498e8d') +
+    repeat(5,i => circ(i*78,90,43,i%2?'#479858':'#1e785c')) +
+    rect(44,42,232,70,paint) + repeat(11,i=>rect(44,44+6*i,232,1,'#102e5022')) +
+    rect(44,90,232,22,id==='barrio'?'#1769ae':'#183c51') +
+    path('M50 20H270L293 45H27Z',roof,ink,2)+
+    repeat(28,i=>path('M'+(52+i*8)+' 21L'+(32+i*9.5)+' 44','none','#ffffff66',2))+
+    windows + (id==='pulperia'?shop:id==='escuela'?corridor+bell:id==='estacion'?corridor+clock:rect(136,53,48,59,'#225277')+circ(173,85,3,gold))+
+    repeat(2,i=>group(i?'translate(320 0) scale(-1 1)':'',path('M23 120Q-7 71 31 110Q6 57 37 90Q57 64 39 108Q67 89 56 112L42 120Z','#85bb39')+circ(33,88,7,'#f44864')));
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120">${scene}</svg>`);
+}
 export const YARD_IMAGES = {
-  barrio: new URL('./assets/barrio.webp', import.meta.url).href,
-  escuela: new URL('./assets/escuela.webp', import.meta.url).href,
-  pulperia: new URL('./assets/pulperia.webp', import.meta.url).href,
-  estacion: new URL('./assets/estacion.webp', import.meta.url).href,
+  barrio: postcard('barrio', paper, '#7894a1'),
+  escuela: postcard('escuela', '#ffdd97', '#d95737'),
+  pulperia: postcard('pulperia', '#44b5a4', '#386580'),
+  estacion: postcard('estacion', '#ce8253', '#46566b'),
 };
 export const PAGE_ICON = new URL('./assets/cuarta.svg', import.meta.url).href;

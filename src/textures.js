@@ -493,13 +493,13 @@ function mint(g, id, silver) {
   g.save();
   g.clearRect(0, 0, 512, 512);
   disc(g, ink, 256, 256, 256);
-  disc(g, silver ? '#829db6' : '#a7421c', 256, 256, 232);
-  disc(g, silver ? '#ffffff' : '#ffb256', 256, 244, 218);
-  disc(g, silver ? ink : '#8e3316', 256, 244, 199);
-  disc(g, silver ? '#d8e9f6' : '#bd4b1b', 256, 244, silver ? 178 : 191);
+  disc(g, silver ? '#829db6' : '#a7421c', 256, 256, silver ? 244 : 232);
+  disc(g, silver ? '#ffffff' : '#ffb256', 256, silver ? 250 : 244, silver ? 236 : 218);
+  disc(g, silver ? '#9fb8cc' : '#8e3316', 256, 244, 199);
+  disc(g, silver ? '#eef6fc' : '#bd4b1b', 256, 244, silver ? 184 : 191);
   g.translate(256, 244);
   g.scale(.89, .89);
-  g.fillStyle = silver ? ink : '#fff0ad';
+  g.fillStyle = silver ? '#3f6690' : '#fff0ad';
   stamp(g, id);
   g.restore();
 }

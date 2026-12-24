@@ -107,9 +107,9 @@ export function setYard(id, obstacles = []) {
   const [sx, sy] = lighting[id];
   scene.background.set('#59b7e2');
   sky.color.set('#fffdf3');
-  sky.intensity = 2.25;
+  sky.intensity = 2.7;
   sun.color.set('#fff6df');
-  sun.intensity = 1.65;
+  sun.intensity = 1.8;
   sun.position.set(sx, sy, 3.5);
 
   if (blocks) {
