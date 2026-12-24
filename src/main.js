@@ -390,6 +390,8 @@ function record(owned, kind, captured, target = game.target) {
   if (captured) cheer();
   prefs.counts.throws++;
   if (captured) prefs.counts.wins++;
+  if (captured && kind === 'touch') prefs.counts.touches++;
+  if (rival && game.winner === 1) prefs.counts.duels++;
   const event = { kind, target, shot: table.shot, gap: table.shot.gap, from: setup.from, control: state.mode,
     yard: options.yard, rival: rival?.id, stars: run?.stars, progress: prefs.progress, counts: prefs.counts };
   const fresh = [];

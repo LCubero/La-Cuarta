@@ -4,7 +4,7 @@ import { load, save } from './store.js';
 const defaults = {
   owned: [], trail: null, graffiti: null,
   coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
-  mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0 }, rival: null };
+  mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0, touches: 0, duels: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
   expect(load({ getItem: () => raw })).toEqual(defaults);
 });
@@ -48,7 +48,7 @@ test('filters corrupt progress, counts and ids', () => {
 });
 
 test('saves earned stars, trophies, counts and the selected opponent', () => {
-  const settings = { ...defaults, tutorial: true, progress: { 'barrio-1': 3 }, awards: ['first'], counts: { throws: 8, wins: 1 }, rival: 'luz' };
+  const settings = { ...defaults, tutorial: true, progress: { 'barrio-1': 3 }, awards: ['first'], counts: { throws: 8, wins: 1, touches: 1, duels: 0 }, rival: 'luz' };
   let raw;
   save(settings, { setItem: (_, value) => { raw = value; } });
   expect(load({ getItem: () => raw })).toEqual(settings);
@@ -105,4 +105,14 @@ test('tabs keep both purchases even if combined cost exceeds earnings', () => {
   save({ ...a, owned: ['luna'] }, storage);
   save({ ...b, owned: ['hielo'] }, storage);
   expect(load(storage).owned).toEqual(['luna', 'hielo']);
+});
+
+test('touches and duels start at zero in an old save, stay possible and never shrink', () => {
+  const read = (counts) => load({ getItem: () => JSON.stringify({ counts }) }).counts;
+  expect(read({ throws: 9, wins: 4 })).toEqual({ throws: 9, wins: 4, touches: 0, duels: 0 });
+  expect(read({ throws: 9, wins: 4, touches: 7, duels: -1 })).toEqual({ throws: 9, wins: 4, touches: 4, duels: 0 });
+  let raw = JSON.stringify({ counts: { throws: 9, wins: 4, touches: 3, duels: 2 } });
+  const storage = { getItem: () => raw, setItem: (_, value) => { raw = value; } };
+  save({ ...load(storage), counts: { throws: 10, wins: 5, touches: 1, duels: 1 } }, storage);
+  expect(load(storage).counts).toEqual({ throws: 10, wins: 5, touches: 3, duels: 2 });
 });

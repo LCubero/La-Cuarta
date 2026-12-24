@@ -203,7 +203,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
     tile('practice', 'practica', 'Práctica', 'A tu ritmo', () => setup(false));
     tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, levels);
     tile('collection', 'coleccion', 'Colección', unlocked(prefs).length + ' de ' + COINS.length + ' monedas', collection);
-    tile('awards', 'logros', 'Logros', prefs.awards.length + ' / ' + AWARDS.length, awards);
+    tile('awards', 'logros', 'Tu progreso', 'Logros: ' + prefs.awards.length + ' de ' + AWARDS.length, awards);
     tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
     const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
     soundFace(sound, prefs.sound);
@@ -383,7 +383,27 @@ export function screens(prefs, start, home, toggleSound, leave) {
     main.focus();
   }
   function awards() {
-    page('Logros', true);
+    page('Tu progreso', true);
+    const { throws, wins, touches, duels } = prefs.counts;
+    add(choices, 'h2', 'Estadísticas');
+    const table = add(choices, 'dl');
+    for (const [label, value] of [
+      ['Tiros', throws],
+      ['Monedas ganadas', wins],
+      ['Tiros que ganan', throws ? Math.round(100 * wins / throws) + ' %' : '–'],
+      ['Toques', touches],
+      ['Mejor racha', prefs.streak],
+      ['Récord en Práctica', prefs.best],
+      ['Días seguidos, mejor', prefs.daily.best],
+      ['Estrellas ganadas', totalStars(prefs.progress) + ' de ' + LEVELS.length * 3],
+      ['Duelos ganados', duels],
+    ]) {
+      const box = add(table, 'div');
+      add(box, 'dt', label);
+      add(box, 'dd', String(value));
+    }
+    add(choices, 'small', 'Se guardan solo en este dispositivo. Los toques y los duelos se cuentan desde diciembre de 2026.');
+    add(choices, 'h2', 'Logros');
     const list = add(choices, 'ul');
     for (const a of AWARDS) {
       const card = add(list, 'li');

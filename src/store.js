@@ -24,6 +24,8 @@ function settings(value) {
   const awards = Array.isArray(value?.awards) ? value.awards : [];
   const throws = count(value?.counts?.throws);
   const wins = Math.min(throws, count(value?.counts?.wins));
+  const touches = Math.min(wins, count(value?.counts?.touches));
+  const duels = count(value?.counts?.duels);
   const owned = SHOP.filter(i => Array.isArray(value?.owned) && value.owned.includes(i.id));
   const selection = type => owned.find(i => i.type === type && i.id === value[type])?.id ?? null;
   const records = {
@@ -39,7 +41,7 @@ function settings(value) {
     ...records,
     coin: unlocked(records).includes(value?.coin) ? value.coin : 'cuarta',
     tutorial: value?.tutorial === true || wins > 0, // who has won already knows how
-    counts: { throws, wins },
+    counts: { throws, wins, touches, duels },
     rival: RIVALS.some(r => r.id === value?.rival) ? value.rival : null,
     mode: value?.mode === 'duel' ? 'duel' : 'practice',
     control: value?.control === 'flick' ? 'flick' : 'aim',
@@ -71,10 +73,7 @@ function gather(value, saved) {
     progress,
     owned: [...new Set([...(value.owned ?? []), ...saved.owned])],
     awards: [...new Set([...(value.awards ?? []), ...saved.awards])],
-    counts: {
-      throws: Math.max(value.counts?.throws ?? 0, saved.counts.throws),
-      wins: Math.max(value.counts?.wins ?? 0, saved.counts.wins),
-    },
+    counts: Object.fromEntries(Object.entries(saved.counts).map(([id, n]) => [id, Math.max(value.counts?.[id] ?? 0, n)])),
     best: Math.max(value.best ?? 0, saved.best),
     streak: Math.max(value.streak ?? 0, saved.streak),
     daily: later(value.daily ?? saved.daily, saved.daily),
