@@ -65,6 +65,46 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Evidencia:** `src/levels.js`, `src/streak.js`, `src/daily.js`, `src/collection.js`, `src/screens.js` y `src/walk.js`.
 - **Condición del siguiente avance:** varias personas entienden el tiro sin explicación.
 
+### RH-W-0008: Variedad y premios
+
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, da motivos para seguir jugando. **Estado:** `active`. **Dependencias:** RH-W-0004.
+- **Completado:** en local, sin publicar: aro de estabilidad fuera del dedo; balde, cono, bola y carrito que se mueven; 28 retos; tienda con estrellas para monedas, estelas y grafitis; estadísticas del dispositivo.
+- **Restante:** que Luis Diego lo juegue y opine, y publicarlo si lo aprueba.
+- **Evidencia:** `src/obstacles.js`, `src/shop.js`, `src/levels.js` y sus pruebas, rama `feat/variedad-y-premios`.
+- **Condición del siguiente avance:** Luis Diego aprueba la tanda en su celular.
+
+### RH-W-0009: Interfaz refinada
+
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, es lo primero que se ve. **Estado:** `ready`. **Dependencias:** RH-W-0008.
+- **Completado:** nada todavía.
+- **Restante:** refinar inicio, partida, tienda y estadísticas a partir de lo que señale Luis Diego.
+- **Evidencia:** ninguna todavía.
+- **Condición del siguiente avance:** Luis Diego señala qué pantallas no le convencen después de probar la tanda.
+
+### RH-W-0010: Escenario nuevo
+
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, aporta novedad. **Estado:** `ready`. **Dependencias:** RH-W-0008.
+- **Completado:** nada todavía.
+- **Restante:** un lugar nuevo con piso, pared, sonido, imagen y retos propios.
+- **Evidencia:** los cuatro lugares de `src/yards.js` como modelo.
+- **Condición del siguiente avance:** Luis Diego elige el lugar.
+
+### RH-W-0011: Reto a un amigo
+
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, trae gente nueva sin servidor. **Estado:** `proposed`. **Dependencias:** RH-W-0008.
+- **Completado:** nada todavía.
+- **Restante:** un enlace que abre el mismo reto y muestra el resultado a superar.
+- **Evidencia:** ninguna todavía.
+- **Condición del siguiente avance:** se define qué lleva el enlace.
+
+### RH-W-0012: Ranking entre personas
+
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `blocked`. **Dependencias:** RH-W-0008.
+- **Completado:** nada todavía.
+- **Restante:** decidir servidor, nombres visibles, trampas y privacidad; luego construirlo.
+- **Evidencia:** `decisions.md` establece que hoy no hay backend.
+- **Condición del siguiente avance:** bloqueado hasta que Luis Diego decida si el juego tendrá servidor.
+
 ## Registros resueltos
 <!-- doc-role:resolved-records -->
 

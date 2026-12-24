@@ -49,3 +49,10 @@ Este archivo registra los cambios completados en orden cronológico.
 - Tercera publicación en `l4.ld9.dev`, commit `8f6323c`.
 - La moneda que se busca ya no lleva marcador: se ilumina el círculo del piso a su alrededor, y se apaga al empezar a tirar.
 - Cuarta publicación en `l4.ld9.dev`, commit `b05414c`.
+
+## 2026-12-24
+
+- El aro de estabilidad aparece alrededor del punto de la pared, nunca debajo del dedo.
+- Obstáculos nuevos: balde, cono, bola que rueda y carrito que cierra el paso por ratos. Ocho retos más, 28 en total. Lo ganado y lo que ya estaba abierto se conservan.
+- Las estrellas se pueden gastar en Colección: cuatro monedas, tres estelas y cuatro grafitis. Solo cambian la apariencia y no quitan lo ganado.
+- «Tu progreso» reúne estadísticas y logros.

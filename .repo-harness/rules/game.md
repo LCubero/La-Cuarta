@@ -6,6 +6,7 @@ Load when: changing physics, rendering, interface, controls, art, audio, or save
 
 - SI units at real scale, fixed timestep, never tied to the display refresh rate.
 - Colliders are simple shapes in code; the coin is a true cylinder with a rounded rim, never a polygon prism.
+- What moves (ball, cart) follows a pure function of time that the screen and the physics share: the same throw at the same moment always ends the same.
 - Never fake an outcome: no hidden nudges, magnets, or forced landings. Tune materials and the solver instead.
 - Change a physics constant only with a before/after measurement of tunneling, on-edge rests, and settling time.
 - Game rules live in pure functions tested without a browser. `docs/reglas.md` owns the rules.
@@ -18,7 +19,7 @@ Load when: changing physics, rendering, interface, controls, art, audio, or save
 
 ## Art And Content
 
-- Coins are fictional: no real coin design, coat of arms, or "BCCR". No betting, purchases, or prizes.
+- Coins are fictional: no real coin design, coat of arms, or "BCCR". No betting, real money, or prizes. Stars won by playing may be spent on looks only: never on anything that changes a throw, and never taking away what was won.
 - Label a tradition as documented, recalled, or house rule. Never present a house rule as official.
 - Editable originals stay outside the player's download.
 - Learn from unlicensed or copyleft repositories; never copy their code.
