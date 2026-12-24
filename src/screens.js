@@ -4,8 +4,9 @@ import { RIVALS } from './rival.js';
 import { AWARDS } from './awards.js';
 
 import { ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
-import { coinImage } from './textures.js';
-import { COINS, progressOf, unlocked } from './collection.js';
+import { SHOP, balance, buy } from './shop.js';
+import { coinImage, decorate } from './textures.js';
+import { ALL_COINS as COINS, progressOf, unlocked } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
 import { save } from './store.js';
 
@@ -135,6 +136,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
     start(options);
   };
   let dayTimer;
+  let refreshCollection;
   function page(title, wide = false) {
     clearTimeout(dayTimer);
     document.body.classList.add('browsing');
@@ -142,6 +144,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
     menu.classList.toggle('wide', wide);
     $('back').hidden = title === 'La Cuarta';
     $('title').textContent = title;
+    refreshCollection = null;
     choices.className = '';
     choices.replaceChildren();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -199,7 +202,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
     tile('duel', 'duelo', 'Duelo', 'A 5 o 10 puntos', () => setup(true));
     tile('practice', 'practica', 'Práctica', 'A tu ritmo', () => setup(false));
     tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, levels);
-    tile('collection', 'coleccion', 'Colección', unlocked(prefs).length + ' / ' + COINS.length, collection);
+    tile('collection', 'coleccion', 'Colección', unlocked(prefs).length + ' de ' + COINS.length + ' monedas', collection);
     tile('awards', 'logros', 'Logros', prefs.awards.length + ' / ' + AWARDS.length, awards);
     tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
     const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
@@ -209,23 +212,71 @@ export function screens(prefs, start, home, toggleSound, leave) {
   function collection() {
     page('Colección', true);
     choices.className = 'collection';
-    for (const coin of COINS) {
-      const { now, goal } = progressOf(coin, prefs);
-      const card = button(choices, '', () => {
-        prefs.coin = coin.id;
-        save(prefs);
-        for (const item of choices.children) {
-          item.setAttribute('aria-pressed', item === card);
-          if (!item.disabled) item.lastChild.textContent = item === card ? '✓ En uso' : 'Usar';
-        }
-      }, coin.id);
-      card.disabled = now < goal;
-      card.setAttribute('aria-pressed', coin.id === prefs.coin);
-      image(card, coinImage(coin.id));
-      add(card, 'b', coin.name);
-      add(card, 'small', coin.text);
-      add(card, 'strong', card.disabled ? now + ' / ' + goal : coin.id === prefs.coin ? '✓ En uso' : 'Usar');
+    const wallet = add(choices, 'strong');
+    const status = add(choices, 'div');
+    status.setAttribute('role', 'status');
+    const cards = [];
+    let pending = null;
+    function refresh() {
+      const available = balance(prefs);
+      wallet.textContent = 'Estrellas para gastar: ' + available;
+      for (const { card, item, type, action } of cards) {
+        const active = prefs[type] === item.id;
+        const missing = item.price - available;
+        const owned = item.need || prefs.owned.includes(item.id);
+        if (item.need) {
+          const { now, goal } = progressOf(item, prefs);
+          card.disabled = now < goal;
+          if (card.disabled) {
+            const units = { stars: 'Estrellas', days: 'Días', streak: 'Monedas' };
+            action.textContent = goal === 1 ? 'Por ganar' : units[item.need.type] + ': ' + now + ' de ' + goal;
+            continue;
+          }
+        } else card.disabled = !owned && missing > 0;
+        if (owned) card.setAttribute('aria-pressed', active);
+        action.textContent = card.disabled
+          ? missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas'
+          : !owned ? pending === item.id ? 'Confirmar' : 'Comprar'
+          : !active ? 'Usar' : type === 'coin' ? 'En uso' : 'En uso · Quitar';
+      }
     }
+    function select(item, type) {
+      let message;
+      if (!item.need && !prefs.owned.includes(item.id)) {
+        if (pending !== item.id) {
+          pending = item.id;
+          refresh();
+          status.textContent = item.name + ': confirma la compra por ' + item.price + ' estrellas.';
+          return;
+        }
+        message = buy(prefs, item.id) ? 'Compra realizada' : 'No se pudo comprar';
+      } else {
+        const remove = type !== 'coin' && prefs[type] === item.id;
+        prefs[type] = remove ? null : item.id;
+        message = remove ? 'Se quitó' : 'En uso';
+      }
+      pending = null;
+      save(prefs);
+      refresh();
+      status.textContent = item.name + ': ' + message + '. ' + wallet.textContent;
+    }
+    for (const [type, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis']]) {
+      add(choices, 'h2', title);
+      for (const item of type === 'coin' ? COINS : SHOP.filter(i => i.type === type)) {
+        const card = button(choices, '', () => select(item, type), item.id);
+        if (type === 'coin') image(card, coinImage(item.id));
+        else {
+          const preview = add(card, 'canvas');
+          preview.width = preview.height = 200;
+          decorate(preview.getContext('2d'), item.id);
+        }
+        add(card, 'b', item.name);
+        add(card, 'small', item.text ?? item.price + ' estrellas');
+        cards.push({ card, item, type, action: add(card, 'strong') });
+      }
+    }
+    refreshCollection = refresh;
+    refresh();
   }
   function setup(duel) {
     page(duel ? 'Duelo' : 'Práctica', duel);
@@ -347,5 +398,5 @@ export function screens(prefs, start, home, toggleSound, leave) {
       add(card, 'strong', own ? '★ Conseguido' : 'Pendiente');
     }
   }
-  return { index, result, streakEnd, learned };
+  return { index, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
 }

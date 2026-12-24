@@ -1,5 +1,5 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
-import { paint, cement, plaster, relief, remint, yardFloor, yardWall, landmark, obstacleMap, roundMap } from './textures.js';
+import { decorate, paint, cement, plaster, relief, remint, yardFloor, yardWall, landmark, obstacleMap, roundMap } from './textures.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COIN, CUARTA, MARK } from './shot.js';
@@ -21,6 +21,22 @@ const dotTexture = () =>
     g.strokeStyle = '#14181d';
     g.stroke();
   });
+
+const stencil = paint(256, () => {});
+const mural = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85),
+  new THREE.MeshBasicMaterial({ map: stencil, transparent: true, opacity: 0.52, depthWrite: false }));
+mural.position.set(0, 1.12, 0.004);
+mural.renderOrder = -1;
+scene.add(mural);
+
+export function setGraffiti(id) {
+  mural.visible = Boolean(id);
+  if (!id) return;
+  const g = stencil.image.getContext('2d');
+  g.clearRect(0, 0, 256, 256);
+  decorate(g, id);
+  stencil.needsUpdate = true;
+}
 
 const sky = new THREE.HemisphereLight('#fffafa', '#b1a1aa', 1.75);
 const sun = new THREE.DirectionalLight('#ffe1ae', 2.3);

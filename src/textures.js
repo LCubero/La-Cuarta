@@ -327,6 +327,11 @@ function paintBlock(g, kind) {
 
 // Dies on a 100-unit grid. Cutouts stay recessed in both metals.
 const dies = {
+  luna: 'M58 13A37 37 0 1 0 86 62A34 34 0 0 1 58 13 M66 25L70 37L82 41L70 45L66 57L62 45L50 41L62 37Z',
+  pez: 'M12 50Q31 26 58 36L73 17L68 40L87 31L81 50L87 69L66 58Q39 78 12 50 M28 46a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M42 42Q60 51 42 59Q49 51 42 42',
+  rayo: 'M51 12H74L53 42H78L30 88L44 55H23Z',
+  gato: 'M16 26L37 37Q50 32 63 37L84 26L81 61Q50 96 19 61Z M27 47Q42 46 43 56Q29 59 27 47 M73 47Q58 46 57 56Q71 59 73 47 M44 61H56L50 67Z M53 12A10 10 0 1 0 60 25Q47 25 53 12',
+
   colibri: 'M18 74L34 54Q21 41 21 24Q40 30 47 45Q48 26 61 17L55 39Q64 25 72 35L89 39L72 41Q63 63 42 60L28 81L30 69Z M28 33L41 48L33 42Z M63 36a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   carreta: 'M50 12a38 38 0 1 0 .01 0M50 17a33 33 0 1 0 .01 0M50 39a11 11 0 1 0 .01 0M50 46a4 4 0 1 0 .01 0',
   cafe: 'M25 79Q44 57 51 35L55 36Q48 60 29 82Z M48 35Q29 46 18 30Q34 18 48 35 M24 30L43 35L32 30Z M51 32Q47 14 67 16Q66 29 51 32 M55 59Q66 40 86 52Q75 68 55 59 M60 58L78 53L69 53Z M42 70Q59 62 70 79Q51 88 42 70 M22 49a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M26 47Q31 40 34 47Q30 44 26 47 M56 39a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M60 37Q65 30 68 37Q64 34 60 37',
@@ -337,6 +342,29 @@ const dies = {
   orquidea: 'M46 43C31 18 50 0 57 22Q60 31 53 43Q75 10 87 38Q90 57 64 52Q85 62 72 77Q63 80 59 65L56 54Q50 47 44 54L41 65Q37 80 28 77Q15 62 36 52Q10 57 13 38Q25 10 46 43 M20 37Q22 50 40 48Q26 44 20 37 M80 37Q78 50 60 48Q74 44 80 37 M50 37L48 23L52 23Z M50 55C37 59 50 70 40 77Q50 91 60 77C50 70 63 59 50 55',
   sol: 'M50 29a21 21 0 1 0 .01 0M38 49Q42 40 46 49Z M54 49Q58 40 62 49Z M39 54Q50 60 61 54Q50 69 39 54',
 };
+
+export const trailColors = { hielo: '#79ddff', brasa: '#ff8149', menta: '#70ffb5' };
+
+// The card and wall use the same stencil.
+const murals = {
+  olas: ['#136d92', 'M9 47Q25 18 48 41T91 35 M9 64Q25 35 48 58T91 52'],
+  sierra: ['#814161', 'M7 68L32 30L56 68H7 M48 48L65 23L93 68H70'],
+  brote: ['#127361', 'M49 81Q58 29 16 30Q14 59 49 57 M51 66Q49 21 84 21Q87 51 54 51'],
+  alas: ['#703980', 'M50 51C10 1 -7 45 32 54C9 70 45 87 50 51C90 1 107 45 68 54C91 70 55 87 50 51'],
+};
+
+export function decorate(g, id) {
+  g.save();
+  g.scale(g.canvas.width / 100, g.canvas.height / 100);
+  const [color, path] = murals[id] ?? [trailColors[id], 'M13 69Q39 67 84 31 M37 75Q54 69 74 52'];
+  g.lineCap = g.lineJoin = 'round';
+  for (const [width, ink] of [[12, '#fff1cd'], [7, color]]) {
+    g.strokeStyle = ink;
+    g.lineWidth = width;
+    g.stroke(new Path2D(path));
+  }
+  g.restore();
+}
 
 function stamp(g, id) {
   if (!id) {

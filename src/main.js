@@ -10,10 +10,10 @@ import { YARDS } from './yards.js';
 import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
-import { setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
+import { setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { ambience, audio, jolt, sound } from './sound.js';
@@ -223,6 +223,7 @@ function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: e
   recordToBeat = prefs.streak;
   setCoin(1, prefs.coin);
   setCoin(2, 'cuarta');
+  setGraffiti(prefs.graffiti);
   run = level ? startLevel(level) : null;
   rival = RIVALS.find(r => r.id === id);
   prefs.mode = duel ? 'duel' : 'practice';
@@ -250,6 +251,7 @@ function home() {
   dropDrag();
   measure(null);
   game = null;
+  setGraffiti(null);
   for (const mesh of [mine, theirs, feet, pointer, cuartaRing, arc, markRing]) mesh.visible = false;
   showAim(false, mark, true);
   $('power').hidden = $('focus').hidden = true;
@@ -928,6 +930,7 @@ window.addEventListener('storage', () => {
   showSound();
   audio(prefs.sound && !paused && !document.hidden);
   setCoin(1, prefs.coin);
+  setGraffiti(game && prefs.graffiti);
   for (const input of modes) input.checked = input.value === prefs.control;
   // In the middle of a throw the new control waits for the next one: see reset.
   if (!lesson && state.mode !== prefs.control && state.phase === 'aim' && !drag && !state.charging && state.focus === null) {
@@ -935,6 +938,7 @@ window.addEventListener('storage', () => {
     if (game?.solo) say(instruction());
   }
   if (browsing() && $('challenges')) ui.index();
+  else ui.syncCollection();
 });
 function showSound() {
   soundFace($('sound'), prefs.sound);
@@ -1079,6 +1083,7 @@ function drawPower() {
 }
 
 function clearEffects() {
+  showTrail(null);
   $('hint').hidden = true;
   $('toast').textContent = '';
   toastTime = 0;
@@ -1206,6 +1211,8 @@ function frame(now) {
     const t = clamp(table.shot.time / RELEASE_S, 0, 1);
     if (t < 1) moving.position.lerpVectors(hand, point.copy(moving.position), t * t * (3 - 2 * t));
   }
+  const tracing = state.phase === 'fly' && player === 1 && !calm.matches && !state.skip &&
+    !table.shot.wall && !table.shot.stopped && !table.shot.invalid;
   target.visible = cuartaRing.visible = Boolean(table.rival);
   if (table.rival) {
     place(target, table.rival, k);
@@ -1249,6 +1256,7 @@ function frame(now) {
   camera.lookAt(look);
   if (aiming) holdCoin(moving, camera, state.power);
   if (lesson && aiming) pointHint();
+  showTrail(tracing && prefs.trail);
   updateEffects(dt, calm.matches);
   renderer.render(scene, camera);
 
@@ -1258,6 +1266,7 @@ try {
   await initPhysics();
   rivalShot(Math.random); // compiles the physics now: on a slow phone it would freeze the first throw
   renderer = buildScene(canvas);
+  renderer.compile(scene, camera);
   new ResizeObserver(resize).observe(canvas);
   $('pause').disabled = false;
   home();

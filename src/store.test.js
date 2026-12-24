@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { load, save } from './store.js';
 
 const defaults = {
+  owned: [], trail: null, graffiti: null,
   coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
   mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
@@ -80,4 +81,28 @@ test('the later day wins, and the better stars of the same day', () => {
 test('whoever has already won a coin does not need the tutorial', () => {
   expect(load({ getItem: () => '{"counts":{"throws":9,"wins":1}}' }).tutorial).toBe(true);
   expect(load({ getItem: () => '{"counts":{"throws":9,"wins":0}}' }).tutorial).toBe(false);
+});
+
+test('round trips purchases and selections, filtering invalid and duplicate ids', () => {
+  let raw;
+  const storage = { setItem: (_, v) => { raw = v; }, getItem: () => raw };
+  const data = { coin: 'luna', trail: 'hielo', graffiti: 'olas' };
+  save({ ...defaults, ...data, owned: ['luna', 'hielo', 'olas', 'fake', 'olas'] }, storage);
+  expect(load(storage)).toEqual({ ...defaults, ...data, owned: ['luna', 'hielo', 'olas'] });
+});
+
+test.each(['trail', 'graffiti'])('rejects unowned or wrong category %s', key => {
+  for (const id of ['luna', key === 'trail' ? 'hielo' : 'olas']) {
+    const raw = JSON.stringify({ owned: ['luna'], [key]: id, coin: 'pez' });
+    expect(load({ getItem: () => raw })).toEqual({ ...defaults, owned: ['luna'] });
+  }
+});
+
+test('tabs keep both purchases even if combined cost exceeds earnings', () => {
+  let raw = '{"progress":{"barrio-1":3,"barrio-2":3}}';
+  const storage = { getItem: () => raw, setItem: (_, v) => { raw = v; } };
+  const a = load(storage), b = load(storage);
+  save({ ...a, owned: ['luna'] }, storage);
+  save({ ...b, owned: ['hielo'] }, storage);
+  expect(load(storage).owned).toEqual(['luna', 'hielo']);
 });

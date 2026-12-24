@@ -3,7 +3,58 @@ import * as THREE from 'three';
 
 import { camera, mine, theirs, scene } from './scene.js';
 import { COIN, CUARTA, MARK } from './shot.js';
-import { paint } from './textures.js';
+import { paint, trailColors } from './textures.js';
+
+// Reuse the last few visible coin positions. Depth testing keeps the dots behind solid surfaces.
+const wake = new THREE.Group();
+const trailMap = paint(32, g => {
+  g.fillStyle = 'white';
+  g.beginPath();
+  g.arc(16, 16, 15, 0, 7);
+  g.fill();
+});
+for (let i = 0; i < 10; i++) {
+  const fade = 1 - i / 10;
+  const dot = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: trailMap, opacity: 0.85 * fade, depthWrite: false, sizeAttenuation: false,
+  }));
+  dot.scale.setScalar(0.015 * fade);
+  wake.add(dot);
+}
+scene.add(wake);
+const projectedDot = new THREE.Vector3();
+let samples = 0;
+
+export function showTrail(id) {
+  wake.visible = Boolean(id);
+  if (!id) {
+    samples = 0;
+    return;
+  }
+  camera.updateMatrixWorld();
+  const scale = camera.projectionMatrix.elements[5];
+  for (let i = 0; i < coins.length; i++) {
+    const item = coins[i];
+    item.pos.copy(item.coin.position).applyMatrix4(camera.matrixWorldInverse);
+    item.radius = COIN.radius * scale / -item.pos.z;
+    item.pos.applyMatrix4(camera.projectionMatrix);
+  }
+  const dots = wake.children;
+  for (let i = dots.length - 1; i >= 0; i--) {
+    const dot = dots[i];
+    dot.visible = i > 0 && i <= samples;
+    dot.position.copy(i ? dots[i - 1].position : mine.position);
+    if (!dot.visible) continue;
+    projectedDot.copy(dot.position).project(camera);
+    for (let j = 0; j < coins.length; j++) {
+      const { coin, pos, radius } = coins[j];
+      if (coin.visible && Math.hypot((pos.x - projectedDot.x) * camera.aspect, pos.y - projectedDot.y)
+        < radius + dot.scale.x * scale) dot.visible = false;
+    }
+    dot.material.color.set(trailColors[id]);
+  }
+  if (samples < dots.length) samples++;
+}
 
 function chalk(size, draw) {
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({

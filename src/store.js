@@ -2,6 +2,7 @@ import { LEVELS } from './levels.js';
 import { AWARDS } from './awards.js';
 import { RIVALS } from './rival.js';
 import { unlocked } from './collection.js';
+import { SHOP } from './shop.js';
 
 const count = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 const key = 'la-cuarta';
@@ -23,7 +24,12 @@ function settings(value) {
   const awards = Array.isArray(value?.awards) ? value.awards : [];
   const throws = count(value?.counts?.throws);
   const wins = Math.min(throws, count(value?.counts?.wins));
+  const owned = SHOP.filter(i => Array.isArray(value?.owned) && value.owned.includes(i.id));
+  const selection = type => owned.find(i => i.type === type && i.id === value[type])?.id ?? null;
   const records = {
+    owned: owned.map(i => i.id),
+    trail: selection('trail'),
+    graffiti: selection('graffiti'),
     progress,
     awards: AWARDS.map(a => a.id).filter(id => awards.includes(id)),
     streak: count(value?.streak),
@@ -63,6 +69,7 @@ function gather(value, saved) {
   for (const [id, stars] of Object.entries(value.progress ?? {})) progress[id] = Math.max(stars, progress[id] ?? 0);
   Object.assign(value, {
     progress,
+    owned: [...new Set([...(value.owned ?? []), ...saved.owned])],
     awards: [...new Set([...(value.awards ?? []), ...saved.awards])],
     counts: {
       throws: Math.max(value.counts?.throws ?? 0, saved.counts.throws),

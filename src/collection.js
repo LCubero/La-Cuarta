@@ -1,5 +1,6 @@
 // Fictional coins to win by playing. What is unlocked follows from the saved records.
 import { totalStars } from './levels.js';
+import { SHOP } from './shop.js';
 
 const stars = (goal) => ({ type: 'stars', goal });
 const award = (id) => ({ type: 'award', id, goal: 1 });
@@ -27,8 +28,11 @@ export function progressOf({ need }, prefs) {
   return { now: Math.min(now, need.goal), goal: need.goal };
 }
 
+export const ALL_COINS = [...COINS, ...SHOP.filter(item => item.type === 'coin')];
+
 export const unlocked = (prefs) =>
-  COINS.filter((coin) => {
+  ALL_COINS.filter((coin) => {
+    if (!coin.need) return prefs.owned?.includes(coin.id);
     const { now, goal } = progressOf(coin, prefs);
     return now >= goal;
   }).map((coin) => coin.id);
