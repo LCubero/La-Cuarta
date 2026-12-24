@@ -1038,6 +1038,7 @@ function place(mesh, c, k) {
 
 // The moving ring meets the fixed one when it is time to release.
 const RING = { closed: 34, open: 64 };
+const BAR = 76; // far edge of the power bar
 function drawFocus() {
   const on = state.focus !== null;
   $('focus').hidden = !on;
@@ -1046,8 +1047,12 @@ function drawFocus() {
   const { clientWidth: w, clientHeight: h } = canvas;
   const r = canvas.getBoundingClientRect();
   const edge = RING.open + 4;
-  const x = clamp(drag ? drag.x - r.left : w / 2, edge, w - edge);
-  const y = clamp(drag ? drag.now - r.top : h - edge, edge, h - edge);
+  // Around the wall point, where the eyes are: beside the power bar and always above the finger.
+  const onRight = $('power').classList.contains('right');
+  point.set(mark.x, mark.y, 0).project(camera);
+  const x = clamp((1 + point.x) * w / 2, edge + (onRight ? 0 : BAR), w - edge - (onRight ? BAR : 0));
+  const lowest = drag ? drag.now - r.top - edge - 28 : h - edge;
+  const y = clamp((1 - point.y) * h / 2, edge, Math.max(edge, lowest));
   $('focus').style.transform = `translate(${x}px, ${y}px)`;
   $('focus').classList.toggle('steady', launch(open, () => 0).steady);
   $('ring').style.transform = `scale(${(RING.closed + open * (RING.open - RING.closed)) / RING.open})`;
@@ -1058,10 +1063,10 @@ function drawPower() {
   const on = (state.phase === 'aim' && (state.power > 0 || state.charging || drag?.kind === 'pull')) || state.phase === 'fly';
   $('power').hidden = !on;
   if (!on) return;
-  // Changes sides only when the finger and its ring come close.
+  // Changes sides only when the finger comes close.
   if (drag?.kind === 'pull') {
     const r = canvas.getBoundingClientRect();
-    const reach = 76 + RING.open + 4; // the bar's far edge plus the ring
+    const reach = BAR + 68; // room for the whole hand
     if (drag.x - r.left < reach) $('power').classList.add('right');
     else if (r.right - drag.x < reach) $('power').classList.remove('right');
   }
