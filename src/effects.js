@@ -1,7 +1,7 @@
 // Things that only help to read the throw. They never touch the physics.
 import * as THREE from 'three';
 
-import { camera, mine, theirs, scene } from './scene.js';
+import { drift, camera, mine, theirs, scene } from './scene.js';
 import { COIN, CUARTA, MARK } from './shot.js';
 import { paint, trailColors } from './textures.js';
 
@@ -10,7 +10,10 @@ const wake = new THREE.Group();
 const trailMap = paint(32, g => {
   g.fillStyle = 'white';
   g.beginPath();
-  g.arc(16, 16, 15, 0, 7);
+  g.arc(16, 16, 14, 0, 7);
+  g.strokeStyle = '#102e50';
+  g.lineWidth = 4;
+  g.stroke();
   g.fill();
 });
 for (let i = 0; i < 10; i++) {
@@ -75,13 +78,13 @@ feet.add(chalk(0.512, (g) => {
     g.translate(256 + side * 123, 256);
     g.scale(side, 1);
     g.rotate(0.13);
-    g.strokeStyle = '#fff1d6e6';
-    g.fillStyle = '#ffeac65c';
+    g.strokeStyle = '#fffdf3';
+    g.fillStyle = '#102e5066';
     g.lineWidth = 7;
     const sole = new Path2D('M-39 42 C-24 -3 -70 -32 -49 -102 C-34 -158 37 -139 50 -65 Q59 -20 34 42 Z M-39 61 H34 Q48 135 -3 135 Q-51 135 -39 61 Z');
     g.fill(sole);
     g.stroke(sole);
-    g.strokeStyle = '#fff1d68c';
+    g.strokeStyle = '#fffdf3bb';
     for (let y = -85; y <= 95; y += 30) {
       if (y === 35 || y === 65) continue;
       g.stroke(new Path2D('M-26 ' + y + ' l24 12 24 -12'));
@@ -95,9 +98,9 @@ const arrows = (parent, dx, dz) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([x, z
     g.translate(256, 256);
     g.rotate(Math.atan2(z, x));
     g.lineJoin = 'round';
-    g.lineWidth = 40;
-    g.strokeStyle = '#14181d';
-    g.fillStyle = '#ffd54a';
+    g.lineWidth = 56;
+    g.strokeStyle = '#071f39';
+    g.fillStyle = '#ffce38';
     const tip = new Path2D('M-110 -170 L150 0 L-110 170 Z');
     g.stroke(tip);
     g.fill(tip);
@@ -141,9 +144,12 @@ scene.add(feet);
 export const pointer = new THREE.Group();
 const glow = chalk(2 * (CUARTA + COIN.radius), (g) => {
   const light = g.createRadialGradient(256, 256, 0, 256, 256, 256);
-  light.addColorStop(0.12, '#ffe39a00'); // the coin itself stays on the bare floor
-  light.addColorStop(0.45, '#ffe9ae73');
-  light.addColorStop(1, '#ffe9ae8c');
+  // A dark centre separates even a foreshortened silver coin from pale tiles.
+  light.addColorStop(0, '#071f3900');
+  light.addColorStop(0.08, '#071f39da');
+  light.addColorStop(0.17, '#102e50a8');
+  light.addColorStop(0.45, '#ffdf6973');
+  light.addColorStop(1, '#ffdf698c');
   g.fillStyle = light;
   g.beginPath();
   g.arc(256, 256, 256, 0, 2 * Math.PI);
@@ -175,7 +181,7 @@ export function holdCoin(mesh, camera, power) {
 
 const count = 48;
 const dust = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1),
-  new THREE.MeshBasicMaterial({ color: '#ffe1ad', transparent: true, opacity: 0.68, depthWrite: false }), count);
+  new THREE.MeshBasicMaterial({ color: '#ffdfa5', transparent: true, opacity: 0.68, depthWrite: false }), count);
 dust.frustumCulled = false;
 dust.visible = false;
 scene.add(dust);
@@ -259,10 +265,10 @@ const ruler = new THREE.Group();
 // The two tips are at (56,256) and (456,256), 400 texels apart.
 const hand = chalk(CUARTA * 512 / 400, (g) => {
   const outline = new Path2D('M56 256 Q56 230 91 243 L168 270 Q187 276 179 249 L121 111 C112 81 145 74 157 99 L218 213 Q227 227 228 205 L218 53 C216 21 256 20 258 52 L273 202 Q277 219 284 202 L326 85 C336 58 369 71 362 99 L330 246 Q327 264 345 258 L430 239 Q456 232 456 256 Q456 269 439 277 L364 327 Q317 360 312 416 Q251 436 190 416 Q184 373 124 332 L69 281 Q56 270 56 256 Z');
-  g.fillStyle = '#fff5d42b';
+  g.fillStyle = '#fffdf32b';
   g.fill(outline);
   g.lineJoin = 'round';
-  g.strokeStyle = '#fff5d4';
+  g.strokeStyle = '#fffdf3';
   g.lineWidth = 6;
   g.stroke(outline);
   g.lineWidth = 3;
@@ -270,7 +276,7 @@ const hand = chalk(CUARTA * 512 / 400, (g) => {
   g.stroke(new Path2D('M56 256 H456'));
 });
 const tail = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.0025),
-  new THREE.MeshBasicMaterial({ color: '#fff5d4', transparent: true, depthWrite: false }));
+  new THREE.MeshBasicMaterial({ color: '#fffdf3', transparent: true, depthWrite: false }));
 tail.rotation.x = -Math.PI / 2;
 const tag = new THREE.Sprite(new THREE.SpriteMaterial({
   map: paint(512, (g) => { g.canvas.height = 112; }), depthTest: false, depthWrite: false,
@@ -319,7 +325,7 @@ const burst = new THREE.InstancedMesh(new THREE.PlaneGeometry(), new THREE.MeshB
     g.lineWidth = 11;
     g.strokeStyle = '#873711';
     g.stroke(star);
-    g.fillStyle = '#ffca42';
+    g.fillStyle = '#ffce38';
     g.fill(star);
     g.fillStyle = '#fffbe3';
     g.fill(new Path2D('M64 25L68 55L98 60L69 66L64 91L59 66L30 60L59 55Z'));
@@ -375,6 +381,7 @@ function stars(dt, calm) {
 
 /** Advance animations by dt seconds. calm: the player prefers reduced motion. */
 export function updateEffects(dt, calm) {
+  if (!calm) drift(dt);
   stars(dt, calm);
   beat += dt;
   const turn = calm ? 0 : (beat * 0.7) % 1;

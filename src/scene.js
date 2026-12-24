@@ -1,5 +1,5 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
-import { decorate, paint, cement, plaster, relief, remint, yardFloor, yardWall, landmark, obstacleMap, roundMap } from './textures.js';
+import { decorate, paint, relief, remint, yardFloor, yardWall, obstacleMap, roundMap } from './textures.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COIN, CUARTA, MARK } from './shot.js';
@@ -18,7 +18,7 @@ const dotTexture = () =>
     g.fillStyle = '#ffffff';
     g.fill();
     g.lineWidth = 12;
-    g.strokeStyle = '#14181d';
+    g.strokeStyle = '#071f39';
     g.stroke();
   });
 
@@ -36,7 +36,7 @@ export function setGraffiti(placements, editing) {
     }
     const mesh = murals.get(id);
     mesh.visible = true;
-    mesh.position.set(x, y, 0.004);
+    mesh.position.set(x, y, 0.001);
     mesh.scale.setScalar(size);
     mesh.material.opacity = editing === id ? 1 : 0.52;
     mesh.renderOrder = editing === id ? -1 : -2;
@@ -55,10 +55,10 @@ export function renderWall(renderer, lens) {
 const sky = new THREE.HemisphereLight('#fffafa', '#b1a1aa', 1.75);
 const sun = new THREE.DirectionalLight('#ffe1ae', 2.3);
 const lighting = {
-  barrio: ['#a3dce7', '#fffafa', 1.75, '#ffe1ae', 2.3, 3.6, 4],
-  escuela: ['#a4dcff', '#e1f4ff', 1.8, '#fff3d9', 2.1, -3, 5],
-  pulperia: ['#57486c', '#cfbcff', 1.3, '#ffbf74', 2.8, -2, 4],
-  estacion: ['#c3d2da', '#d9eaff', 2.2, '#fffbeb', 1.45, 3, 3],
+  barrio: [3.6, 4],
+  escuela: [-3, 5],
+  pulperia: [-2, 4],
+  estacion: [3, 3],
 };
 const yards = new Map();
 let blocks;
@@ -104,12 +104,12 @@ function setPieces(obstacles) {
 export function setYard(id, obstacles = []) {
   if (!yards.has(id)) yards.set(id, buildYard(id));
   for (const [key, group] of yards) group.visible = key === id;
-  const [background, ambient, fill, direct, intensity, sx, sy] = lighting[id];
-  scene.background.set(background);
-  sky.color.set(ambient);
-  sky.intensity = fill;
-  sun.color.set(direct);
-  sun.intensity = intensity;
+  const [sx, sy] = lighting[id];
+  scene.background.set('#59b7e2');
+  sky.color.set('#fffdf3');
+  sky.intensity = 2.25;
+  sun.color.set('#fff6df');
+  sun.intensity = 1.65;
   sun.position.set(sx, sy, 3.5);
 
   if (blocks) {
@@ -161,47 +161,33 @@ function buildYard(id) {
     group.add(m);
     return m;
   };
-  const ground = surface(40, 10, id === 'barrio' ? cement() : yardFloor(id));
+  const ground = surface(40, 10, yardFloor(id));
   ground.rotation.x = -Math.PI / 2;
   ground.position.z = 5;
-  surface(40, 4, id === 'barrio' ? plaster() : yardWall(id)).position.y = 2;
-  if (id !== 'barrio') {
-    const map = landmark(id);
-    for (const x of [-3.2, 3.2]) surface(1.9, 0.95, map).position.set(x, 1.68, 0.004);
-    return group;
-  }
-
-  // Wooden casements with painted iron grilles, beyond the sidelines.
-  const windowMap = paint(512, (g) => {
-    g.fillStyle = '#573120';
-    g.fillRect(0, 0, 512, 512);
-    g.fillStyle = '#a66338';
-    g.fillRect(7, 7, 498, 495);
-    g.fillStyle = '#233c40';
-    g.fillRect(29, 29, 454, 454);
-    g.fillStyle = '#497476';
-    for (const x of [36, 272]) {
-      g.fillRect(x, 36, 204, 114);
-      g.fillRect(x, 178, 204, 296);
-    }
-    g.fillStyle = '#814726';
-    g.fillRect(243, 28, 26, 456);
-    g.fillRect(26, 153, 460, 22);
-    g.strokeStyle = '#1b2c32';
-    g.lineWidth = 8;
-    for (let x = 46; x < 500; x += 70) {
-      g.beginPath();
-      g.moveTo(x, 15);
-      g.lineTo(x, 496);
-      g.stroke();
-      g.beginPath();
-      g.arc(x, 324, 34, 0, 7);
-      g.stroke();
-    }
-  });
-  for (const x of [-2.99, 2.99]) surface(1.5, 1.2, windowMap).position.set(x, 1.46, 0.004);
-
+  surface(40, 4, yardWall(id)).position.y = 2;
   return group;
+}
+
+// A single cutout shared by all locations, always above the playable wall.
+const cloudMap = paint(512, g => {
+  g.canvas.height = 64;
+  g.fillStyle = '#fffdf3';
+  for (const x of [95, 380]) {
+    for (const [offset, r] of [[-43, 17], [-14, 32], [16, 25], [42, 14]]) {
+      g.beginPath();
+      g.arc(x + offset, 51, r, Math.PI, 2 * Math.PI);
+      g.fill();
+    }
+  }
+});
+const clouds = new THREE.Mesh(new THREE.PlaneGeometry(6, .75),
+  new THREE.MeshBasicMaterial({ map: cloudMap, transparent: true, depthWrite: false }));
+clouds.position.set(0, 3.84, .002);
+scene.add(clouds);
+let breeze = 0;
+export function drift(dt) {
+  breeze += dt * .15;
+  clouds.position.x = .32 * Math.sin(breeze);
 }
 
 let limits;
@@ -218,7 +204,7 @@ function addLimits() {
 }
 
 export { coinImage } from './textures.js';
-const reverse = relief(false);
+
 
 export function setCoin(player, id) {
   const coin = player === 1 ? mine : theirs;
@@ -232,7 +218,7 @@ const reeds = paint(512, (g) => {
   for (let i = 0; i < 512; i += 4) g.fillRect(i, 0, 1, 8);
 });
 
-function coinMesh(color, emissive) {
+function coinMesh(silver) {
   const group = new THREE.Group();
   const { radius: r, half: h } = COIN;
   const bevel = h * 0.32;
@@ -241,17 +227,15 @@ function coinMesh(color, emissive) {
     new THREE.Vector2(r, h - bevel), new THREE.Vector2(r - bevel, h),
   ];
   const metal = (geometry, map) => {
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
-      color, emissive, map, emissiveMap: map, bumpMap: map, bumpScale: 0.00025,
-      roughness: 0.34, metalness: 0.28,
-    }));
+    const color = map === reeds ? (silver ? '#bed9ec' : '#ed853a') : '#ffffff';
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, map }));
     mesh.castShadow = true;
     group.add(mesh);
     return mesh;
   };
-  const rim = metal(new THREE.LatheGeometry(profile, 64), reeds);
-  rim.material.emissiveIntensity = 0.45;
-  group.userData.face = relief(true);
+  metal(new THREE.LatheGeometry(profile, 64), reeds);
+  const reverse = relief(false, silver);
+  group.userData.face = relief(true, silver);
   for (const [index, map] of [group.userData.face, reverse].entries()) {
     const sign = index ? -1 : 1;
     const face = metal(new THREE.CircleGeometry(r - bevel, 64), map);
@@ -268,14 +252,14 @@ const flatRing = (inner, outer, color) => {
   return m;
 };
 
-export const mine = coinMesh('#ffac54', '#ff9433');
-export const theirs = coinMesh('#f2f5fa', '#a7bdd8');
+export const mine = coinMesh(false);
+export const theirs = coinMesh(true);
 // Touching this ring with the edge of your coin means a gap of 20 cm.
 export const cuartaRing = flatRing(CUARTA + COIN.radius - 0.007, CUARTA + COIN.radius, '#ffffff');
 cuartaRing.rotation.x = -Math.PI / 2;
-export const markRing = flatRing(0.022, 0.05, '#14181d');
-markRing.add(new THREE.Mesh(new THREE.RingGeometry(0.028, 0.044, 64), new THREE.MeshBasicMaterial({ color: '#ffffff' })));
-markRing.children[0].position.z = 0.001;
+export const markRing = flatRing(0.025, 0.057, '#071f39');
+markRing.add(new THREE.Mesh(new THREE.RingGeometry(0.034, 0.048, 64), new THREE.MeshBasicMaterial({ color: '#ffffff' })));
+markRing.children[0].position.z = 0.0005;
 export const arc = new THREE.Points(
   new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(28 * 3), 3)),
   new THREE.PointsMaterial({ map: dotTexture(), size: 9, sizeAttenuation: false, transparent: true, depthTest: false }),
