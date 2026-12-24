@@ -7,7 +7,7 @@ const award = (id) => ({ type: 'award', id, goal: 1 });
 export const COINS = [
   { id: 'cuarta', name: 'La Cuarta', text: 'Tu primera moneda.', need: stars(0) },
   { id: 'colibri', name: 'Colibrí', text: 'Consigue 3 estrellas en Retos.', need: stars(3) },
-  { id: 'carreta', name: 'Carreta', text: 'Supera los cinco retos de un lugar.', need: award('yard') },
+  { id: 'carreta', name: 'Carreta', text: 'Supera los cinco primeros retos de un lugar.', need: award('yard') },
   { id: 'cafe', name: 'Cafetal', text: 'Gánale un duelo a Beto.', need: award('beto') },
   { id: 'tucan', name: 'Tucán', text: 'Gana 5 monedas en una racha.', need: { type: 'streak', goal: 5 } },
   { id: 'marimba', name: 'Marimba', text: 'Gánale un duelo a Don Memo.', need: award('memo') },

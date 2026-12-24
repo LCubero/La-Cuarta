@@ -2,6 +2,7 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import { COIN, FROM, G, TILT, aimedVelocity, launch } from './shot.js';
 
+import { obstacleAt } from './obstacles.js';
 import { YARDS } from './yards.js';
 
 const HZ = 240;
@@ -34,8 +35,24 @@ export function createTable(rivalPose, { yard = 'barrio', obstacles = [] } = {})
     );
   const floor = fixed(6, 0.5, 6, 0, -0.5, 4, materials.floor);
   const wall = fixed(6, 3, 0.5, 0, 2, -0.5, materials.wall);
-  for (const { x, z, w, h, d } of obstacles) {
-    fixed(w / 2, h / 2, d / 2, x, h / 2, z, materials.wall);
+  const movers = [];
+  let clock = 0;
+  for (const o of obstacles) {
+    const { shape, x, z, w, h, d } = o;
+    if (!shape && !o.move) {
+      fixed(w / 2, h / 2, d / 2, x, h / 2, z, materials.wall);
+      continue;
+    }
+    const desc = shape === 'ball' ? RAPIER.ColliderDesc.ball(w / 2)
+      : shape === 'cone' ? RAPIER.ColliderDesc.cone(h / 2, w / 2)
+      : shape ? RAPIER.ColliderDesc.cylinder(h / 2, w / 2)
+      : RAPIER.ColliderDesc.cuboid(w / 2, h / 2, d / 2);
+    desc.setFriction(materials.wall.friction).setRestitution(materials.wall.bounce);
+    if (o.move) {
+      const body = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
+      world.createCollider(desc, body);
+      movers.push({ o, body });
+    } else world.createCollider(desc.setTranslation(x, h / 2, z));
   }
 
   const addCoin = ({ p, q }) => {
@@ -66,15 +83,20 @@ export function createTable(rivalPose, { yard = 'barrio', obstacles = [] } = {})
     get coin() {
       return coin;
     },
-    throwCoin(vel, from = FROM, tilt = TILT, spin = { x: 0, y: 0, z: 0 }) {
+    throwCoin(vel, from = FROM, tilt = TILT, spin = { x: 0, y: 0, z: 0 }, start = 0) {
+      clock = start;
+      for (const { o, body } of movers) body.setTranslation(obstacleAt(o, clock), true);
       coin = addCoin({ p: from, q: { x: Math.sin(tilt / 2), y: 0, z: 0, w: Math.cos(tilt / 2) } });
       coin.body.setLinvel(vel, true);
       coin.body.setAngvel(spin, true);
     },
     step() {
       if (!coin || shot.done) return;
-      world.step(queue);
       shot.time += 1 / HZ;
+      for (const { o, body } of movers) {
+        body.setNextKinematicTranslation(obstacleAt(o, clock + shot.time));
+      }
+      world.step(queue);
 
       // Rolling resistance while the coin touches the floor.
       let onFloor = false;

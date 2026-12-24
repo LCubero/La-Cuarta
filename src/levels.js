@@ -1,9 +1,7 @@
+import { brick, crate, bench, bucket, cone, ball, cart } from './obstacles.js';
 import { judge } from './shot.js';
 
 const point = (x, z) => ({ x, z });
-const brick = (x, z) => ({ kind: 'ladrillo', x, z, w: 0.28, h: 0.1, d: 0.14 });
-const crate = (x, z) => ({ kind: 'cajon', x, z, w: 0.4, h: 0.42, d: 0.36 });
-const bench = (x, z) => ({ kind: 'banco', x, z, w: 1, h: 0.45, d: 0.32 });
 
 // Three stars leave no room for a miss, except when there are three coins to win.
 export function starLimits(coins, throws) {
@@ -30,24 +28,32 @@ export const LEVELS = [
   level('barrio-3', 'A un lado', 'Jala y suelta: el punto de la pared ya señala la dirección.', [point(-0.5, 0.5)], 6, point(0, 2.5)),
   level('barrio-4', 'De esquina', 'Desde aquí, apunta un poco a la derecha.', [point(0.2, 0.75)], 5, point(-0.65, 2.5)),
   level('barrio-5', 'Ida y vuelta', 'Primero a la izquierda, luego a la derecha.', [point(-0.4, 0.45), point(0.4, 0.6)], 9, point(0, 2.5)),
+  level('barrio-6', 'El balde', 'Pasa por encima del balde.', [point(0, 0.85)], 6, null, [bucket(0, 0.35)]),
+  level('barrio-7', 'Entre conos', 'Busca el centro entre los conos.', [point(0, 0.65)], 5, null, [cone(-0.32, 0.45), cone(0.32, 0.45)]),
 
   level('escuela-1', 'Recreo', 'En mosaico la moneda resbala más.', [point(0, 0.9)], 4),
   level('escuela-2', 'Desde la fila', 'Desde el fondo, prueba con más fuerza.', [point(0.75, 1.15)], 5, point(0.75, 3.5)),
   level('escuela-3', 'El ladrillo', 'Pasa por encima con una marca más alta.', [point(0, 1.25)], 5, null, [brick(0, 0.36)]),
   level('escuela-4', 'Las parejas', 'Una a cada lado del banco.', [point(-0.8, 0.8), point(0.85, 1)], 6, null, [bench(0, 0.65)]),
   level('escuela-5', '¡Timbre!', 'Toca la moneda con el rebote.', [point(0, 0.55)], 8, null, [], 'touch'),
+  level('escuela-6', 'A los lados', 'Una moneda a cada lado del balde.', [point(-0.38, 0.65), point(0.38, 0.9)], 6, null, [bucket(0, 0.48)]),
+  level('escuela-7', 'La mejenga', 'La bola no para. Pasa por encima.', [point(0, 0.75)], 5, null, [ball(0, 0.32)]),
 
   level('pulperia-1', 'El vuelto', 'En madera hay menos rebote. Sube la marca.', [point(0.6, 0.85)], 4),
   level('pulperia-2', 'Por el pasillo', 'Busca el paso entre los cajones.', [point(0, 0.85)], 3, point(-0.55, 3), [crate(-0.5, 0.58), crate(0.5, 0.58)]),
   level('pulperia-3', 'Dos panes', 'Varía la fuerza para la segunda moneda.', [point(-0.45, 0.42), point(-0.45, 1.05)], 7),
   level('pulperia-4', 'Al mostrador', 'Toca la moneda desde el costado.', [point(0.5, 0.5)], 6, point(0.5, 3), [], 'touch'),
   level('pulperia-5', 'Los mandados', 'Tres monedas alrededor del cajón.', [point(-0.65, 0.55), point(0.55, 0.85), point(0, 0.36)], 7, null, [crate(0, 0.98)]),
+  level('pulperia-6', 'Paso estrecho', 'Apunta entre el cono y el balde.', [point(0, 0.95)], 4, null, [cone(-0.29, 0.52), bucket(0.29, 0.52)]),
+  level('pulperia-7', 'Los copos', 'Suelta cuando el carrito se aparte.', [point(0, 0.8)], 5, null, [cart(0, 0.4)]),
 
   level('estacion-1', 'El andén', 'En cemento áspero, tira con decisión.', [point(-0.6, 1.1)], 4),
   level('estacion-2', 'El equipaje', 'Desde este lado, evita el cajón.', [point(0.35, 0.78)], 4, point(-0.85, 3.5), [crate(-0.3, 0.6)]),
   level('estacion-3', 'Dos vías', 'Dos monedas lejos, una a cada lado.', [point(-0.78, 1.1), point(0.78, 1.2)], 5, null, [bench(0, 0.55)]),
   level('estacion-4', 'El silbato', 'Pasa el ladrillo y toca la moneda.', [point(0, 0.68)], 12, null, [brick(0, 0.28)], 'touch'),
   level('estacion-5', 'Último tren', 'Desde la línea, cambia de marca para cada moneda.', [point(-0.62, 0.75), point(0, 1.05), point(0.65, 0.95)], 12, point(0, 3), [crate(-0.3, 0.55), crate(0.3, 0.55)]),
+  level('estacion-6', 'Vía cerrada', 'Sube la marca para salvar el cono.', [point(0, 1.1)], 6, null, [cone(0, 0.36)]),
+  level('estacion-7', 'Cruce doble', 'Deja pasar el carrito antes de cada tiro.', [point(-0.3, 0.8), point(0.3, 0.95)], 7, null, [cart(0, 0.4)]),
 ];
 
 /** Stars still within reach if every coin left is won at once. */
@@ -67,6 +73,12 @@ export function playLevel(run, shot) {
   return { level, coin, used, won, stars };
 }
 
-export const isOpen = (index, progress) =>
-  !!LEVELS[index] && (index === 0 || progress[LEVELS[index - 1].id] > 0);
+export function isOpen(index, progress) {
+  const level = LEVELS[index];
+  if (!level) return false;
+  if (!index || progress[level.id] > 0 || progress[LEVELS[index - 1].id] > 0) return true;
+  // The original fifth challenge also opens the next yard.
+  const previous = LEVELS[index - 1].yard;
+  return level.yard !== previous && progress[previous + '-5'] > 0;
+}
 export const totalStars = progress => LEVELS.reduce((sum, l) => sum + (progress[l.id] || 0), 0);

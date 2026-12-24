@@ -10,7 +10,7 @@ import { YARDS } from './yards.js';
 import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
-import { setCoin, setYard, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
+import { setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
 import { celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
@@ -77,6 +77,7 @@ const walking = new Map();
 const RELEASE_S = 0.12; // the drawn coin goes from the hand to its real path
 const hand = new THREE.Vector3();
 let table;
+let obstacleClock = 0;
 let drag = null;
 
 const velocity = (power = state.power) => aimedVelocity(mark, power, setup.from);
@@ -206,6 +207,7 @@ function start() {
 
 function changeYard(next) {
   options = next;
+  obstacleClock = 0;
   setYard(next.yard, next.obstacles);
   ambience(next.yard);
 }
@@ -304,7 +306,7 @@ function throwCoin(vel) {
   const { steady, tilt, spin } = launch(state.focus === null ? 0 : focusOpen(state.focus), Math.random, bot ? TILT : setup.tilt);
   const ringed = state.focus !== null;
   state.focus = null;
-  table.throwCoin(vel, { ...setup.from }, tilt, spin);
+  table.throwCoin(vel, { ...setup.from }, tilt, spin, obstacleClock);
   say(!ringed ? 'En el aire…' : steady ? 'En el aire: ¡pulso firme!' : 'En el aire: tembló la mano.');
   $('again').disabled = !game.solo;
 }
@@ -317,6 +319,7 @@ function updateResult() {
     else if (s.wall && s.time > 1.5) say('Toca el patio o pulsa espacio para adelantar.');
     return;
   }
+  obstacleClock += s.time;
   state.phase = 'done';
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
@@ -1160,6 +1163,7 @@ function frame(now) {
   }
   if (toastTime && !(toastTime = Math.max(0, toastTime - dt))) $('toast').textContent = '';
   returnView(dt);
+  if (state.phase === 'aim') obstacleClock += dt;
   if (bot && state.phase === 'aim') animateRival(dt);
   if (walking.size) {
     let dx = 0, dz = 0;
@@ -1192,6 +1196,8 @@ function frame(now) {
   if (state.hold && (state.hold = Math.max(0, state.hold - dt)) === 0) nextTurn();
 
   const k = state.phase === 'fly' ? debt * table.hz : 1;
+  const elapsed = state.phase === 'fly' ? Math.max(0, table.shot.time + (k - 1) / table.hz) : 0;
+  rollObstacles(obstacleClock + elapsed);
   const player = table.coin ? state.shooter : game.turn;
   const [moving, target] = player === 1 ? [mine, theirs] : [theirs, mine];
   moving.visible = true;

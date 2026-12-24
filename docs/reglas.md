@@ -36,9 +36,9 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 
 - **Práctica:** el compañero virtual deja su moneda con un tiro real de la misma física. Se puede repetir sin castigo.
 - **Duelo:** dos jugadores por turnos en el mismo dispositivo o contra uno de tres rivales virtuales. Todos tiran con la misma física.
-- **Retos (reglas de la casa):** cinco por patio. Cada piso cambia el deslizamiento, el rebote y la resistencia a rodar. En todos los retos se tira desde un lugar fijo, que puede cambiar de una moneda a otra.
+- **Retos (reglas de la casa):** siete por patio. El balde y el cono están fijos. La bola y el carrito van de lado a lado mientras apuntas y durante el tiro; se detienen en pausa. Cada piso cambia el deslizamiento, el rebote y la resistencia a rodar. En todos los retos se tira desde un lugar fijo, que puede cambiar de una moneda a otra.
 - Gana las monedas en orden antes de agotar los tiros. Vale una cuarta o un toque, salvo cuando se pide tocar. Salir del patio gasta un tiro; repetir por un tiro inválido o que no se detuvo no lo gasta.
-- Cada reto superado abre el siguiente y da de una a tres estrellas según los tiros usados. Se conserva la mejor marca. Los logros solo recuerdan lo conseguido.
+- Cada reto superado abre el siguiente y da de una a tres estrellas según los tiros usados. El quinto de cada patio abre también el patio siguiente. Se conserva la mejor marca. Los logros solo recuerdan lo conseguido; los de patio cuentan los cinco primeros retos.
 - **Racha (regla de la casa):** gana monedas seguidas, cada vez un poco más difíciles. Hay 3 vidas: fallar o salir del patio gasta una, y cada 5 monedas se recupera una. Se tira desde un lugar fijo; cada 5 monedas se gana también «Pasos», que permite caminar en un tiro. Repetir un tiro inválido no gasta vida. Se guarda el récord.
 - **Reto del día (regla de la casa):** también se tira desde un lugar fijo por moneda. Es el mismo para todos en cada fecha y cambia a medianoche, hora del dispositivo. Superarlo días seguidos suma; saltarse un día vuelve a empezar la cuenta, pero se conserva la mejor.
 - **Colección:** diez monedas ficticias que se consiguen jugando. Solo cambian el dibujo, nunca el tiro.

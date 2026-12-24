@@ -336,7 +336,31 @@ describe('physics', () => {
   }, 60000);
 });
 
+import { bucket, cone, ball, cart } from './obstacles.js';
+
 describe('yards', () => {
+  function lowShot(o, clock, skip = false) {
+    const table = createTable(null, { obstacles: [o] });
+    table.throwCoin({ x: 0, y: 0, z: -4 }, { x: 0, y: 0.1, z: 1.25 }, 0, undefined, clock);
+    if (skip) finish(table);
+    else while (!table.shot.done) table.step();
+    const result = { ...table.shot, p: table.coin.now.p };
+    table.free();
+    return result;
+  }
+  it.each([bucket, cone, ball, cart])('blocks a low shot before the wall: %s', make => {
+    const result = lowShot(make(0, 1), 0);
+    expect(result.invalid).toBe(true);
+    expect(result.p.z).toBeGreaterThan(1);
+  });
+  it('hits the ball reproducibly only when it crosses the line', () => {
+    const o = ball(0, 1);
+    expect(lowShot(o, 0)).toEqual(lowShot(o, 0));
+    expect(lowShot(o, o.move.period / 4).p.z).toBeLessThan(1);
+  });
+  it('skips the moving collision without changing the result', () => {
+    expect(lowShot(ball(0, 1), 0, true)).toEqual(lowShot(ball(0, 1), 0));
+  });
   beforeAll(initPhysics);
   function run(options) {
     const t = createTable(null, options);

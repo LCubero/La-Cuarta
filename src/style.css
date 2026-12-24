@@ -462,7 +462,7 @@ li.own { outline: 1px solid var(--accent); }
 .map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 14px; }
 .map section { display: grid; gap: 8px; padding: 10px; border-radius: 16px; background: #173a34; }
 .map .row span { color: var(--accent); font-size: 0.94rem; }
-#choices .map ol { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#choices .map ol { grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: 6px; }
 #choices .map li button { display: grid; justify-content: center; justify-items: center; align-content: center; gap: 2px; min-height: 58px; padding: 6px 0; text-align: center; }
 .map li b { font-size: 1.15rem; line-height: 1.1; }
 #choices .map li span { font-size: 0.8125rem; letter-spacing: -0.5px; }

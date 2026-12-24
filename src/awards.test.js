@@ -21,6 +21,12 @@ test('finishing and perfecting a yard', () => {
   const progress = Object.fromEntries(LEVELS.slice(0,5).map(l => [l.id, 3]));
   expect(earned([], { type: 'level', progress })).toEqual(['yard','perfect']);
 });
+test('extra challenges cannot replace any of the first five', () => {
+  const progress = Object.fromEntries([1,2,3,4,6,7].map(i => ['barrio-' + i, 3]));
+  expect(earned([], { type: 'level', progress })).toEqual([]);
+  progress['barrio-5'] = 1;
+  expect(earned([], { type: 'level', progress })).toEqual(['yard']);
+});
 test('one award per rival', () => {
   const ids = RIVALS.flatMap(({ id }) => earned([], { type: 'duel', rival: id }));
   expect(new Set(ids).size).toBe(3);

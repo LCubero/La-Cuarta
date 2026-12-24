@@ -1,9 +1,10 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
-import { paint, cement, plaster, relief, remint, yardFloor, yardWall, landmark, obstacleMap } from './textures.js';
+import { paint, cement, plaster, relief, remint, yardFloor, yardWall, landmark, obstacleMap, roundMap } from './textures.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COIN, CUARTA, MARK } from './shot.js';
 import { YARD } from './physics.js';
+import { obstacleAt } from './obstacles.js';
 
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color('#a3dce7');
@@ -31,6 +32,44 @@ const lighting = {
 };
 const yards = new Map();
 let blocks;
+const pieces = [];
+
+export function rollObstacles(time) {
+  for (const { o, mesh } of pieces) {
+    if (!o.move) continue;
+    const { x } = obstacleAt(o, time);
+    mesh.position.x = x;
+    if (o.shape === 'ball') mesh.rotation.z = -(x - o.x) / (o.w / 2);
+  }
+}
+
+function setPieces(obstacles) {
+  for (const { mesh } of pieces) {
+    scene.remove(mesh);
+    mesh.geometry.dispose();
+    mesh.material.map.dispose();
+    mesh.material.dispose();
+  }
+  pieces.length = 0;
+  for (const o of obstacles) {
+    if (!o.shape && !o.move) continue;
+    const r = o.w / 2;
+    const geometry = !o.shape ? new THREE.BoxGeometry(o.w, o.h, o.d)
+      : o.shape === 'ball' ? new THREE.SphereGeometry(r, 32, 24)
+      : new THREE.CylinderGeometry(o.shape === 'cone' ? 0 : r, r, o.h, 40);
+    // Keep the side painting off the flat caps.
+    if (o.shape) for (const group of geometry.groups.slice(1)) {
+      for (let i = group.start; i < group.start + group.count; i++) {
+        geometry.attributes.uv.setXY(geometry.index.getX(i), 0.5, 0.8);
+      }
+    }
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: roundMap(o.shape) }));
+    mesh.position.set(o.x, o.h / 2, o.z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+    pieces.push({ o, mesh });
+  }
+}
 
 export function setYard(id, obstacles = []) {
   if (!yards.has(id)) yards.set(id, buildYard(id));
@@ -47,9 +86,11 @@ export function setYard(id, obstacles = []) {
     scene.remove(blocks);
     blocks.geometry.dispose();
   }
-  if (!obstacles.length) return;
+  setPieces(obstacles);
+  const staticBoxes = obstacles.filter(o => !o.shape && !o.move);
+  if (!staticBoxes.length) return;
   // One atlas and one draw for all solid boxes, including in the shadow pass.
-  const boxes = obstacles.map(({ kind, x, z, w, h, d }) => {
+  const boxes = staticBoxes.map(({ kind, x, z, w, h, d }) => {
     const box = new THREE.BoxGeometry(w, h, d);
     const tile = ['ladrillo', 'cajon', 'banco'].indexOf(kind);
     const uv = box.attributes.uv;
@@ -58,6 +99,7 @@ export function setYard(id, obstacles = []) {
   });
   const material = blocks?.material ?? new THREE.MeshStandardMaterial({ map: obstacleMap() });
   blocks = new THREE.Mesh(mergeGeometries(boxes), material);
+  for (const box of boxes) box.dispose();
   blocks.castShadow = blocks.receiveShadow = true;
   scene.add(blocks);
 }

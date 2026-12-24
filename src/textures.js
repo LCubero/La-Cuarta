@@ -230,6 +230,70 @@ export function landmark(id) {
   });
 }
 
+export function roundMap(shape) {
+  return paint(256, g => {
+    const band = (color, y, height) => {
+      g.fillStyle = color;
+      g.fillRect(0, y, 256, height);
+    };
+    if (shape === 'cone') {
+      band('#ff580c', 0, 256);
+      band('#fff9df', 78, 34);
+      band('#fff9df', 154, 34);
+      band('#982d10', 242, 14);
+    } else if (shape === 'cylinder') {
+      band('#168ddd', 0, 256);
+      band('#60dafa', 6, 6);
+      band('#09477a', 224, 10);
+      band('#60dafa', 234, 8);
+      // Wire handle folded up against the inverted bucket.
+      g.strokeStyle = '#dce6ed';
+      g.lineWidth = 5;
+      for (const x of [64, 192]) {
+        g.beginPath();
+        g.ellipse(x, 201, 62, 116, 0, Math.PI, Math.PI * 2);
+        g.stroke();
+      }
+    } else if (!shape) {
+      // Snow cone cart: awning, counter and two wheels.
+      for (let x = 0; x < 256; x += 64) {
+        rect(g, '#e8483f', x, 0, 32, 62);
+        rect(g, '#fff3d6', x + 32, 0, 32, 62);
+      }
+      band('#7c2620', 62, 7);
+      band('#ffc94f', 69, 187);
+      band('#b9782a', 118, 7);
+      band('#5d3a20', 246, 10);
+      g.fillStyle = '#7c2620';
+      g.textAlign = 'center';
+      g.font = 'bold 50px sans-serif';
+      g.fillText('COPOS', 128, 174);
+      for (const x of [62, 194]) {
+        g.fillStyle = '#2b2422';
+        g.beginPath();
+        g.arc(x, 222, 32, 0, 7);
+        g.fill();
+        g.fillStyle = '#d8c7a4';
+        g.beginPath();
+        g.arc(x, 222, 14, 0, 7);
+        g.fill();
+      }
+    } else {
+      band('#fff9e8', 0, 256);
+      band('#192535', 0, 23);
+      band('#192535', 233, 23);
+      for (let i = 0; i < 10; i++) {
+        g.beginPath();
+        for (let j = 0; j < 5; j++) {
+          const a = j * 2 * Math.PI / 5;
+          g.lineTo((i + 0.5) * 25.6 + Math.sin(a) * 12, (i % 2 ? 166 : 90) + Math.cos(a) * 23);
+        }
+        g.fill();
+      }
+    }
+  });
+}
+
 export function obstacleMap() {
   return paint(768, (g) => {
     g.canvas.height = 256;

@@ -10,7 +10,7 @@ const hit = { wall: true, stopped: true, gap: 0.2 };
 const level = { coins: [{}, {}], throws: 4, stars: [2, 3], need: 'cuarta' };
 
 test('only the previous victory opens the next level', () => {
-  expect(LEVELS).toHaveLength(20);
+  expect(LEVELS).toHaveLength(28);
   expect(isOpen(0, {})).toBe(true);
   expect(isOpen(1, {})).toBe(false);
   const progress = { [LEVELS[0].id]: 2 };
@@ -38,6 +38,27 @@ test('a cuarta is not enough when a touch is required', () => {
   expect(playLevel(run, { ...hit, touch: true }).won).toBe(true);
 });
 
+test('old victories and their successors remain open', () => {
+  LEVELS.forEach(({ id }, i) => {
+    expect(isOpen(i, { [id]: 1 }), id).toBe(true);
+    if (i && id.endsWith('-1')) {
+      expect(isOpen(i, { [LEVELS[i - 3].id]: 1 }), id).toBe(true);
+      expect(isOpen(i, {})).toBe(false);
+    }
+  });
+});
+
+test('the full sweep of what moves clears every target', () => {
+  const moving = LEVELS.filter(l => l.obstacles.some(o => o.move));
+  expect(moving.length).toBeGreaterThanOrEqual(2);
+  for (const l of moving) for (const o of l.obstacles.filter(o => o.move)) {
+    for (const c of l.coins) {
+      const dx = Math.max(0, Math.abs(c.x - o.x) - o.move.x);
+      expect(Math.hypot(dx, c.z - o.z)).toBeGreaterThan(o.w / 2 + COIN.radius);
+    }
+  }
+});
+
 // Wall x, wall y and power, thrown from the place of each coin.
 const seeds = [
   [[0, 0.18248407652717272, 0.23404836929591763]],
@@ -45,28 +66,36 @@ const seeds = [
   [[-0.47095143819737784, 0.07563387187925813, 0.39552456972446504]],
   [[-0.003544914284509093, 0.3448121803183165, 0.5672967878809649]],
   [[-0.38174358778341844, 0.4609168496825345, 0.1243758546860776], [0.3103663924366079, 0.659030193741913, 0.4987350965704467]],
+  [[0, 0.8, 0.15]],
+  [[0, 0.12, 0.15]],
   [[0, 0.16254996282167264, 0.46771280413387006]],
   [[0.75, 0.1468149323234404, 0.7012769586552293]],
   [[0, 0.9664079389937259, 0.8136312896542397]],
   [[-0.8, 0.12842830631343105, 0.5956450463578316], [0.85, 0.1406121815371384, 0.6952573578456684]],
   [[0, 0.16614598857525087, 0.17084542994426818]],
+  [[-0.38, 0.12, 0.1], [0.38, 0.12, 0.15]],
+  [[0, 0.12, 0.35, 0.7]],
   [[0.6, 0.9365566928948075, 0.5334356043736616]],
   [[-0.1258993934774303, 0.1343560607425664, 0.7445067536851888]],
   [[-0.45, 0.4988043658653294, 0.36128723776493554], [-0.45, 0.33855276546373625, 0.4504256214389697]],
   [[0.5, 0.12867999251404777, 0.21993220466651592]],
   [[-0.65, 0.19166940820015474, 0.0216693580577473], [0.55, 0.4435610058454615, 0.7210943052270888], [0, 0.4290084355850743, 0.16182843926913498]],
+  [[0, 0.12, 0.25]],
+  [[0, 0.6, 0.2, 0.7]],
   [[-0.6, 0.10275460617745044, 0.49569609378264107]],
   [[0.13791607481796112, 0.8892455021465409, 0.40136176306352106]],
   [[-0.78, 0.6600673150085226, 0.8270220822966761], [0.78, 1.0153602674581856, 0.1443859509305963]],
   [[0, 0.3793714381825977, 0.43224376014538285]],
   [[-0.6038849399037123, 0.7402373461798939, 0.12411454138071952], [0, 1.2986097649757797, 0.5379726146012417], [0.5193845812945554, 0.3587116460496148, 0.33488871746458515]],
+  [[0, 0.8, 0.7]],
+  [[-0.3, 0.6, 0.6, 0.7], [0.3, 0.6, 0.3, 3]],
 ];
 
-test('five playable levels per yard, with a winning line for every coin', async () => {
+test('seven playable levels per yard, with a winning line for every coin', async () => {
   await initPhysics();
-  expect(new Set(LEVELS.map(l => l.id)).size).toBe(20);
+  expect(new Set(LEVELS.map(l => l.id)).size).toBe(28);
   for (const yard of Object.keys(YARDS)) {
-    expect(LEVELS.filter(l => l.yard === yard)).toHaveLength(5);
+    expect(LEVELS.filter(l => l.yard === yard)).toHaveLength(7);
   }
   for (const [index, l] of LEVELS.entries()) {
     expect(l.stars[0]).toBe(l.coins.length + (l.coins.length > 2 ? 1 : 0)); // one spare throw with three coins
@@ -82,13 +111,14 @@ test('five playable levels per yard, with a winning line for every coin', async 
         const dz = Math.abs(coin.z - box.z) - box.d / 2;
         expect(Math.max(dx, dz)).toBeGreaterThan(COIN.radius);
       }
-      const [x, y, power] = seeds[index][i];
+      const [x, y, power, clock] = seeds[index][i];
       const from = { ...FROM, ...(coin.from ?? l.place) };
       expect(Math.abs(from.x) <= SIDE && from.z >= 1.5 && from.z <= 3.9).toBe(true);
       expect(Math.abs(x) <= MARK.x && y >= MARK.minY && y <= MARK.maxY).toBe(true);
       expect(power > 0 && power <= 1).toBe(true);
       const table = createTable({ p: { ...coin, y: COIN.half }, q: { x: 0, y: 0, z: 0, w: 1 } }, l);
-      table.throwCoin(aimedVelocity({ x, y }, power, from), from);
+      if (l.obstacles.some(o => o.move)) expect(clock).toBeTypeOf('number');
+      table.throwCoin(aimedVelocity({ x, y }, power, from), from, undefined, undefined, clock);
       while (!table.shot.done) table.step();
       run = playLevel(run, table.shot);
       table.free();
@@ -96,6 +126,23 @@ test('five playable levels per yard, with a winning line for every coin', async 
     }
     expect(run.stars).toBe(3);
   }
+});
+
+test('the cart closes the way for a while and leaves it open for longer', () => {
+  const l = LEVELS.find(({ id }) => id === 'pulperia-7');
+  const [coin] = l.coins;
+  const { period } = l.obstacles[0].move;
+  const won = Array.from({ length: 20 }, (_, i) => {
+    const table = createTable({ p: { ...coin, y: COIN.half }, q: { x: 0, y: 0, z: 0, w: 1 } }, l);
+    const from = { ...FROM, ...coin.from };
+    table.throwCoin(aimedVelocity({ x: 0, y: 0.6 }, 0.2, from), from, undefined, undefined, (period * i) / 20);
+    while (!table.shot.done) table.step();
+    const { coin: ahead } = playLevel(startLevel(l), table.shot);
+    table.free();
+    return ahead === 1;
+  }).filter(Boolean).length;
+  expect(won).toBeGreaterThanOrEqual(12);
+  expect(won).toBeLessThanOrEqual(18);
 });
 
 test('every challenge says where to throw from', () => {
