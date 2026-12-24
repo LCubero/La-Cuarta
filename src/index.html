@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#102d29" />
     <title>La Cuarta</title>
     <link rel="icon" href="./assets/cuarta.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="La Cuarta" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -90,11 +95,23 @@
         <button value="" class="primary" autofocus>Seguir</button>
         <button id="sound" type="button">Sonido</button>
         <button id="vibration" type="button" hidden></button>
+        <button id="fullscreen" type="button" hidden></button>
         <button id="customize" value="customize">Personalizar</button>
         <button id="adjust" value="adjust">Ajustar tiro</button>
         <button id="help" value="help">Cómo se juega</button>
         <button id="home" value="home">Salir al inicio</button>
       </form>
+    </dialog>
+    <dialog id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Pantalla completa</h2>
+      <p>En iPhone y iPad se juega así desde un ícono en tu pantalla de inicio:</p>
+      <ol>
+        <li>Toca Compartir en Safari.</li>
+        <li>Elige «Agregar a inicio».</li>
+        <li>Abre La Cuarta desde el ícono nuevo.</li>
+      </ol>
+      <p>El progreso de ese ícono se guarda aparte del de Safari.</p>
+      <form method="dialog"><button>Entendido</button></form>
     </dialog>
     <dialog id="settings" aria-labelledby="settings-title">
       <h2 id="settings-title">Ajustar tiro</h2>
@@ -117,7 +134,7 @@
         <p>¿Se fue rodando? Toca el patio o pulsa espacio para adelantar. Sirve también mientras el rival se prepara.</p>
       </details>
       <details><summary>Teclado y vista</summary>
-        <p>Camina con flechas o WASD. Con Mayús, apunta. Con lugar fijo, apunta sin Mayús. Mantén espacio y suelta. Si aparece el aro, pulsa espacio al cerrar. Esc cancela y P pausa.</p>
+        <p>Camina con flechas o WASD. Con Mayús, apunta. Con lugar fijo, apunta sin Mayús. Mantén espacio y suelta. Si aparece el aro, pulsa espacio al cerrar. Esc cancela, P pausa y F pone la pantalla completa.</p>
         <p>Acerca con dos dedos, rueda o + y −. Mueve con dos dedos, botón derecho o Mayús + rueda; al soltar, la vista vuelve.</p>
       </details>
       <details><summary>Retos, Racha y Práctica</summary>

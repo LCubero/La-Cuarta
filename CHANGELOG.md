@@ -57,3 +57,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - «Personalizar» reemplaza a Colección, también desde Pausa sin perder la partida. Las estrellas se gastan ahí en cuatro monedas, tres estelas y cuatro grafitis. Solo cambian la apariencia y no quitan lo ganado.
 - Los grafitis se colocan donde uno quiera en la pared, en tres tamaños y varios a la vez.
 - «Tu progreso» reúne estadísticas y logros.
+- Pantalla completa desde Inicio, Pausa o la tecla F. En iPhone y iPad, el juego explica cómo abrirlo desde un ícono en la pantalla de inicio.

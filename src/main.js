@@ -5,7 +5,7 @@ import { createTable, finish, initPhysics, rivalShot } from './physics.js';
 import { startStreak, playStreak, streakTurn, takeSteps } from './streak.js';
 import { finishDaily } from './daily.js';
 import { unlocked } from './collection.js';
-import { screens, face, soundFace, greet, stats, flyCoin, announce, hintAt } from './screens.js';
+import { screens, face, fillFace, soundFace, greet, stats, flyCoin, announce, hintAt } from './screens.js';
 import { YARDS } from './yards.js';
 import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
@@ -17,6 +17,7 @@ import { walk, steer } from './walk.js';
 import { showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, play, practice } from './match.js';
 import { load, save } from './store.js';
+import { canFill, filled, onFill, toggleFill } from './fullscreen.js';
 import { ambience, audio, jolt, sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +33,7 @@ let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
 const fixed = () => Boolean(run || lesson || (streak && !streak.walking));
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
-const ui = screens(prefs, enter, home, toggleSound, leave, editMural);
+const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
 let tip = ''; // how to correct the last miss, kept in sight for the next try
@@ -1078,6 +1079,22 @@ function showSound() {
 }
 showSound();
 face($('pause'), 'pausa', 'Pausa');
+function fill() {
+  toggleFill(() => $('install').showModal());
+}
+fillFace($('fullscreen'));
+$('fullscreen').onclick = fill;
+onFill(() => {
+  for (const id of ['fullscreen', 'menu-fill']) if ($(id)) fillFace($(id));
+  // The page is now above Pausa, which was already open: open it again to bring it back to the front.
+  if (!filled() || !$('rest').open) return;
+  $('rest').close();
+  $('rest').showModal();
+  $('fullscreen').focus();
+});
+document.addEventListener('keydown', e => {
+  if (e.key.toLowerCase() === 'f' && canFill && !document.querySelector('dialog[open]:not(#rest)') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fill();
+});
 $('sound').onclick = toggleSound;
 // Only offered where it can be felt: iPhones and computers do not vibrate from a page.
 $('vibration').hidden = !navigator.vibrate || !touch.matches;

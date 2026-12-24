@@ -521,11 +521,14 @@ footer:not(:has(#walk:not([hidden]))) .actions { grid-column: 1 / -1; }
 .home img { width: 68px; height: 68px; filter: drop-shadow(0 3px 3px #60330f55); }
 #choices.home button span { white-space: normal; font-weight: 500; }
 #choices.home button > * { min-width: 0; max-width: 100%; }
-.home > :is(#launch,#menu-sound) { grid-column: 1 / -1; }
+.home > #launch, .home > #menu-sound:has(+ [hidden]) { grid-column: 1 / -1; }
 #choices #launch { font-size: 1.45rem; padding: 9px 16px; gap: 0 16px; }
 #launch span { align-self: start; }
-#choices #menu-sound { display: flex; justify-content: center; font-size: 1rem; border: none; }
-#menu-sound svg { width: 26px; height: 26px; }
+#choices :is(#menu-sound, #menu-fill) { display: flex; align-items: center; justify-content: center; font-size: 1rem; border: none; }
+:is(#menu-sound, #menu-fill) svg { flex: none; width: 26px; height: 26px; }
+#fullscreen { display: flex; align-items: center; justify-content: center; gap: 8px; }
+#fullscreen svg { width: 24px; height: 24px; }
+#install ol { display: grid; gap: 8px; padding-left: 1.4em; }
 #choices .designs { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(min(100%,142px),1fr)); }
 .designs h2 { grid-column: 1 / -1; }
 #position, .collection [role=status] { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
@@ -555,7 +558,8 @@ details p { margin-top: 6px; }
   #choices.home { grid-template-columns: repeat(4,minmax(0,1fr)); }
   #choices.home #launch { grid-column: span 2; grid-row: 1; font-size: 1.2rem; }
   .home img { width: 44px; height: 44px; }
-  #choices.home #menu-sound { grid-column: span 2; grid-row: 1; }
+  #choices.home :is(#menu-sound, #menu-fill) { grid-row: 1; grid-column: span 1; }
+  #choices.home #menu-sound:has(+ [hidden]) { grid-column: span 2; }
 }
 @media (prefers-reduced-motion: no-preference) {
   button, .cards span { transition: background-color 180ms, border-color 180ms; }
@@ -569,11 +573,14 @@ details p { margin-top: 6px; }
 }
 @media (orientation: landscape) and (max-height: 600px) {
   #rest { width: min(440px, 92vw); }
-  .stack, .tune { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
-  .stack .primary { grid-column: 1 / -1; }
-  /* The last one fills the row when the others leave it alone. */
-  .stack:has(#vibration[hidden]):has(#customize:not([hidden])) #home,
-  .stack:has(#customize[hidden]):has(#vibration:not([hidden])) #home { grid-column: 1 / -1; }
+  #install { width: min(600px, 92vw); padding: 12px 20px; }
+  #install > * + * { margin-top: 8px; }
+  #install ol { gap: 2px; }
+  .stack, .tune { gap: 8px 16px; }
+  .tune { display: grid; grid-template-columns: 1fr 1fr; }
+  /* Wraps in pairs, and a last one alone fills its row, whatever this device offers. */
+  .stack { display: flex; flex-wrap: wrap; }
+  .stack button { flex: 1 1 calc(50% - 8px); width: auto; }
 }
 /* The two secondary choices after a daily challenge share a row, so a low screen shows them all. */
 #choices:has(#share + button) { grid-template-columns: 1fr 1fr; }

@@ -9,6 +9,7 @@ import { coinImage, decorate } from './textures.js';
 import { ALL_COINS as COINS, progressOf, unlocked } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
 import { save } from './store.js';
+import { canFill, filled } from './fullscreen.js';
 
 const $ = id => document.getElementById(id);
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -24,6 +25,11 @@ export function soundFace(el, on) {
   el.innerHTML = ICONS[on ? 'sonido' : 'silencio'];
   el.append(on ? 'Sonido activado' : 'Activar sonido');
   el.dataset.on = on; // the words already say the state: a pressed state would say it twice
+}
+export function fillFace(el) {
+  el.hidden = !canFill;
+  el.innerHTML = ICONS[filled() ? 'reducir' : 'completa'];
+  el.append(filled() ? 'Salir de pantalla completa' : 'Pantalla completa');
 }
 function image(parent, src, alt = '') {
   const img = add(parent, 'img');
@@ -125,7 +131,7 @@ function button(parent, text, action, id) {
   return el;
 }
 
-export function screens(prefs, start, home, toggleSound, leave, editMural) {
+export function screens(prefs, start, home, toggleSound, leave, editMural, fill) {
   const menu = $('menu');
   const choices = $('choices');
   const yards = Object.entries(YARDS);
@@ -211,6 +217,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural) {
     tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
     const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
     soundFace(sound, prefs.sound);
+    fillFace(button(choices, '', fill, 'menu-fill'));
     main.focus({ preventScroll: true });
   }
   function collection(back) {
