@@ -61,3 +61,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Interfaz nueva completa, con estilo de juego y de barrio tico: logo con el yigüirro, inicio con el barrio de fondo, mapa de retos por lugar, premios, Personalizar, progreso, pausa y ayuda. Los controles flotan sobre el patio y al jalar en un celular solo se ven la fuerza y el aviso de soltar.
 - Patio, obstáculos, monedas y grafitis redibujados con ese mismo estilo. La física, las reglas y el progreso no cambian.
 - Tras un tiro cercano, una mano muestra cuánto es una cuarta y cuánto faltó. En duelos de dos personas se avisa a quién le toca.
+- Quinta publicación en `l4.ld9.dev`, commit `3e7151e`.

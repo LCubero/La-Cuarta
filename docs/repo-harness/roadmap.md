@@ -46,7 +46,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `active`. **Dependencias:** RH-W-0004.
 - **Completado:** publicado en `l4.ld9.dev` el 22 de diciembre de 2026, a pedido de Luis Diego, fuera de los buscadores. Segunda versión publicada y reversión probada el 23 de diciembre de 2026.
 - **Restante:** que Luis Diego confirme la versión publicada en su celular.
-- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c` y `b05414c`, y [estado actual](current-state.md).
+- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c` y `3e7151e`, y [estado actual](current-state.md).
 - **Condición del siguiente avance:** funciona en el celular de Luis Diego y la reversión está probada.
 
 ### RH-W-0006: Arte y sonido
@@ -68,15 +68,15 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0008: Variedad y premios
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, da motivos para seguir jugando. **Estado:** `active`. **Dependencias:** RH-W-0004.
-- **Completado:** en local, sin publicar: aro de estabilidad fuera del dedo; balde, cono, bola y carrito que se mueven; 28 retos; tienda con estrellas para monedas, estelas y grafitis; estadísticas del dispositivo.
-- **Restante:** que Luis Diego lo juegue y opine, y publicarlo si lo aprueba.
+- **Completado:** publicado el 24 de diciembre de 2026: aro de estabilidad fuera del dedo; balde, cono, bola y carrito que se mueven; 28 retos; tienda con estrellas para monedas, estelas y grafitis; estadísticas del dispositivo.
+- **Restante:** que Luis Diego lo juegue y opine.
 - **Evidencia:** `src/obstacles.js`, `src/shop.js`, `src/levels.js` y sus pruebas, rama `feat/variedad-y-premios`.
 - **Condición del siguiente avance:** Luis Diego aprueba la tanda en su celular.
 
 ### RH-W-0009: Interfaz refinada
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, es lo primero que se ve. **Estado:** `active`. **Dependencias:** RH-W-0008.
-- **Completado:** en local, sin publicar: interfaz nueva a partir del diseño elegido por Luis Diego (`02.html`, con ideas de la opción 03) y patio 3D, monedas y grafitis con el mismo estilo; pantalla completa.
+- **Completado:** publicado el 24 de diciembre de 2026: interfaz nueva a partir del diseño elegido por Luis Diego (`02.html`, con ideas de la opción 03) y patio 3D, monedas y grafitis con el mismo estilo; pantalla completa.
 - **Restante:** que Luis Diego la juegue y opine; probarla en un celular y un iPad reales.
 - **Evidencia:** `src/style.css`, `src/screens.js`, `src/art.js`, `src/scene.js` y `src/textures.js`, rama `feat/interfaz-nueva`.
 - **Condición del siguiente avance:** Luis Diego la aprueba en su celular.
