@@ -38,7 +38,9 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 - RH-W-0002 a RH-W-0009 están activos. RH-W-0010 (escenario nuevo) está listo para empezar. RH-W-0011 (reto a un amigo) está propuesto y RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: aceptar el estilo, años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
-- Las comprobaciones de pantalla son locales, en `.repo-harness/tmp/e3/`; el repositorio solo guarda las pruebas de reglas y física.
+- De la rama `feat/interfaz-nueva` faltan por probar: celular y iPad reales, texto al 200 %, lector de pantalla y 60 fps. En iPhone y iPad la pantalla completa solo se simuló.
+- Nada de la rama está en GitHub ni publicado: vive solo en esta computadora.
+- Las comprobaciones de pantalla son locales e ignoradas por Git: `.repo-harness/tmp/t11/` (pruebas) y `.repo-harness/tmp/t12/` (`all.sh` las corre todas; `tour.mjs` captura cada pantalla). El repositorio solo guarda las pruebas de reglas y física.
 
 ## Siguiente paso
 
@@ -46,8 +48,10 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en la rama `feat/interfaz-nueva`, sin publicar. Al retomar:
 
-1. Aplicar lo que diga al probarlas en local.
-2. Preguntarle si acepta el estilo visual (cierra RH-W-0002) y si la versión publicada va bien en su celular (cierra RH-W-0005).
-3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación.
+1. Servir el juego (`npm run build` y `npx vite preview src --outDir ../dist --port 4173 --host`) y pedirle su opinión de la interfaz nueva, que todavía no ha dado. Aplicar en un solo lote lo que diga.
+2. Si la aprueba, pedirle permiso para subir la rama, unirla a `main` y publicar con `l4-deploy`.
+3. Preguntarle si acepta el estilo visual (cierra RH-W-0002) y si la versión publicada va bien en su celular (cierra RH-W-0005).
+4. Ver a alguien que no conoce el juego hacer el tutorial sin explicación.
+5. Después: escenario nuevo (RH-W-0010) y reto a un amigo (RH-W-0011).
 
 Cada publicación nueva necesita su permiso.
