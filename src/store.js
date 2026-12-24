@@ -1,3 +1,4 @@
+import { readMurals } from './murals.js';
 import { LEVELS } from './levels.js';
 import { AWARDS } from './awards.js';
 import { RIVALS } from './rival.js';
@@ -31,7 +32,7 @@ function settings(value) {
   const records = {
     owned: owned.map(i => i.id),
     trail: selection('trail'),
-    graffiti: selection('graffiti'),
+    murals: readMurals(value, owned),
     progress,
     awards: AWARDS.map(a => a.id).filter(id => awards.includes(id)),
     streak: count(value?.streak),

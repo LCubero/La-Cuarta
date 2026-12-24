@@ -125,7 +125,7 @@ function button(parent, text, action, id) {
   return el;
 }
 
-export function screens(prefs, start, home, toggleSound, leave) {
+export function screens(prefs, start, home, toggleSound, leave, editMural) {
   const menu = $('menu');
   const choices = $('choices');
   const yards = Object.entries(YARDS);
@@ -144,6 +144,8 @@ export function screens(prefs, start, home, toggleSound, leave) {
     menu.classList.toggle('wide', wide);
     $('back').hidden = title === 'La Cuarta';
     $('title').textContent = title;
+    $('back').textContent = 'Inicio';
+    $('back').onclick = home;
     refreshCollection = null;
     choices.className = '';
     choices.replaceChildren();
@@ -153,9 +155,11 @@ export function screens(prefs, start, home, toggleSound, leave) {
     menu.scrollTop = 0;
     $('title').focus();
   }
-  $('back').onclick = home;
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !menu.hidden && !$('back').hidden && !document.querySelector('dialog[open]')) home();
+    if (e.key === 'Escape' && !menu.hidden && !$('back').hidden && $('editor').hidden && !document.querySelector('dialog[open]')) {
+      e.preventDefault();
+      $('back').click();
+    }
   });
   const tutorial = () => launch({ yard: 'barrio', tutorial: true });
   const streak = () => launch({ streak: true });
@@ -202,26 +206,42 @@ export function screens(prefs, start, home, toggleSound, leave) {
     tile('duel', 'duelo', 'Duelo', 'A 5 o 10 puntos', () => setup(true));
     tile('practice', 'practica', 'Práctica', 'A tu ritmo', () => setup(false));
     tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, levels);
-    tile('collection', 'coleccion', 'Colección', unlocked(prefs).length + ' de ' + COINS.length + ' monedas', collection);
+    tile('collection', 'coleccion', 'Personalizar', balance(prefs) + ' ★ para gastar', () => collection());
     tile('awards', 'logros', 'Tu progreso', 'Logros: ' + prefs.awards.length + ' de ' + AWARDS.length, awards);
     tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
     const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
     soundFace(sound, prefs.sound);
     main.focus({ preventScroll: true });
   }
-  function collection() {
-    page('Colección', true);
+  function collection(back) {
+    page('Personalizar', true);
+    if (back) {
+      $('back').textContent = 'Pausa';
+      $('back').onclick = () => {
+        refreshCollection = null;
+        menu.hidden = true;
+        document.body.classList.remove('browsing');
+        back();
+      };
+    }
     choices.className = 'collection';
     const wallet = add(choices, 'strong');
     const status = add(choices, 'div');
     status.setAttribute('role', 'status');
+    add(choices, 'p', 'Gana estrellas en Retos. Los diseños no cambian el tiro.');
+    const tabs = add(choices, 'div');
+    tabs.className = 'categories';
+    const intro = add(choices, 'p');
+    const groups = [];
     const cards = [];
     let pending = null;
     function refresh() {
       const available = balance(prefs);
       wallet.textContent = 'Estrellas para gastar: ' + available;
       for (const { card, item, type, action } of cards) {
-        const active = prefs[type] === item.id;
+        const active = type === 'graffiti' ? !!prefs.murals[item.id] : prefs[type] === item.id;
+        if (type === 'trail') card.querySelector('img').src = coinImage(prefs.coin);
+        if (item.price) card.querySelector('small').textContent = prefs.owned.includes(item.id) ? 'Comprado' : item.price + ' estrellas';
         const missing = item.price - available;
         const owned = item.need || prefs.owned.includes(item.id);
         if (item.need) {
@@ -237,6 +257,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
         action.textContent = card.disabled
           ? missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas'
           : !owned ? pending === item.id ? 'Confirmar' : 'Comprar'
+          : type === 'graffiti' ? active ? 'Mover o quitar' : 'Colocar'
           : !active ? 'Usar' : type === 'coin' ? 'En uso' : 'En uso · Quitar';
       }
     }
@@ -250,7 +271,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
           return;
         }
         message = buy(prefs, item.id) ? 'Compra realizada' : 'No se pudo comprar';
-      } else {
+      } else if (type !== 'graffiti') {
         const remove = type !== 'coin' && prefs[type] === item.id;
         prefs[type] = remove ? null : item.id;
         message = remove ? 'Se quitó' : 'En uso';
@@ -258,17 +279,46 @@ export function screens(prefs, start, home, toggleSound, leave) {
       pending = null;
       save(prefs);
       refresh();
+      if (type === 'graffiti' && prefs.owned.includes(item.id)) {
+        return editMural(item, () => {
+          refresh();
+          $(item.id).focus();
+        });
+      }
       status.textContent = item.name + ': ' + message + '. ' + wallet.textContent;
     }
     for (const [type, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis']]) {
-      add(choices, 'h2', title);
+      const group = add(choices, 'div');
+      group.className = 'designs';
+      const tab = button(tabs, title, () => {
+        pending = null;
+        for (const entry of groups) {
+          entry.group.hidden = entry.group !== group;
+          entry.tab.setAttribute('aria-pressed', entry.tab === tab);
+        }
+        intro.textContent = {
+          coin: 'La moneda que tiras.',
+          trail: 'El rastro que deja en el aire.',
+          graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.',
+        }[type];
+        refresh();
+      }, 'show-' + type);
+      groups.push({ group, tab });
+      if (type === 'coin') add(group, 'h2', 'Se ganan jugando');
+      let shop = false;
       for (const item of type === 'coin' ? COINS : SHOP.filter(i => i.type === type)) {
-        const card = button(choices, '', () => select(item, type), item.id);
+        if (type === 'coin' && item.price && !shop) {
+          add(group, 'h2', 'Con estrellas');
+          shop = true;
+        }
+        const card = button(group, '', () => select(item, type), item.id);
         if (type === 'coin') image(card, coinImage(item.id));
         else {
           const preview = add(card, 'canvas');
           preview.width = preview.height = 200;
           decorate(preview.getContext('2d'), item.id);
+          if (type === 'trail') image(card, coinImage(prefs.coin)).className = 'sample-coin';
+          else preview.className = 'plaster';
         }
         add(card, 'b', item.name);
         add(card, 'small', item.text ?? item.price + ' estrellas');
@@ -276,7 +326,7 @@ export function screens(prefs, start, home, toggleSound, leave) {
       }
     }
     refreshCollection = refresh;
-    refresh();
+    groups[0].tab.click();
   }
   function setup(duel) {
     page(duel ? 'Duelo' : 'Práctica', duel);
@@ -418,5 +468,5 @@ export function screens(prefs, start, home, toggleSound, leave) {
       add(card, 'strong', own ? '★ Conseguido' : 'Pendiente');
     }
   }
-  return { index, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
+  return { collection, index, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
 }

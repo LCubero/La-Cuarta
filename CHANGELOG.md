@@ -54,5 +54,6 @@ Este archivo registra los cambios completados en orden cronológico.
 
 - El aro de estabilidad aparece alrededor del punto de la pared, nunca debajo del dedo.
 - Obstáculos nuevos: balde, cono, bola que rueda y carrito que cierra el paso por ratos. Ocho retos más, 28 en total. Lo ganado y lo que ya estaba abierto se conservan.
-- Las estrellas se pueden gastar en Colección: cuatro monedas, tres estelas y cuatro grafitis. Solo cambian la apariencia y no quitan lo ganado.
+- «Personalizar» reemplaza a Colección, también desde Pausa sin perder la partida. Las estrellas se gastan ahí en cuatro monedas, tres estelas y cuatro grafitis. Solo cambian la apariencia y no quitan lo ganado.
+- Los grafitis se colocan donde uno quiera en la pared, en tres tamaños y varios a la vez.
 - «Tu progreso» reúne estadísticas y logros.

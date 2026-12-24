@@ -61,6 +61,22 @@
         <div id="choices"></div>
       </div>
     </section>
+    <section id="editor" hidden aria-label="Colocar grafiti">
+      <div id="wall" tabindex="0" role="application" aria-describedby="wall-tip">
+        <h2 id="wall-name"></h2>
+        <div id="stencil"></div>
+      </div>
+      <div id="tools">
+        <p id="wall-tip">Arrastra el grafiti o usa las flechas.</p>
+        <div class="row">
+          <button id="smaller" aria-label="Más pequeño">−</button>
+          <button id="larger" aria-label="Más grande">+</button>
+          <button id="remove">Quitar</button>
+          <button id="done" class="primary">Listo</button>
+        </div>
+        <span id="position" role="status"></span>
+      </div>
+    </section>
     <dialog id="leave" aria-labelledby="question">
       <h2 id="question">¿Volver al inicio?</h2>
       <p>Perderás esta partida.</p>
@@ -74,6 +90,7 @@
         <button value="" class="primary" autofocus>Seguir</button>
         <button id="sound" type="button">Sonido</button>
         <button id="vibration" type="button" hidden></button>
+        <button id="customize" value="customize">Personalizar</button>
         <button id="adjust" value="adjust">Ajustar tiro</button>
         <button id="help" value="help">Cómo se juega</button>
         <button id="home" value="home">Salir al inicio</button>
@@ -106,6 +123,9 @@
       <details><summary>Retos, Racha y Práctica</summary>
         <p>Gana todas las monedas con pocos tiros para sumar estrellas. El reto del día cambia a medianoche.</p>
         <p>En Racha tienes tres vidas. Cada cinco monedas recuperas una y ganas Pasos: úsalo para caminar en un tiro. En Práctica repite sin límite: solo puntúas una vez por moneda.</p>
+      </details>
+      <details><summary>Personalizar</summary>
+        <p>Desde Inicio o Pausa, elige una moneda, una estela o grafitis para todos los patios. Gana estrellas en Retos para comprar diseños. No cambian el tiro.</p>
       </details>
       <details><summary>Duelo y puntos extra</summary>
         <p>Gana quien llegue a 5 o 10. Tras el sorteo, alternen la apertura. Quien abre fija la distancia. Cada uno elige su lado.</p>

@@ -23,5 +23,6 @@ export function buy(prefs, id) {
   const item = SHOP.find(i => i.id === id);
   if (!item || prefs.owned?.includes(id) || balance(prefs) < item.price) return false;
   prefs.owned = [...(prefs.owned ?? []), id];
+  if (item.type !== 'graffiti') prefs[item.type] = id;
   return true;
 }

@@ -22,20 +22,34 @@ const dotTexture = () =>
     g.stroke();
   });
 
-const stencil = paint(256, () => {});
-const mural = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85),
-  new THREE.MeshBasicMaterial({ map: stencil, transparent: true, opacity: 0.52, depthWrite: false }));
-mural.position.set(0, 1.12, 0.004);
-mural.renderOrder = -1;
-scene.add(mural);
+const murals = new Map();
+const square = new THREE.PlaneGeometry(1, 1);
+export function setGraffiti(placements, editing) {
+  for (const mesh of murals.values()) mesh.visible = false;
+  for (const [id, { x, y, size }] of Object.entries(placements || {})) {
+    if (!murals.has(id)) {
+      const map = paint(256, g => decorate(g, id));
+      const mesh = new THREE.Mesh(square,
+        new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+      scene.add(mesh);
+      murals.set(id, mesh);
+    }
+    const mesh = murals.get(id);
+    mesh.visible = true;
+    mesh.position.set(x, y, 0.004);
+    mesh.scale.setScalar(size);
+    mesh.material.opacity = editing === id ? 1 : 0.52;
+    mesh.renderOrder = editing === id ? -1 : -2;
+  }
+}
 
-export function setGraffiti(id) {
-  mural.visible = Boolean(id);
-  if (!id) return;
-  const g = stencil.image.getContext('2d');
-  g.clearRect(0, 0, 256, 256);
-  decorate(g, id);
-  stencil.needsUpdate = true;
+// Only the wall, lines and stencils belong in the editor, including in the shadow pass.
+export function renderWall(renderer, lens) {
+  const keep = new Set([...yards.values(), ...murals.values(), sky, sun, sun.target, limits]);
+  const hidden = scene.children.filter(child => child.visible && !keep.has(child));
+  for (const child of hidden) child.visible = false;
+  renderer.render(scene, lens);
+  for (const child of hidden) child.visible = true;
 }
 
 const sky = new THREE.HemisphereLight('#fffafa', '#b1a1aa', 1.75);
@@ -190,12 +204,13 @@ function buildYard(id) {
   return group;
 }
 
+let limits;
 function addLimits() {
   const { x, z } = YARD;
   // They go up the wall too: the point to hit stays between them.
   const top = MARK.maxY;
   const edge = [-x, top, 0.004, -x, 0.002, 0.004, -x, 0.002, z, x, 0.002, z, x, 0.002, 0.004, x, top, 0.004];
-  const limits = new THREE.Line(
+  limits = new THREE.Line(
     new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(edge, 3)),
     new THREE.LineBasicMaterial({ color: '#e8eaee' }),
   );

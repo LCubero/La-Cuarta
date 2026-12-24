@@ -10,7 +10,8 @@ import { YARDS } from './yards.js';
 import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
-import { setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
+import { initial, place as positionMural, sizes } from './murals.js';
+import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
 import { showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
@@ -31,7 +32,7 @@ let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
 const fixed = () => Boolean(run || lesson || (streak && !streak.walking));
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
-const ui = screens(prefs, enter, home, toggleSound, leave);
+const ui = screens(prefs, enter, home, toggleSound, leave, editMural);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
 let tip = ''; // how to correct the last miss, kept in sight for the next try
@@ -223,7 +224,7 @@ function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: e
   recordToBeat = prefs.streak;
   setCoin(1, prefs.coin);
   setCoin(2, 'cuarta');
-  setGraffiti(prefs.graffiti);
+  setGraffiti(prefs.murals);
   run = level ? startLevel(level) : null;
   rival = RIVALS.find(r => r.id === id);
   prefs.mode = duel ? 'duel' : 'practice';
@@ -537,12 +538,129 @@ function endCloseUp() {
   applyView();
 }
 
+let editing;
+function editMural(item, finish) {
+  const { id, name } = item;
+  const wall = $('wall');
+  const lens = new THREE.OrthographicCamera();
+  const frame = $('stencil');
+  let current = prefs.murals[id] ?? initial(id);
+  let grab;
+  let scale;
+  function update() {
+    const { x, y, size } = current;
+    setGraffiti({ ...prefs.murals, [id]: current }, id);
+    const side = size * scale;
+    Object.assign(frame.style, {
+      width: side + 'px', height: side + 'px',
+      left: wall.clientWidth / 2 + x * scale + 'px',
+      top: wall.clientHeight / 2 + (MARK.maxY / 2 - y) * scale + 'px',
+    });
+    $('smaller').disabled = size === sizes[0];
+    $('larger').disabled = size === sizes.at(-1);
+    if (document.activeElement === document.body) wall.focus();
+  }
+  function layout() {
+    scale = Math.min(wall.clientWidth / 4.3, wall.clientHeight / (MARK.maxY + 0.3));
+    const margin = (wall.clientHeight - MARK.maxY * scale) / 2;
+    canvas.style.clipPath = 'inset(' + Math.max(0, margin - 0.45 * scale) + 'px 0 ' +
+      (canvas.clientHeight - wall.clientHeight + margin) + 'px 0)';
+    const half = wall.clientWidth / (2 * scale);
+    const top = wall.clientHeight / (2 * scale);
+    Object.assign(lens, { left: -half, right: half, top, bottom: top - canvas.clientHeight / scale });
+    lens.position.set(0, MARK.maxY / 2, 4);
+    lens.updateProjectionMatrix();
+    update();
+  }
+  function commit() {
+    const { x, y, size } = current;
+    prefs.murals[id] = current;
+    save(prefs);
+    $('position').textContent = name + ': ' + Math.round((x + MARK.x) * 100) +
+      ' cm desde la izquierda, altura ' + Math.round(y * 100) + ' cm, tamaño ' + Math.round(size * 100) + ' cm.';
+  }
+  function close(remove) {
+    if (remove) {
+      delete prefs.murals[id];
+      save(prefs);
+    } else if (grab) commit();
+    observer.disconnect();
+    canvas.style.clipPath = '';
+    editing = null;
+    $('editor').hidden = true;
+    setGraffiti(game && prefs.murals);
+    renderer.render(scene, camera);
+    finish();
+  }
+  function grow(step) {
+    const size = sizes[clamp(sizes.indexOf(current.size) + step, 0, sizes.length - 1)];
+    current = positionMural(current.x, current.y, size);
+    update();
+    commit();
+  }
+  frame.onpointerdown = e => {
+    if (grab || e.button !== 0) return;
+    frame.setPointerCapture(e.pointerId);
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, start: current };
+  };
+  frame.onpointermove = e => {
+    if (grab?.id !== e.pointerId) return;
+    current = positionMural(grab.start.x + (e.clientX - grab.x) / scale,
+      grab.start.y - (e.clientY - grab.y) / scale, current.size);
+    update();
+  };
+  frame.onlostpointercapture = e => {
+    if (grab?.id !== e.pointerId || !editing) return;
+    grab = null;
+    commit();
+  };
+  $('editor').onkeydown = e => {
+    const moves = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] };
+    if (moves[e.key]) {
+      const [dx, dy] = moves[e.key];
+      current = positionMural(current.x + dx * 0.05, current.y + dy * 0.05, current.size);
+      update();
+      commit();
+    } else if (e.key === '+' || e.key === '=') grow(1);
+    else if (e.key === '-') grow(-1);
+    else if (e.key === 'Escape') close(false);
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  $('smaller').onclick = () => grow(-1);
+  $('larger').onclick = () => grow(1);
+  $('remove').onclick = () => close(true);
+  $('done').onclick = () => close(false);
+  editing = {
+    draw: () => renderWall(renderer, lens),
+    sync() {
+      if (!prefs.murals[id]) {
+        grab = null;
+        return close(false);
+      }
+      if (!grab) current = prefs.murals[id];
+      update();
+    },
+  };
+  $('editor').hidden = false;
+  $('wall-name').textContent = 'Colocar: ' + name;
+  wall.setAttribute('aria-label', name);
+  wall.focus();
+  const observer = new ResizeObserver(layout);
+  observer.observe(wall);
+  layout();
+  commit();
+}
+
 function resize() {
   const { clientWidth: w, clientHeight: h } = canvas;
   if (!w || !h) return;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   arc.material.size = 9 * renderer.getPixelRatio();
   renderer.setSize(w, h, false);
+  if (editing || (paused && browsing())) return;
+  if (paused && camera.aspect === w / h) return renderer.render(scene, camera);
   camera.aspect = w / h;
   applyView();
   frameCamera(true);
@@ -899,16 +1017,27 @@ $('pause').onpointerdown = e => e.preventDefault();
 $('pause').onclick = rest;
 function rest() {
   pause(true);
+  $('customize').hidden = lesson;
   $('rest').returnValue = '';
   $('rest').showModal();
 }
 $('rest').onclose = () => {
   if ($('rest').open) return; // reopened before this event arrived
+  if ($('rest').returnValue === 'customize') {
+    ui.collection(() => {
+      setCoin(1, prefs.coin);
+      setGraffiti(prefs.murals);
+      resize();
+      rest();
+      $('customize').focus();
+    });
+    return;
+  }
   pause(false);
   ({ home: () => leave(), adjust, help })[$('rest').returnValue]?.();
 };
 document.addEventListener('keyup', e => {
-  if (paused && e.key === ' ' && state.charging) cancel();
+  if (paused && !browsing() && e.key === ' ' && state.charging) cancel();
 });
 document.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !tuning() && game && !browsing() && !$('leave').open) {
@@ -932,10 +1061,11 @@ window.addEventListener('storage', () => {
   showSound();
   audio(prefs.sound && !paused && !document.hidden);
   setCoin(1, prefs.coin);
-  setGraffiti(game && prefs.graffiti);
+  if (editing) editing.sync();
+  else setGraffiti(game && prefs.murals);
   for (const input of modes) input.checked = input.value === prefs.control;
   // In the middle of a throw the new control waits for the next one: see reset.
-  if (!lesson && state.mode !== prefs.control && state.phase === 'aim' && !drag && !state.charging && state.focus === null) {
+  if (!paused && !lesson && state.mode !== prefs.control && state.phase === 'aim' && !drag && !state.charging && state.focus === null) {
     state.mode = prefs.control;
     if (game?.solo) say(instruction());
   }
@@ -1153,6 +1283,7 @@ function step() {
 
 function frame(now) {
   requestAnimationFrame(frame);
+  if (editing) return editing.draw();
   // Time spent paused or in the background is discarded, never simulated.
   if (paused) return;
   const dt = !last ? 0 : Math.min((now - last) / 1000, 0.1);

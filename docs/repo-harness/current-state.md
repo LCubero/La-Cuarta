@@ -12,7 +12,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
-- RH-W-0008, avance, solo en local: el aro de estabilidad ya no queda bajo el dedo; obstáculos nuevos (balde, cono, bola y carrito, estos dos en movimiento) y ocho retos más, 28 en total; estrellas para gastar en monedas, estelas y grafitis; y estadísticas en «Tu progreso». Pasan 173 pruebas. Falta que Luis Diego lo juegue.
+- RH-W-0008, avance, solo en local: el aro de estabilidad ya no queda bajo el dedo; obstáculos nuevos (balde, cono, bola y carrito, estos dos en movimiento) y ocho retos más, 28 en total; «Personalizar», desde Inicio y desde Pausa, con estrellas para gastar en monedas, estelas y grafitis que se colocan donde uno quiera; y estadísticas en «Tu progreso». Pasan 182 pruebas. Falta que Luis Diego lo juegue.
 - RH-W-0005, avance: cuarta publicación el 23 de diciembre de 2026 a las 15:50 (Costa Rica), commit `b05414c`: círculo iluminado alrededor de la moneda, aprobado por Luis Diego. Comprobada en vivo en los tres navegadores y tres tamaños.
 - RH-W-0005, avance: tercera publicación el 23 de diciembre de 2026 a las 15:33 (Costa Rica), commit `8f6323c`: marcador blanco para la moneda y un error interno corregido. Comprobada en vivo en los tres navegadores y tres tamaños.
 - RH-W-0005, avance: segunda publicación el 23 de diciembre de 2026 a las 15:11 (Costa Rica), commit `c7e84b5`. Se ensayó volver a la versión anterior y funcionó. En vivo se completó un tiro en Chromium, Firefox y WebKit, en escritorio, vertical y horizontal, sin errores.

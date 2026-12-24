@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import { load, save } from './store.js';
 
 const defaults = {
-  owned: [], trail: null, graffiti: null,
+  owned: [], trail: null, murals: {},
   coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
   mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0, touches: 0, duels: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
@@ -86,7 +86,7 @@ test('whoever has already won a coin does not need the tutorial', () => {
 test('round trips purchases and selections, filtering invalid and duplicate ids', () => {
   let raw;
   const storage = { setItem: (_, v) => { raw = v; }, getItem: () => raw };
-  const data = { coin: 'luna', trail: 'hielo', graffiti: 'olas' };
+  const data = { coin: 'luna', trail: 'hielo', murals: { olas: { x: 0, y: 1, size: 0.85 } } };
   save({ ...defaults, ...data, owned: ['luna', 'hielo', 'olas', 'fake', 'olas'] }, storage);
   expect(load(storage)).toEqual({ ...defaults, ...data, owned: ['luna', 'hielo', 'olas'] });
 });
@@ -115,4 +115,35 @@ test('touches and duels start at zero in an old save, stay possible and never sh
   const storage = { getItem: () => raw, setItem: (_, value) => { raw = value; } };
   save({ ...load(storage), counts: { throws: 10, wins: 5, touches: 1, duels: 1 } }, storage);
   expect(load(storage).counts).toEqual({ throws: 10, wins: 5, touches: 3, duels: 2 });
+});
+
+test('only owned valid murals survive', () => {
+  const good = { x: 0, y: 1, size: 0.85 };
+  for (const bad of [{ x: 3 }, { y: -1 }, { size: 42 }, { x: null }, { y: '1' }]) {
+    const raw = JSON.stringify({ owned: ['olas', 'alas', 'luna'], murals: {
+      olas: good, alas: { ...good, ...bad }, brote: good, luna: good,
+    } });
+    expect(load({ getItem: () => raw }).murals).toEqual({ olas: good });
+  }
+});
+
+test('rejects non-finite coordinates even when a JSON exponent overflows', () => {
+  const raw = '{"owned":["alas"],"murals":{"alas":{"x":1e999,"y":1,"size":0.85}}}';
+  expect(load({ getItem: () => raw }).murals).toEqual({});
+});
+
+test('legacy mural migrates once and removal wins over the other tab', () => {
+  let raw = JSON.stringify({ owned: ['alas', 'olas'], graffiti: 'alas' });
+  const storage = { getItem: () => raw, setItem: (_, v) => { raw = v; } };
+  const a = load(storage);
+  expect(a.murals.alas).toBeDefined();
+  a.murals.olas = { x: 1, y: 1, size: 0.85 };
+  save(a, storage);
+  expect(load(storage).murals).toEqual(a.murals);
+  const b = load(storage);
+  save(a, storage);
+  delete b.murals.alas;
+  save(b, storage);
+  expect(load(storage).murals).toEqual({ olas: a.murals.olas });
+  expect(JSON.parse(raw)).not.toHaveProperty('graffiti');
 });

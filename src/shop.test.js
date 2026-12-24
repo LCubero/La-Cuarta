@@ -31,3 +31,9 @@ test('all eleven items fit the regular challenges', () => {
   expect(new Set(SHOP.map(i => i.id)).size).toBe(11);
   expect(SHOP.reduce((sum, i) => sum + i.price, 0)).toBeLessThanOrEqual(84);
 });
+
+test.each([['coin', 'luna'], ['trail', 'hielo']])('equips a purchased %s', (type, id) => {
+  const prefs = { progress };
+  expect(buy(prefs, id)).toBe(true);
+  expect(prefs[type]).toBe(id);
+});
