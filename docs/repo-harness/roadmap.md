@@ -75,11 +75,11 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 ### RH-W-0009: Interfaz refinada
 
-- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, es lo primero que se ve. **Estado:** `ready`. **Dependencias:** RH-W-0008.
-- **Completado:** nada todavía.
-- **Restante:** refinar inicio, partida, tienda y estadísticas a partir de lo que señale Luis Diego.
-- **Evidencia:** ninguna todavía.
-- **Condición del siguiente avance:** Luis Diego señala qué pantallas no le convencen después de probar la tanda.
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, es lo primero que se ve. **Estado:** `active`. **Dependencias:** RH-W-0008.
+- **Completado:** en local, sin publicar: interfaz nueva a partir del diseño elegido por Luis Diego (`02.html`, con ideas de la opción 03) y patio 3D, monedas y grafitis con el mismo estilo; pantalla completa.
+- **Restante:** que Luis Diego la juegue y opine; probarla en un celular y un iPad reales.
+- **Evidencia:** `src/style.css`, `src/screens.js`, `src/art.js`, `src/scene.js` y `src/textures.js`, rama `feat/interfaz-nueva`.
+- **Condición del siguiente avance:** Luis Diego la aprueba en su celular.
 
 ### RH-W-0010: Escenario nuevo
 

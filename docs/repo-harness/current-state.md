@@ -12,6 +12,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0009, avance, solo en local, rama `feat/interfaz-nueva`: interfaz y patio nuevos con estilo de juego tico, elegidos por Luis Diego el 24 de diciembre de 2026. Comprobado en los tres motores y ocho tamaños; falta un celular real y su opinión.
 - RH-W-0008, avance, solo en local: el aro de estabilidad ya no queda bajo el dedo; obstáculos nuevos (balde, cono, bola y carrito, estos dos en movimiento) y ocho retos más, 28 en total; «Personalizar», desde Inicio y desde Pausa, con estrellas para gastar en monedas, estelas y grafitis que se colocan donde uno quiera; y estadísticas en «Tu progreso». Pasan 182 pruebas. Falta que Luis Diego lo juegue.
 - RH-W-0005, avance: cuarta publicación el 23 de diciembre de 2026 a las 15:50 (Costa Rica), commit `b05414c`: círculo iluminado alrededor de la moneda, aprobado por Luis Diego. Comprobada en vivo en los tres navegadores y tres tamaños.
 - RH-W-0005, avance: tercera publicación el 23 de diciembre de 2026 a las 15:33 (Costa Rica), commit `8f6323c`: marcador blanco para la moneda y un error interno corregido. Comprobada en vivo en los tres navegadores y tres tamaños.
@@ -34,7 +35,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:pending-work -->
 
-- RH-W-0002 a RH-W-0008 están activos. RH-W-0009 (interfaz) y RH-W-0010 (escenario nuevo) están listos para empezar. RH-W-0011 (reto a un amigo) está propuesto y RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
+- RH-W-0002 a RH-W-0009 están activos. RH-W-0010 (escenario nuevo) está listo para empezar. RH-W-0011 (reto a un amigo) está propuesto y RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: aceptar el estilo, años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
 - Las comprobaciones de pantalla son locales, en `.repo-harness/tmp/e3/`; el repositorio solo guarda las pruebas de reglas y física.
@@ -43,9 +44,9 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:next-step -->
 
-Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) está en la rama `feat/variedad-y-premios`, sin publicar. Al retomar:
+Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en la rama `feat/interfaz-nueva`, sin publicar. Al retomar:
 
-1. Aplicar lo que diga al probar la tanda en local y seguir con la interfaz (RH-W-0009).
+1. Aplicar lo que diga al probarlas en local.
 2. Preguntarle si acepta el estilo visual (cierra RH-W-0002) y si la versión publicada va bien en su celular (cierra RH-W-0005).
 3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación.
 

@@ -58,3 +58,6 @@ Este archivo registra los cambios completados en orden cronológico.
 - Los grafitis se colocan donde uno quiera en la pared, en tres tamaños y varios a la vez.
 - «Tu progreso» reúne estadísticas y logros.
 - Pantalla completa desde Inicio, Pausa o la tecla F. En iPhone y iPad, el juego explica cómo abrirlo desde un ícono en la pantalla de inicio.
+- Interfaz nueva completa, con estilo de juego y de barrio tico: logo con el yigüirro, inicio con el barrio de fondo, mapa de retos por lugar, premios, Personalizar, progreso, pausa y ayuda. Los controles flotan sobre el patio y al jalar en un celular solo se ven la fuerza y el aviso de soltar.
+- Patio, obstáculos, monedas y grafitis redibujados con ese mismo estilo. La física, las reglas y el progreso no cambian.
+- Tras un tiro cercano, una mano muestra cuánto es una cuarta y cuánto faltó. En duelos de dos personas se avisa a quién le toca.
