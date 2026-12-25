@@ -76,3 +76,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Séptima publicación en `l4.ld9.dev`, commit `9841a40`.
 - En pantalla completa, Escape a medio tiro cancela el tiro y ya no abre el menú. Todavía sin publicar.
 - La moneda que hay que alcanzar se dibuja más grande mientras se apunta, las estelas son una cinta fina y transparente, y la pared de la playa es de tablas color coral. Todavía sin publicar.
+- Duelo: el letrero, el marcador y la moneda nombran siempre a la misma persona; «Pasa el dispositivo» sale solo cuando cambia quien tira; cada marcador muestra el color de su moneda; al final se ve quién ganó y cuánto quedó; y «Jugar» está siempre a la vista al elegir rival. Todavía sin publicar.

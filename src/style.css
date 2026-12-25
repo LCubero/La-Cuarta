@@ -128,6 +128,12 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 #score .main { background: #0e5a58; }
 #score .main b { color: var(--yellow); }
 #score .main.silver b { color: #d1e6ff; }
+#score :is(.copper, .silver) b::before {
+  content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .22em;
+  border-radius: 50%; background: #efa16e; box-shadow: inset 0 0 0 2px #fff6;
+}
+#score .silver b::before { background: #d1e6ff; }
+#final-score { text-align: center; font-weight: 700; }
 #score .warn { background: #8f1d33; }
 #score svg { display: inline-block; width: 1.05em; height: 1em; vertical-align: top; }
 #score svg.lost { filter: grayscale(1); opacity: .45; }
@@ -339,12 +345,21 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 .cards label > span { display: grid; align-content: start; justify-items: center; gap: 4px; min-width: 0; padding: 8px 6px; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); box-shadow: var(--lift); text-align: center; line-height: 1.2; }
 .cards input:checked + span { background: var(--mint); box-shadow: inset 0 0 0 2px var(--ink), var(--lift); }
 .cards input:checked + span b::after { content: ' ✓'; }
+.setup:has(> #play) input:not(:checked) + span b::after { content: ' ✓'; visibility: hidden; }
 .cards.length label > span { min-height: 46px; align-content: center; }
 .cards small { color: var(--soft); font-size: .875rem; }
 .cards input:checked + span small { color: var(--ink); }
 .cards i svg { display: block; width: 58px; height: 58px; }
 .cards .view { height: 70px; border-radius: 10px; }
 #play { min-height: 54px; }
+.setup:has(> #play) .sheet { max-height: calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; }
+@media (width < 600px), (orientation: portrait), (max-height: 600px) {
+  #choices.setup:has(> #play) { grid-template-columns: minmax(0, 1fr); }
+  .setup:has(> #play) .hero { display: none; }
+}
+@media (min-width: 600px) and (orientation: landscape) and (min-height: 601px) {
+  .setup > #play { grid-column: 2; }
+}
 @media (min-width: 560px) { .cards:not(.length) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 559px) { .cards.place label:last-child { grid-column: 1 / -1; } }
 @media (min-width: 560px) { .cards.place { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -511,7 +526,7 @@ body:has(#editor:not([hidden])) :is(#menu, #prize, main > :not(#view)) { visibil
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cards.length { grid-template-columns: 1fr 1fr; }
   .setup .sheet { grid-template-columns: 1fr 1fr; align-items: end; }
-  .setup .sheet > :is(.rival, .place), .setup .sheet:not(:has(.length)) > #play { grid-column: 1 / -1; }
+  .setup .sheet > :is(.rival, .place, .length), .setup .sheet:not(:has(.length)) > #play { grid-column: 1 / -1; }
   .cards legend { font-size: 1.05rem; padding-bottom: 3px; }
   .cards small { display: none; }
   .cards .view { height: 44px; }
@@ -522,6 +537,7 @@ body:has(#editor:not([hidden])) :is(#menu, #prize, main > :not(#view)) { visibil
   dialog h2 { font-size: 1.4rem; }
   dialog > * + * { margin-top: 8px; }
   #rest { width: min(96vw, 640px); }
+  #after:has(#after-again[hidden]) .stack { grid-template-columns: repeat(3, 1fr); }
   .stack { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 8px; }
   .stack > .primary, #home { grid-column: auto; }
   .extras { gap: 9px 8px; margin-top: 12px; padding-top: 10px; }

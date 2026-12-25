@@ -1,11 +1,19 @@
 import { expect, test } from 'vitest';
-import { advice, duel, play, practice } from './match.js';
+import { advice, duel, handoff, play, practice } from './match.js';
 
 const pose = { p: { z: 0.9 } };
 const from = { x: 0.5, z: 3 };
 const shot = { wall: true, stopped: true, gap: Infinity };
 const open = duel(0.1);
 const next = play(open, shot, pose, from);
+
+test('pass only between people, not when the scorer opens the next round', () => {
+  expect(handoff(next, 1, null)).toBe(true);
+  expect(handoff(next, 1, { name: 'Bot' })).toBe(false);
+  const scored = play(next, { ...shot, gap: 0.1 }, pose, from);
+  expect(handoff(scored, 2, null)).toBe(false);
+  expect(handoff(play(next, shot, pose, from), 2, null)).toBe(true);
+});
 
 test('draw chooses either starter', () => {
   expect(open.turn).toBe(1);

@@ -5,6 +5,10 @@ export function duel(draw, goal = 5) {
   return { goal, starter, turn: starter, scores: [0, 0], spot: null, target: null, winner: null };
 }
 
+export function handoff(game, shooter, rival) {
+  return !rival && game.turn !== shooter;
+}
+
 export function practice(target, score) {
   return { solo: true, turn: 1, scores: [score, 0], target, paid: false };
 }

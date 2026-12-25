@@ -102,11 +102,11 @@ export function stats(items) {
   const bar = $('score');
   const same = items.map(i => i.label).join() === [...bar.children].map(el => el.lastChild.textContent).join();
   if (!same) bar.replaceChildren(...items.map(() => document.createElement('span')));
-  items.forEach(({ label, value, hearts, stars: count, main, warn, silver }, i) => {
+  items.forEach(({ label, value, hearts, stars: count, main, warn, copper, silver }, i) => {
     const el = bar.children[i];
     const before = el.firstChild?.dataset.value;
     const now = String(value ?? hearts ?? count);
-    el.className = [main && 'main', warn && 'warn', silver && 'silver'].filter(Boolean).join(' ');
+    el.className = [main && 'main', warn && 'warn', copper && 'copper', silver && 'silver'].filter(Boolean).join(' ');
     if (before === now) return;
     el.replaceChildren();
     const number = add(el, 'b', count === undefined ? now : stars(count));
@@ -448,7 +448,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     }
     box.addEventListener('change', feature);
     feature();
-    button(box, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
+    button(duel ? choices : box, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
   }
   const level = (l, friend) => launch({ yard: l.yard, level: l, friend });
   const shots = n => n === 1 ? '1 tiro' : n + ' tiros';

@@ -17,7 +17,7 @@ import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, arc, buildSce
 
 import { walk, steer } from './walk.js';
 import { magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
-import { advice, duel, play, practice } from './match.js';
+import { advice, duel, handoff, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { canFill, filled, onFill, toggleFill } from './fullscreen.js';
 import { ambience, audio, jolt, sound } from './sound.js';
@@ -116,10 +116,11 @@ function showScore(coin = run?.coin) {
     ]);
   }
   if (game.solo) return stats([{ label: 'Puntos', value: score, main: true }, { label: 'Récord', value: prefs.best }]);
+  const active = state.phase === 'done' ? state.shooter : game.turn;
   stats([
-    { label: 'Jugador 1', value: game.scores[0], main: game.turn === 1 },
+    { label: 'Jugador 1', value: game.scores[0], main: active === 1, copper: true },
     { label: 'Gana con', value: game.goal },
-    { label: name(2), value: game.scores[1], main: game.turn === 2, silver: true },
+    { label: name(2), value: game.scores[1], main: active === 2, silver: true },
   ]);
 }
 
@@ -177,7 +178,7 @@ function reset(newRival, message, glide = false) {
   $('previous').hidden = previous === undefined;
   if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
   greet(bot && rival, 'start');
-  say(bot ? rival.name + ' prepara el tiro… Toca el patio para adelantar.' : message);
+  say(bot ? rival.name + (game.kind ? ' prepara el tiro…' : ' ganó el sorteo.') + ' Toca el patio para adelantar.' : message);
   showBoard();
   autoAim();
   endCloseUp();
@@ -310,6 +311,7 @@ function animateRival(dt) {
 }
 
 function throwCoin(vel) {
+  if (passing) $('toast').textContent = '';
   state.charging = false;
   state.phase = 'fly';
   state.skip = false;
@@ -350,7 +352,8 @@ function updateResult() {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
     // The spread hand spans 100 SVG units, one cuarta: it is only shown for what fits on the drawing.
     const gap = s.touch ? 0 : s.gap;
-    if (gap <= 0.31) {
+    // In a duel the ruler would cover the active player's score.
+    if (game.solo && gap <= 0.31) {
       $('gap-marker').setAttribute('cx', 4 + gap * 500);
       $('gap-value').textContent = s.touch ? '¡Moneda con moneda!' : gap <= CUARTA + 1e-9 ? '¡Cabe en la cuarta!' : `Faltaron ${cm(gap - CUARTA)} cm`;
       $('ruler').hidden = false;
@@ -417,7 +420,7 @@ function updateResult() {
   }
 }
 
-let toastTime = 0, rulerTime = 0;
+let toastTime = 0, rulerTime = 0, passing = false;
 function record(owned, kind, captured, target = game.target) {
   if (captured) cheer();
   prefs.counts.throws++;
@@ -483,9 +486,10 @@ function nextTurn() {
     Object.assign(mark, bot.mark);
   }
   const again = game.kind === 'repeat' || game.kind === 'timeout';
-  if (!rival && !again) {
+  if (handoff(game, state.shooter, rival)) {
     reset(false, `${name(game.turn)}: ${game.target ? 'acércate a la moneda' : 'te toca abrir'}.`);
     $('toast').textContent = `Pasa el dispositivo · ${name(game.turn)}`;
+    passing = true;
     toastTime = HOLD_S;
     return;
   }
@@ -1108,6 +1112,9 @@ function rest() {
   $('rest').showModal();
 }
 function after() {
+  $('after-title').textContent = game.solo ? '¿Qué sigue?' : `¡Ganó ${name(game.winner)}!`;
+  $('final-score').hidden = game.solo;
+  $('final-score').textContent = game.solo ? '' : `Jugador 1: ${game.scores[0]} · ${name(2)}: ${game.scores[1]}`;
   pause(true);
   $('after-again').hidden = !game.solo;
   $('after-next').textContent = game.solo ? 'Nueva moneda' : 'Otra partida';
@@ -1368,6 +1375,7 @@ function clearEffects() {
   showTrail(null);
   $('hint').hidden = true;
   $('toast').textContent = '';
+  passing = false;
   toastTime = 0;
   for (const el of [canvas, $('prize')]) for (const a of el.getAnimations()) a.cancel();
   updateEffects(1, true);
