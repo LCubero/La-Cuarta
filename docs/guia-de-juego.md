@@ -45,7 +45,7 @@ Si fallas en un duelo, tu moneda se queda y pasa a ser la que hay que alcanzar.
 2. Juega **Racha**. Solo cuentan las rachas que empiezas con apodo.
 3. Tu mejor racha sale en «Esta semana» y en «Histórico». La semana empieza el lunes.
 
-Guardamos tu apodo y tus rachas, nada más. Tu clave vive en ese navegador: si borras sus datos, tendrás que empezar con otro apodo. Puedes borrar todo desde **Cambiar apodo**.
+Guardamos tu apodo, tus rachas con su fecha y un código que reconoce tu navegador. Sin correo ni contraseña. Si borras los datos del navegador, puedes usar el mismo apodo, pero empiezas de cero. Puedes borrar todo desde **Cambiar apodo**.
 
 ## Personalizar
 
