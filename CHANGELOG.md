@@ -74,3 +74,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Al compartir el enlace del juego se ve una imagen con el logo, el patio y dos monedas, con título y descripción.
 - El botón de pausa ahora dice «Menú» y permite seguir, reiniciar, elegir otro reto, lugar o duelo sin perder la partida mientras se elige, y salir al inicio. Escape lo abre y lo cierra; a medio tiro, cancela el tiro.
 - Séptima publicación en `l4.ld9.dev`, commit `9841a40`.
+- En pantalla completa, Escape a medio tiro cancela el tiro y ya no abre el menú. Todavía sin publicar.

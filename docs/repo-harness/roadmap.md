@@ -37,7 +37,8 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P2, mejora la repetición. **Estado:** `active`. **Dependencias:** RH-W-0006; la serie de retos se adelantó a pedido de Luis Diego.
 - **Completado:** cámara que sigue al jugador, serie de retos, botón «Menú» (también con Escape) para seguir, reiniciar, elegir y salir, control a la vista, toque para adelantar, vibración opcional y revisión de accesibilidad en tres navegadores.
-- **Restante:** en pantalla completa, que Escape a medio tiro solo cancele el tiro; pruebas automáticas del menú; probar con un lector de pantalla y un celular reales, y que varias personas jueguen sin explicación.
+- **Restante:** publicar el arreglo de Escape en pantalla completa, que ya cancela el tiro sin abrir el menú; probar con un lector de pantalla y un celular reales, y que varias personas jueguen sin explicación.
+- **Excluido:** pruebas automáticas del menú dentro del repositorio: exigen una herramienta de navegador nueva para un menú pequeño. Se comprueba en local en los tres navegadores. Se reconsidera si el menú vuelve a fallar.
 - **Evidencia:** `src/levels.js`, `src/streak.js`, `src/daily.js`, `src/collection.js`, `src/screens.js` y `src/walk.js`.
 - **Condición del siguiente avance:** varias personas entienden el tiro sin explicación.
 

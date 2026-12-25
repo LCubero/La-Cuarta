@@ -1207,8 +1207,11 @@ fillFace($('fullscreen'));
 $('fullscreen').onclick = fill;
 onFill(() => {
   for (const id of ['fullscreen', 'menu-fill']) if ($(id)) fillFace($(id));
-  // In full screen the browser keeps Escape to leave it, and the game never hears the key: the menu opens here.
-  if (!filled() && !asked && game && !browsing() && !document.querySelector('dialog[open]')) rest();
+  // In full screen the browser keeps Escape to leave it, and the game never hears the key: this does what the key would.
+  if (!filled() && !asked && game && !browsing() && !document.querySelector('dialog[open]')) {
+    if (throwing()) cancel();
+    else rest();
+  }
   asked = false;
   // The page is now above the menu, which was already open: open it again to bring it back to the front.
   if (!filled() || !$('rest').open) return;
