@@ -26,6 +26,7 @@ function identity(game, header) {
 }
 
 async function route(game, req) {
+  if (!URL.canParse(req.url, 'http://localhost')) throw 400;
   const { pathname, searchParams } = new URL(req.url, 'http://localhost');
   const action = `${req.method} ${pathname}`;
   const auth = req.headers.authorization;
