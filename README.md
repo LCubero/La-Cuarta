@@ -13,10 +13,10 @@
 ## Qué trae
 
 - **Cinco modos:** Retos, Racha, Duelo, Práctica y Reto del día.
-- **35 retos** en cinco lugares, cada uno con su piso, su pared y sus obstáculos.
+- **54 retos** en seis lugares, iglesia incluida, cada uno con su piso, su pared y sus obstáculos.
 - **Duelo** de dos personas en el mismo aparato, o contra Beto, Don Memo y Abuela Luz.
 - **Ranking** semanal e histórico, solo con un apodo.
-- **Personalizar:** monedas, estelas, huellas y grafitis, que se ganan jugando. Nada cuesta dinero ni cambia el tiro.
+- **Personalizar:** 40 monedas, 14 estelas, huellas y grafitis que giras y agrandas. Todo se gana jugando. Nada cuesta dinero ni cambia el tiro.
 
 ## Correrlo en tu computadora
 

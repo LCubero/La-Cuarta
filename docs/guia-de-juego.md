@@ -54,6 +54,7 @@ Guardamos tu apodo, tus rachas con su fecha y un código que reconoce tu navegad
 - Ganas estrellas en Retos, y **dos por cada logro**.
 - Se gastan en monedas, estelas, huellas y grafitis.
 - Cada grafiti se puede repetir hasta cinco veces, con doce en la pared.
+- Para agrandar o girar un grafiti, usa las dos marcas de sus esquinas o **dos dedos**.
 - Si tienes apodo, puedes pintarlo gratis.
 
 Nada de esto cambia el tiro.

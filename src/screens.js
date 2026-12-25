@@ -1,3 +1,4 @@
+import { continuation, shelves, nearest } from './menu.js';
 import { copies, canAdd } from './murals.js';
 import { YARDS } from './yards.js';
 import { friendLink } from './friend.js';
@@ -193,6 +194,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     $('title').textContent = title;
     backTo('Inicio', home);
     refreshCollection = null;
+    choices.onkeydown = null;
     choices.className = '';
     choices.replaceChildren();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -210,8 +212,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   const tutorial = () => launch({ yard: 'barrio', tutorial: true });
   const streak = () => launch({ streak: true });
   const daily = () => level(dailyLevel(today()));
-  const upcoming = () => LEVELS.find(l => open(l) && !prefs.progress[l.id])
-    ?? LEVELS.find(l => prefs.progress[l.id] < 3);
+  const upcoming = () => continuation(prefs.progress);
   $('learn').onclick = () => {
     // After the dialog has closed and the game has resumed.
     $('guide').addEventListener('close', () => leave(tutorial), { once: true });
@@ -294,14 +295,36 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     page('Personalizar', true);
     overGame(back);
     choices.className = 'collection';
-    const wallet = add(choices, 'strong');
+    const preview = add(choices, 'div');
+    preview.className = 'selection';
+    const wallet = add(preview, 'strong');
     const status = add(choices, 'div');
     status.setAttribute('role', 'status');
-    const showcase = hero();
+    const showcase = hero(preview);
     const box = sheet();
     const tabs = add(box, 'div');
     tabs.className = 'categories';
-    const intro = add(box, 'p');
+    const filter = add(box, 'select');
+    filter.setAttribute('aria-label', 'Grupo de diseños');
+    const catalog = add(box, 'div');
+    catalog.className = 'scroll';
+    catalog.tabIndex = 0;
+    const intro = add(catalog, 'p');
+    const use = button(preview, '', () => featured.card.click());
+    use.className = 'primary';
+    let featured;
+    let selected;
+    const active = (item, type) => type === 'graffiti' ? copies(prefs.murals, item.id).length > 0 : prefs[type] === item.id;
+    function showShelf() {
+      pending = selected = null;
+      const current = groups.find(g => g.type === tabType);
+      current.index = filter.selectedIndex;
+      const shelf = current.shelves[current.index];
+      for (const { item, card, type } of cards) card.hidden = type !== tabType || !shelf.items.includes(item);
+      catalog.scrollTop = 0;
+      refresh();
+    }
+    filter.onchange = showShelf;
     const groups = [];
     const cards = [];
     let pending = null;
@@ -309,10 +332,18 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const has = item => !item.price || prefs.owned.includes(item.id);
     /** What is being bought, or else what is in use, at a size worth looking at. */
     function feature() {
-      const mine = cards.filter(c => c.type === tabType);
-      const { item } = mine.find(c => c.item.id === pending)
-        ?? mine.find(c => tabType === 'graffiti' ? copies(prefs.murals, c.item.id).length : prefs[tabType] === c.item.id)
-        ?? mine[0];
+      const mine = cards.filter(c => !c.card.hidden);
+      featured = mine.find(c => c.item.id === selected)
+        ?? mine.find(c => active(c.item, tabType)) ?? mine[0];
+      const { item } = featured;
+      use.textContent = featured.action.textContent;
+      use.disabled = featured.card.disabled;
+      const current = groups.find(g => g.type === tabType);
+      current.shelves.forEach(({ label, items }, i) => {
+        const worn = items.some(item => active(item, tabType));
+        const fresh = items.some(item => item.fresh && !has(item));
+        filter.options[i].textContent = label + (worn ? tabType === 'graffiti' ? ' · En tu pared' : ' · En uso' : fresh ? ' · Nuevo' : '');
+      });
       showcase.replaceChildren();
       const art = add(showcase, 'div');
       art.className = 'art ' + tabType;
@@ -323,12 +354,11 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         decorate(drawing.getContext('2d'), item.id);
       }
       add(showcase, 'b', item.name);
-      add(showcase, 'span', pending ? '¿La compras por ' + item.price + ' estrellas?'
+      add(showcase, 'span', pending ? '¿Confirmas la compra por ' + item.price + ' estrellas?'
         : tabType === 'graffiti' ? copies(prefs.murals, item.id).length ? 'En tu pared' : has(item) ? 'Listo para colocar' : item.price + ' estrellas'
-        : prefs[tabType] === item.id ? 'En uso' : item.price + ' estrellas');
+        : prefs[tabType] === item.id ? 'En uso' : has(item) ? item.text || 'En tu colección' : item.price + ' estrellas');
     }
     function refresh() {
-      feature();
       const available = balance(prefs);
       wallet.textContent = 'Estrellas para gastar: ' + available;
       for (const { card, item, type, action } of cards) {
@@ -358,8 +388,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           : type === 'graffiti' ? active ? 'Editar o copiar' : 'Colocar'
           : !active ? 'Usar' : type === 'coin' ? 'En uso' : 'En uso · Quitar';
       }
+      feature();
     }
     function select(item, type) {
+      selected = item.id;
       let message;
       if (!has(item)) {
         if (pending !== item.id) {
@@ -379,15 +411,18 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       save(prefs);
       refresh();
       if (type === 'graffiti' && has(item)) {
+        const offset = catalog.scrollTop;
+        const origin = document.activeElement === use ? use : $(item.id);
         return editMural(item, () => {
           refresh();
-          $(item.id).focus();
+          catalog.scrollTop = offset;
+          origin.focus({ preventScroll: true });
         });
       }
       status.textContent = item.name + ': ' + message + '. ' + wallet.textContent;
     }
     for (const [type, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis'], ['footprint', 'Huellas']]) {
-      const group = add(box, 'div');
+      const group = add(catalog, 'div');
       group.className = 'designs';
       const tab = button(tabs, title, () => {
         pending = null;
@@ -402,16 +437,15 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           footprint: 'Elige las huellas que marcan desde dónde tiras.',
           graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.' + (ranking.name() ? '' : ' Si te pones un apodo en Ranking, también podrás pintarlo.'),
         }[type];
-        refresh();
+        filter.replaceChildren(...entry.shelves.map(() => new Option()));
+        filter.selectedIndex = entry.index;
+        showShelf();
       }, 'show-' + type);
-      groups.push({ group, tab });
-      if (type === 'coin') add(group, 'h2', 'Se ganan jugando');
-      let shop = false;
-      for (const item of type === 'coin' ? COINS : SHOP.filter(i => i.type === type && (i.id !== 'apodo' || ranking.name()))) {
-        if (type === 'coin' && item.price && !shop) {
-          add(group, 'h2', 'Con estrellas');
-          shop = true;
-        }
+      const items = type === 'coin' ? COINS : SHOP.filter(i => i.type === type && (i.id !== 'apodo' || ranking.name()));
+      const entry = { group, tab, type, shelves: shelves(items) };
+      entry.index = Math.max(0, entry.shelves.findIndex(g => g.items.some(item => active(item, type))));
+      groups.push(entry);
+      for (const item of items) {
         const card = button(group, '', () => select(item, type), item.id);
         if (type === 'coin') image(card, coinImage(item.id));
         else {
@@ -433,8 +467,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     page(duel ? 'Duelo' : 'Práctica', true);
     overGame(back);
     choices.className = 'setup';
-    const showcase = hero();
     const box = sheet();
+    if (!duel) add(box, 'p', 'Sin límite de tiros. Tu récord: ' + prefs.best + '.');
     function cards(name, label, options, current) {
       const field = add(box, 'fieldset');
       field.className = 'cards ' + name;
@@ -456,21 +490,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       ...RIVALS.map(r => ({ id: r.id, title: r.name, text: r.text }))], prefs.rival ?? '');
     const yard = cards('place', 'Dónde', yards.map(([id, y]) => ({ id, title: y.name.replace(' del tren', '') })), 'barrio');
     const goal = duel && cards('length', 'Meta', [{ id: '5', title: 'Corto · 5 puntos' }, { id: '10', title: 'Largo · 10 puntos' }], '5');
-    function feature() {
-      const id = duel ? rival() : yard();
-      const { name, text } = duel ? RIVALS.find(r => r.id === id) ?? { name: 'Dos personas', text: 'Por turnos, en este dispositivo.' }
-        : { name: YARDS[id].name, text: 'Sin límite de tiros. Tu récord: ' + prefs.best + '.' };
-      showcase.replaceChildren();
-      const art = add(showcase, 'div');
-      art.className = 'art ' + (duel ? 'rival' : 'yard');
-      if (duel) art.innerHTML = PORTRAITS[id] ?? ICONS.duelo;
-      else image(art, YARD_IMAGES[id]);
-      add(showcase, 'b', name);
-      add(showcase, 'span', text);
-    }
-    box.addEventListener('change', feature);
-    feature();
-    button(duel ? choices : box, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
+    button(choices, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
   }
   const level = (l, friend) => launch({ yard: l.yard, level: l, friend });
   const shots = n => n === 1 ? '1 tiro' : n + ' tiros';
@@ -485,10 +505,22 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   function levels(back) {
     page('Retos', true);
     overGame(back);
-    const next = LEVELS.find(l => open(l) && !prefs.progress[l.id]);
+    choices.className = 'challenges';
+    const next = upcoming();
+    const nav = add(choices, 'div');
+    nav.className = 'places';
+    const prev = button(nav, '‹', () => move(-1));
+    prev.setAttribute('aria-label', 'Lugar anterior');
+    const picker = add(nav, 'select');
+    picker.setAttribute('aria-label', 'Lugar del reto');
+    const forward = button(nav, '›', () => move(1));
+    forward.setAttribute('aria-label', 'Lugar siguiente');
+    for (const [id, yard] of yards) picker.add(new Option(yard.name, id));
+    picker.value = next?.yard ?? yards[0][0];
     if (next) button(choices, `Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue');
     const map = add(choices, 'div');
     map.className = 'map';
+    map.tabIndex = 0;
     for (const [id, yard] of yards) {
       const place = add(map, 'section');
       const own = LEVELS.filter(l => l.yard === id);
@@ -513,7 +545,30 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         }
       });
     }
-    (choices.querySelector('#continue') ?? $('back')).focus();
+    function display() {
+      [...map.children].forEach((section, i) => { section.hidden = i !== picker.selectedIndex; });
+      map.scrollTop = 0;
+    }
+    function move(step) {
+      picker.selectedIndex = (picker.selectedIndex + step + yards.length) % yards.length;
+      display();
+    }
+    picker.onchange = display;
+    choices.onkeydown = e => {
+      if (e.target === picker || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      move(e.key === 'ArrowRight' ? 1 : -1);
+      picker.focus();
+    };
+    let touch;
+    map.ontouchstart = e => { touch = e.touches[0]; };
+    map.ontouchend = e => {
+      const end = e.changedTouches[0];
+      const dx = end.clientX - touch.clientX;
+      if (Math.abs(dx) > Math.max(54, Math.abs(end.clientY - touch.clientY) * 2)) move(dx < 0 ? 1 : -1);
+    };
+    display();
+    (choices.querySelector('#continue') ?? picker).focus();
   }
   /** Only a text and the address of the game: nothing about the player leaves the device by itself. */
   const address = location.origin + location.pathname;
@@ -551,6 +606,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     } else add(profile, 'p', 'Ponte un apodo y compite con tus rachas.');
     const change = button(profile, name ? 'Cambiar apodo' : 'Unirme al ranking', () => {
       form.hidden = false;
+      tabs.hidden = results.hidden = true;
       profile.hidden = true;
       input.focus();
     }, 'rank-edit');
@@ -569,6 +625,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     button(actions, 'Cancelar', () => {
       form.hidden = true;
       profile.hidden = false;
+      tabs.hidden = results.hidden = false;
       input.value = name ?? '';
       feedback.textContent = '';
       change.focus();
@@ -605,8 +662,9 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     tabs.className = 'categories';
     const week = button(tabs, 'Esta semana', () => load('week'), 'rank-week');
     const all = button(tabs, 'Histórico', () => load('all'), 'rank-all');
-    add(box, 'small', 'La semana empieza el lunes en Costa Rica.');
+    week.title = 'La semana empieza el lunes en Costa Rica.';
     const results = add(box, 'div');
+    results.tabIndex = 0;
     results.className = 'standings';
     results.setAttribute('role', 'status');
     let generation = 0;
@@ -615,6 +673,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       period = selected;
       week.setAttribute('aria-pressed', period === 'week');
       all.setAttribute('aria-pressed', period === 'all');
+      results.scrollTop = 0;
       results.textContent = 'Cargando…';
       if (mine) mine.textContent = 'Buscando tu puesto…';
       const { top, me, error } = await ranking.list(period);
@@ -653,7 +712,19 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       }
       if (me?.place > 50) line(add(table, 'tbody'), me);
       const body = add(table, 'tbody');
-      for (const entry of rest) line(body, entry);
+      const range = add(results, 'select');
+      range.setAttribute('aria-label', 'Puestos del ranking');
+      results.insertBefore(range, table);
+      for (let i = 0; i < rest.length; i += 10) {
+        range.add(new Option('Puestos ' + (i + 4) + ' a ' + Math.min(i + 13, top.length)));
+      }
+      range.hidden = rest.length <= 10;
+      range.onchange = () => {
+        body.replaceChildren();
+        const start = range.selectedIndex * 10;
+        for (const entry of rest.slice(start, start + 10)) line(body, entry);
+      };
+      range.onchange();
       function podium(best) {
         const steps = add(results, 'ol');
         steps.className = 'podium';
@@ -739,18 +810,34 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   function awards() {
     page('Tu progreso', true);
     const { throws, wins, touches, duels } = prefs.counts;
-    const box = sheet();
-    add(box, 'h2', 'Estadísticas');
-    if (throws) {
-      const tally = add(box, 'div');
-      tally.className = 'tally';
-      tally.setAttribute('aria-hidden', 'true');
-      const count = Math.min(throws, 50);
-      const won = Math.round(wins * count / throws);
-      for (let i = 0; i < count; i++) {
-        if (i < won) image(tally, coinImage(prefs.coin));
-        else add(tally, 'i');
-      }
+    choices.className = 'progress';
+    const tabs = add(choices, 'div');
+    tabs.className = 'categories';
+    const frame = sheet();
+    const box = add(frame, 'div');
+    const stars = totalStars(prefs.progress);
+    const profile = add(box, 'div');
+    profile.className = 'rank-profile';
+    image(profile, coinImage(prefs.coin));
+    const info = add(profile, 'div');
+    add(info, 'b', ranking.name() || 'Tu colección');
+    const count = stars + prefs.awards.length * 2;
+    const max = LEVELS.length * 3 + AWARDS.length * 2;
+    add(info, 'span', count + ' de ' + max + ' estrellas');
+    function bar(parent, value, max, label) {
+      const meter = add(parent, 'progress');
+      Object.assign(meter, { max, value });
+      meter.setAttribute('aria-label', label);
+    }
+    bar(info, count, max, 'Estrellas totales');
+    const places = add(box, 'div');
+    places.className = 'yard-stars';
+    for (const [id, yard] of yards) {
+      const own = LEVELS.filter(l => l.yard === id);
+      const row = add(places, 'div');
+      image(row, YARD_IMAGES[id]);
+      add(row, 'b', yard.name);
+      add(row, 'span', '★ ' + own.reduce((n, l) => n + (prefs.progress[l.id] || 0), 0) + ' de ' + own.length * 3);
     }
     const table = add(box, 'dl');
     for (const [label, value] of [
@@ -770,20 +857,45 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       add(box, 'dd', String(value));
     }
     add(box, 'small', 'Se guardan solo en este dispositivo. Los toques y los duelos se cuentan desde diciembre de 2026.');
-    add(box, 'h2', 'Logros · 2 estrellas por logro');
-    const list = add(box, 'ul');
-    for (const a of AWARDS) {
-      const card = add(list, 'li');
-      const own = prefs.awards.includes(a.id);
-      card.className = own ? 'own' : '';
-      const medal = add(card, 'div');
-      medal.className = 'medal';
-      if (own) image(medal, PAGE_ICON);
-      else medal.innerHTML = LOCK;
-      add(card, 'h2', a.name);
-      add(card, 'p', a.text);
-      add(card, 'strong', own ? '★ Conseguido' : 'Pendiente');
+    const records = add(frame, 'div');
+    box.tabIndex = records.tabIndex = 0;
+    const totals = { ...prefs.counts, ...wardrobe(prefs), streak: prefs.streak, days: prefs.daily.best, stars,
+      church: LEVELS.filter(l => l.yard === 'iglesia' && prefs.progress[l.id]).length };
+    const sorted = nearest(AWARDS, prefs.awards, totals);
+    const sections = [
+      ['Resumen', null],
+      ['Marcas', sorted.filter(a => ['wins', 'touches', 'duels', 'streak'].includes(a.key))],
+      ['Metas', sorted.filter(a => a.key && !['wins', 'touches', 'duels', 'streak'].includes(a.key))],
+      ['Hazañas', sorted.filter(a => !a.key)],
+    ];
+    function show(tab, items) {
+      for (const child of tabs.children) child.setAttribute('aria-pressed', child === tab);
+      box.hidden = !!items;
+      records.hidden = !items;
+      box.scrollTop = records.scrollTop = 0;
+      if (!items) return;
+      records.replaceChildren();
+      add(records, 'h2', 'Logros · ' + items.filter(a => a.own).length + ' de ' + items.length);
+      add(records, 'small', 'Ganas 2 estrellas por cada logro.');
+      const list = add(records, 'ul');
+      for (const a of items) {
+        const card = add(list, 'li');
+        const own = a.own;
+        card.className = own ? 'own' : '';
+        const medal = add(card, 'div');
+        medal.className = 'medal';
+        if (own) image(medal, PAGE_ICON);
+        else medal.innerHTML = LOCK;
+        add(card, 'h2', a.name);
+        add(card, 'p', a.text);
+        add(card, 'strong', own ? '★ Conseguido' + (a.goal ? ' · ' + a.goal + ' de ' + a.goal : '') : a.goal ? a.now + ' de ' + a.goal : 'Pendiente');
+        if (a.goal) bar(card, own ? a.goal : a.now, a.goal, a.name);
+      }
     }
+    for (const [label, items] of sections) {
+      const tab = button(tabs, label, () => show(tab, items));
+    }
+    tabs.firstChild.click();
   }
   return { collection, levels, setup, index, invite, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
 }

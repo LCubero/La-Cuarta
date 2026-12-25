@@ -92,3 +92,14 @@ Primera versión con número y octava publicación.
 - Versiones: el número se ve en «Cómo se juega», y un juego que quedó abierto avisa cuando hay uno nuevo.
 - Guía de juego, README con capturas y guía de versiones.
 - Publicada en `l4.ld9.dev`, commit `caba24d`, con el servidor del ranking.
+
+## 0.9.0 · 2026-12-25
+
+- Iglesia: un sexto lugar, con su piso, su fachada, sus macetas y su regaño.
+- 54 retos, nueve por lugar. Se conservan las estrellas y lo que ya estaba abierto.
+- Grafitis: se giran y se agrandan con dos marcas, con dos dedos o con el teclado, hasta 2 metros.
+- 24 monedas nuevas en grupos (Navidad, juegos, anime, chistosas, serias, limpias y de hoy), 9 estelas con formas propias y 10 huellas.
+- 14 logros más, 42 en total. «Doble piso» premia dejar una moneda encima de la otra.
+- Pantalla de carga propia: los controles del juego ya no se asoman al recargar.
+- Menús: «Inicio», el título y las pestañas quedan siempre a la vista. Retos muestra un lugar a la vez y Personalizar va por grupos, sin páginas larguísimas.
+- Tu progreso, rediseñado: tu moneda y apodo, estrellas por lugar y logros con barra de avance.

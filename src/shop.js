@@ -2,7 +2,7 @@ import { AWARDS } from './awards.js';
 import { totalStars } from './levels.js';
 
 function series(type, group, items) {
-  return items.map(([id, name, price]) => ({ id, name, price, type, group }));
+  return items.map(([id, name, price]) => ({ id, name, price, type, group, fresh: true }));
 }
 
 const classic = [
