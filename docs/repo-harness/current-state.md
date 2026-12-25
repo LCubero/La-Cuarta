@@ -12,7 +12,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
-- RH-W-0005, RH-W-0007 y RH-W-0011, avance: séptima publicación el 25 de diciembre de 2026 a las 00:12 (Costa Rica), commit `9841a40`, con permiso de Luis Diego: vista previa al compartir el enlace y botón «Menú» con reiniciar, elegir y salir, que también abre Escape. Los archivos publicados son idénticos a los probados. En vivo se tiró en los tres motores y tres tamaños, sin errores, y la página entrega etiquetas e imagen a los lectores de WhatsApp, Facebook, X, Telegram, Discord y LinkedIn; falta verla en un chat real. Si la imagen cambia, necesita otro nombre de archivo.
+- RH-W-0005, RH-W-0007 y RH-W-0011, avance: séptima publicación el 25 de diciembre de 2026 a las 00:12 (Costa Rica), commit `9841a40`, con permiso de Luis Diego: vista previa al compartir el enlace y botón «Menú» con reiniciar, elegir y salir, que también abre Escape. Los archivos publicados son idénticos a los probados. En vivo se tiró en los tres motores y tres tamaños, sin errores, y la página entrega etiquetas e imagen a los lectores de WhatsApp, Facebook, X, Telegram, Discord y LinkedIn; Luis Diego respondió «todo ok» el mismo día cuando se le pidió revisar la imagen, el menú y la playa; no detalló qué probó. En el servidor quedan tres copias anteriores. Si la imagen cambia, necesita otro nombre de archivo.
 - RH-W-0007, avisos de la revisión, sin corregir: en pantalla completa, Escape a medio tiro abre el menú en vez de solo cancelar el tiro (`src/main.js`, `onFill`); y el menú no tiene pruebas automáticas en el repositorio.
 - RH-W-0005, RH-W-0010 y RH-W-0011, avance: sexta publicación el 24 de diciembre de 2026 a las 22:54 (Costa Rica), commit `9780228`, con permiso de Luis Diego. Los archivos publicados son idénticos a los probados. En vivo se completaron tiros, el menú al terminar y el enlace de reto en Chromium, Firefox y WebKit, sin errores.
 - RH-W-0009, avance, publicado: un solo círculo rojo y blanco que palpita señala la moneda, y al terminar un tiro de Práctica o un duelo un toque abre un menú. Ambos a pedido de Luis Diego.
@@ -55,8 +55,8 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en `main` y publicadas en <https://l4.ld9.dev/>. Al retomar:
 
-1. Pedirle su opinión de la playa, sobre todo la dificultad de Bola de playa y Atardecer y el volumen de las olas, y aplicar en un solo lote lo que diga.
-2. Preguntarle si acepta el estilo visual (cierra RH-W-0002).
+1. Repetir la pregunta que quedó abierta el 25 de diciembre de 2026: si aprueba la playa y el estilo visual, para cerrar RH-W-0002, RH-W-0003, RH-W-0005 y RH-W-0010. Su «todo ok» no los nombró, así que siguen activos.
+2. Si tiene observaciones, sobre todo de Bola de playa, Atardecer y el volumen de las olas, aplicarlas en un solo lote.
 3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación.
 4. Que pruebe el enlace a un amigo desde su celular (RH-W-0011).
 

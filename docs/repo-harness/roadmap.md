@@ -46,7 +46,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `active`. **Dependencias:** RH-W-0004.
 - **Completado:** publicado en `l4.ld9.dev` el 22 de diciembre de 2026, a pedido de Luis Diego, fuera de los buscadores. Segunda versión publicada y reversión probada el 23 de diciembre de 2026.
 - **Restante:** nada. Luis Diego confirmó el 24 de diciembre de 2026 que la versión publicada va bien en su celular; queda por decidir si se cierra.
-- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c`, `3e7151e` y `9780228`, y [estado actual](current-state.md).
+- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c`, `3e7151e`, `9780228` y `9841a40`, y [estado actual](current-state.md).
 - **Condición del siguiente avance:** funciona en el celular de Luis Diego y la reversión está probada.
 
 ### RH-W-0006: Arte y sonido
@@ -60,8 +60,8 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0007: Pulido
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P2, mejora la repetición. **Estado:** `active`. **Dependencias:** RH-W-0006; la serie de retos se adelantó a pedido de Luis Diego.
-- **Completado:** cámara que sigue al jugador, serie de retos, menú de Pausa, control a la vista, toque para adelantar, vibración opcional y revisión de accesibilidad en tres navegadores.
-- **Restante:** probar con un lector de pantalla y un celular reales, y que varias personas jueguen sin explicación.
+- **Completado:** cámara que sigue al jugador, serie de retos, botón «Menú» (también con Escape) para seguir, reiniciar, elegir y salir, control a la vista, toque para adelantar, vibración opcional y revisión de accesibilidad en tres navegadores.
+- **Restante:** en pantalla completa, que Escape a medio tiro solo cancele el tiro; pruebas automáticas del menú; probar con un lector de pantalla y un celular reales, y que varias personas jueguen sin explicación.
 - **Evidencia:** `src/levels.js`, `src/streak.js`, `src/daily.js`, `src/collection.js`, `src/screens.js` y `src/walk.js`.
 - **Condición del siguiente avance:** varias personas entienden el tiro sin explicación.
 
@@ -92,7 +92,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0011: Reto a un amigo
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, trae gente nueva sin servidor. **Estado:** `active`. **Dependencias:** RH-W-0008.
-- **Completado:** publicado el 24 de diciembre de 2026: enlace al mismo reto, comparación de tiros y reintentos. Los retos bloqueados no dan avance.
+- **Completado:** publicado el 24 de diciembre de 2026: enlace al mismo reto, comparación de tiros y reintentos. Desde el 25 de diciembre de 2026, el enlace muestra imagen, título y descripción. Los retos bloqueados no dan avance.
 - **Restante:** prueba de Luis Diego.
 - **Evidencia:** `src/friend.test.js` y pruebas locales de juego y guardado en Chromium, Firefox y WebKit.
 - **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.
