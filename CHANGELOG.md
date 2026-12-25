@@ -82,3 +82,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Logros: 14 más, 28 en total. Cada logro da 2 estrellas para gastar, también los que ya se tenían. Todavía sin publicar.
 - Ranking de Racha, semanal e histórico, con apodo y sin cuentas. El servidor y su base de datos están en `server/`. Todavía sin publicar ni instalar.
 - El apodo del ranking también es un grafiti, gratis, y cambia solo si cambia el apodo. Monedas, aro del reto y títulos quedaron centrados. Todavía sin publicar.
+- Revisión de todas las pantallas en 28 tamaños: la interfaz crece en monitores grandes, los celulares acostados y plegables muestran todo, los títulos no saltan al cambiar de pestaña, ninguna letra baja de 12 px y se respeta el tamaño de letra del navegador. Todavía sin publicar.

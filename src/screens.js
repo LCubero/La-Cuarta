@@ -28,7 +28,7 @@ export function soundFace(el, on) {
   el.innerHTML = ICONS[on ? 'sonido' : 'silencio'];
   const label = on ? 'Sonido activado' : 'Activar sonido';
   if (el.id === 'menu-sound') face(el, on ? 'sonido' : 'silencio', label);
-  else el.append(label);
+  else add(el, 'span', label);
   el.dataset.on = on; // the words already say the state: a pressed state would say it twice
 }
 export function fillFace(el) {
@@ -36,7 +36,7 @@ export function fillFace(el) {
   el.innerHTML = ICONS[filled() ? 'reducir' : 'completa'];
   const label = filled() ? 'Salir de pantalla completa' : 'Pantalla completa';
   if (el.id === 'menu-fill') face(el, filled() ? 'reducir' : 'completa', label);
-  else el.append(label);
+  else add(el, 'span', filled() ? 'Ventana normal' : label);
 }
 function image(parent, src, alt = '') {
   const img = add(parent, 'img');
@@ -125,7 +125,7 @@ export function stats(items) {
   });
 }
 
-function add(parent, tag, text = '') {
+export function add(parent, tag, text = '') {
   const el = document.createElement(tag);
   el.textContent = text;
   parent.append(el);
@@ -260,6 +260,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     tools.className = 'utilities';
     const total = add(tools, 'strong', totalStars(prefs.progress) + ' / ' + LEVELS.length * 3);
     total.insertAdjacentHTML('afterbegin', ICONS.estrella);
+    total.setAttribute('role', 'img');
     total.setAttribute('aria-label', total.textContent + ' estrellas');
     tools.append(sound, $('menu-fill'), $('guide-link'));
     const modes = add(choices, 'div');

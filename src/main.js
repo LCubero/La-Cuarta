@@ -6,7 +6,7 @@ import { ranking } from './ranking.js';
 import { startStreak, playStreak, streakTurn, takeSteps } from './streak.js';
 import { finishDaily } from './daily.js';
 import { unlocked } from './collection.js';
-import { screens, face, fillFace, soundFace, greet, stats, flyCoin, announce, hintAt } from './screens.js';
+import { add, screens, face, fillFace, soundFace, greet, stats, flyCoin, announce, hintAt } from './screens.js';
 import { YARDS } from './yards.js';
 import { parseFriend, canSave } from './friend.js';
 import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
@@ -1134,7 +1134,7 @@ $('pause').onpointerdown = e => e.preventDefault();
 $('pause').onclick = rest;
 function entry(id, icon, label) {
   $(id).innerHTML = ICONS[icon];
-  $(id).append(label);
+  add($(id), 'span', label);
 }
 /** The menu of the game being played, in pause while it is open. */
 function rest() {
