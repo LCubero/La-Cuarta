@@ -1,9 +1,26 @@
+# No published ports: Caddy reaches it on the external network `web`.
 services:
-  ranking:
+  l4-ranking:
     build: .
+    image: l4-ranking:${L4_VERSION:-local}
+    container_name: l4-ranking
     restart: unless-stopped
+    environment: { TRUST_PROXY: "1" }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 160m
+    pids_limit: 64
     volumes:
-      - ranking-data:/data
+      - data:/data
+    networks: [web]
+    logging:
+      driver: json-file
+      options: { max-size: "1m", max-file: "3" }
 
 volumes:
-  ranking-data:
+  data:
+
+networks:
+  web:
+    external: true

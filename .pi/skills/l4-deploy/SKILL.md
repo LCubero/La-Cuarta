@@ -1,6 +1,6 @@
 ---
 name: l4-deploy
-description: "Trigger: publica, despliega, sube el juego, rollback or revisa el VPS for La Cuarta. Deploy the static Vite build to the owner's VPS behind Caddy at l4.ld9.dev, with backup and rollback."
+description: "Trigger: publica, despliega, sube el juego, rollback or revisa el VPS for La Cuarta. Deploy the static Vite build and the ranking container to the owner's VPS behind Caddy at l4.ld9.dev, with versions, backup and rollback."
 metadata:
   author: LCubero
   origin: adapted-portable
@@ -26,11 +26,14 @@ Use only when the owner asks to inspect the VPS for this game or explicitly asks
 
 - `https://l4.ld9.dev/`. Live since 2026-12-22 with its Caddy block in place: a normal release only swaps the site folder (steps 1-4, 7 and 8). The rollback below was rehearsed on 2026-12-23.
 - Source: `dist/` from a clean committed tree. Site folder: `/srv/sites/l4`, owned by the SSH user. `/srv/sites` belongs to root: create or rename entries there with `sudo -n`. Caddy mounts it read-only.
+- Ranking: container `l4-ranking` on the external Docker network `web`, no published ports, sources in `/srv/stacks/l4-ranking`, database in the named volume `l4-ranking_data`. Caddy sends it `/api/*`. The game works without it.
+- Cloudflare proxies the site: Caddy must pass `CF-Connecting-IP` as `X-Forwarded-For` to the ranking, or every visitor shares one rate limit.
 - Keep `X-Robots-Tag "noindex, nofollow"` until the owner decides to make the game public in search.
 
 ## Steps
 
-1. Build: run the project's tests and production build. Stop on any failure. Record the commit hash.
+0. Version: `docs/versiones.md` owns the rules. The number in `package.json` and its section in `CHANGELOG.md` change before building.
+1. Build: run the project's tests and production build. Stop on any failure. Record the commit hash. `dist/version.json` must carry the new number.
 2. Check the bundle: no source maps, editable originals (`.blend`, `.sculta`, `.psd`), secrets or absolute local paths. JS, CSS, WASM, GLB, textures and audio have hashed names. Report transferred size.
 3. Serve `dist/` locally and play one full shot with each profile in `.playwright/`: no console errors, no requests outside the site. These headless profiles render WebGL in software: use them for behavior and layout, never to judge frame rate.
 4. Ask the owner. Then `sudo -n install -d -o <user> -g <user> -m 755 /srv/sites/l4.new`, upload the contents of `dist/`, and on the server `sudo -n mv l4 l4.bak-<stamp>` (skip on the first deploy) and `sudo -n mv l4.new l4`.
@@ -40,6 +43,7 @@ Use only when the owner asks to inspect the VPS for this game or explicitly asks
    - `Cache-Control "public, max-age=31536000, immutable"` for `/assets/*` only; `no-cache` for everything else.
    - A CSP that starts from `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`. Remove any source the build does not need. Never add `'unsafe-eval'`.
    - Missing files return 404, never `index.html`: a missing WASM or GLB must fail visibly.
+   - `handle /api/*` with the ranking proxy, and the static site in a second `handle`.
 6. Edit Caddy safely: back up the Caddyfile (`Caddyfile.bak-<stamp>-<reason>`), overwrite it in place (`cat new | tee Caddyfile`, never `mv` or `scp`), run `docker exec caddy-caddy-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`. Restore the backup if it fails; otherwise `caddy reload` with the same arguments. Never restart.
 7. Verify live:
    - `/` returns 200 and `/assets/missing.wasm` returns 404.
@@ -49,6 +53,18 @@ Use only when the owner asks to inspect the VPS for this game or explicitly asks
    - `https://ld9.dev/` and `https://cnp.ld9.dev/` respond as they did before the deploy.
 8. Record the commit, time and result in `docs/repo-harness/current-state.md` and `CHANGELOG.md`, without hosts or secrets.
 
+9. After the live check, tag the deployed commit `v<version>`, push the tag and create the GitHub release from its changelog section.
+
+## Ranking container
+
+Only when `server/` changed; before the game, and still accepting the previous game version.
+
+1. Back up the database: `docker exec l4-ranking node -e "new (require('node:sqlite').DatabaseSync)('/data/ranking.sqlite').exec(\"VACUUM INTO '/data/backup-<stamp>.sqlite'\")"`. Keep three.
+2. Upload `server/` without tests to `/srv/stacks/l4-ranking`, then `L4_VERSION=<commit> docker compose up -d --build`.
+3. Check from inside the network that `GET /api/ranking?period=all` answers, then live. Remove any test player you created.
+4. Rollback: `L4_VERSION=<previous commit> docker compose up -d --no-build`; the previous image stays on the server. Never use `down -v`: it deletes the database.
+5. Moderation: `docker exec l4-ranking node admin.js list | rename ID "Apodo" | delete ID`. Ask the owner before renaming or deleting real players.
+
 ## Rollback
 
 `sudo -n mv l4 l4.bad-<stamp>` and the latest `l4.bak-*` back to `l4`. Caddy needs no reload. For a broken Caddyfile, restore its latest backup, validate and reload.
@@ -57,4 +73,4 @@ Use only when the owner asks to inspect the VPS for this game or explicitly asks
 
 - Backup stamps are UTC (`date -u +%Y%m%d-%H%M%S`). Record deploy times in Costa Rica time (UTC-6).
 - Aim to keep 3 `l4.bak-*` folders. Propose the oldest ones for deletion and wait for approval. Never touch another site's folders.
-- Static files only: no containers, no ports, no secrets in the bundle.
+- The game is static files only: no secrets in the bundle. The ranking is its only container and publishes no ports.

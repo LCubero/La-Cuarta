@@ -2,11 +2,22 @@
 
 Desde `server/`, con Node 26, ejecute `node server.js`. No requiere npm.
 Valores locales: `HOST=127.0.0.1`, `PORT=3000`, `DB_PATH=ranking.sqlite`.
-Con `docker compose up --build` queda en la red interna, sin publicar puertos.
-En producción, conecte Caddy a esa red y reenvíe `/api/*` sin quitar el prefijo
-a `ranking:3000`, bajo HTTPS y el mismo origen. Active `TRUST_PROXY=1`
-solo si únicamente entra tráfico del proxy y este fija la última dirección
-de X-Forwarded-For. No registre direcciones ni cabeceras de autorización.
+
+En producción es el contenedor `l4-ranking`: sin puertos publicados, sin permisos
+de administrador y con el disco de solo lectura, salvo su base. Caddy le reenvía
+`/api/*` por la red interna `web`, bajo el mismo dominio del juego. Como Cloudflare
+va delante, Caddy debe pasar la dirección real de cada visita; sin eso, el límite de
+solicitudes se compartiría entre todos:
+
+```
+handle /api/* {
+	reverse_proxy l4-ranking:3000 {
+		header_up X-Forwarded-For {header.CF-Connecting-IP}
+	}
+}
+```
+
+`TRUST_PROXY=1` solo es seguro porque nadie más llega a ese contenedor.
 Límite: 120 solicitudes por dirección por minuto, solo en memoria.
 
 ## API
@@ -37,8 +48,8 @@ espere puede inventar un resultado. El filtro de apodos tampoco es infalible.
 
 Con el mismo DB_PATH y directorio: `node admin.js list`,
 `node admin.js rename ID "Nuevo apodo"` o `node admin.js delete ID`
-(borrado definitivo). En Compose anteponga `docker compose exec ranking`.
+(borrado definitivo). En Compose anteponga `docker exec l4-ranking`.
 Para respaldar, detenga el servidor y copie la base a un lugar privado.
-En Compose: `docker compose stop ranking`, luego
-`docker compose cp ranking:/data/ranking.sqlite ./respaldo.sqlite`
-(use un nombre nuevo) y `docker compose start ranking`.
+En Compose: `docker compose stop l4-ranking`, luego
+`docker compose cp l4-ranking:/data/ranking.sqlite ./respaldo.sqlite`
+(use un nombre nuevo) y `docker compose start l4-ranking`.

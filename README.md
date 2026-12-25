@@ -1,20 +1,53 @@
 # La Cuarta
 
-Juego web 3D inspirado en las cuartas, el juego costarricense de tirar monedas contra una pared. Ganas la moneda rival si la tocas después de la pared o si quedas a una cuarta o menos.
+**Tira tu moneda contra la pared y déjala a una cuarta de la otra.** El juego de barrio de Costa Rica, en 3D, para celular, tableta o computadora.
 
-**Estado:** versión jugable con 35 retos en cinco lugares, Práctica, Duelo de dos personas o contra rivales, Racha, Reto del día, colección de monedas y logros. Se juega en <https://l4.ld9.dev/>.
+**[Jugar en l4.ld9.dev](https://l4.ld9.dev/)** · [Guía de juego](docs/guia-de-juego.md) · [Qué cambió](CHANGELOG.md)
 
-Para jugar: `npm install` y `npm run play`. Para abrirlo en un celular de la misma red: `npm run play -- --host`. Para probar también el ranking, deja abierto `npm run ranking` en otra ventana.
+![Inicio de La Cuarta: el logo frente al patio y los modos de juego](docs/img/inicio.jpg)
 
-- [Reglas y fuentes](docs/reglas.md)
-- [Investigación de física](docs/investigacion-fisica.md)
-- [Estado actual](docs/repo-harness/current-state.md)
-- [Hoja de ruta](docs/repo-harness/roadmap.md)
-- [Decisiones](docs/repo-harness/decisions.md)
+| Tirar | Duelo | Retos | Ranking |
+|---|---|---|---|
+| ![Apuntando un tiro en la playa](docs/img/tiro.jpg) | ![Duelo en la pulpería](docs/img/duelo.jpg) | ![Mapa de retos](docs/img/retos.jpg) | ![Podio semanal de rachas](docs/img/ranking.jpg) |
+
+## Qué trae
+
+- **Cinco modos:** Retos, Racha, Duelo, Práctica y Reto del día.
+- **35 retos** en cinco lugares, cada uno con su piso, su pared y sus obstáculos.
+- **Duelo** de dos personas en el mismo aparato, o contra Beto, Don Memo y Abuela Luz.
+- **Ranking** semanal e histórico, solo con un apodo.
+- **Personalizar:** monedas, estelas, huellas y grafitis, que se ganan jugando. Nada cuesta dinero ni cambia el tiro.
+
+## Correrlo en tu computadora
+
+Necesitas Node 26.
+
+```sh
+npm install
+npm run play
+```
+
+| Quiero | Comando |
+|---|---|
+| Jugar | `npm run play` |
+| Abrirlo en un celular de la misma red | `npm run play -- --host` |
+| Probar también el ranking | `npm run ranking`, en otra ventana |
+| Cambiar código y ver el resultado al instante | `npm run dev` |
+| Correr las pruebas | `npm test` |
+
+## Dónde está cada cosa
+
+| Carpeta | Contenido |
+|---|---|
+| `src/` | El juego: JavaScript, Three.js y la física de Rapier |
+| `server/` | El ranking: Node y SQLite, sin dependencias. [Cómo funciona](server/README.md) |
+| `docs/` | Guía, reglas, versiones y estado del proyecto |
+
+- **Para jugar:** [guía de juego](docs/guia-de-juego.md) y [reglas con sus fuentes](docs/reglas.md)
+- **Para publicar:** [versiones y actualizaciones](docs/versiones.md)
+- **Para seguir el proyecto:** [estado actual](docs/repo-harness/current-state.md), [hoja de ruta](docs/repo-harness/roadmap.md), [decisiones](docs/repo-harness/decisions.md) e [investigación de física](docs/investigacion-fisica.md)
 
 Repositorio privado, sin licencia de uso abierta. La guía de Sculta incluida en `.pi/skills/sculta-modeling` conserva su licencia GPL-3.0.
-
-
 
 <!-- repo-harness-builder:start -->
 <!-- doc-role:repository-harness -->

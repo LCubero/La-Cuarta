@@ -74,13 +74,20 @@ Este archivo registra los cambios completados en orden cronológico.
 - Al compartir el enlace del juego se ve una imagen con el logo, el patio y dos monedas, con título y descripción.
 - El botón de pausa ahora dice «Menú» y permite seguir, reiniciar, elegir otro reto, lugar o duelo sin perder la partida mientras se elige, y salir al inicio. Escape lo abre y lo cierra; a medio tiro, cancela el tiro.
 - Séptima publicación en `l4.ld9.dev`, commit `9841a40`.
-- En pantalla completa, Escape a medio tiro cancela el tiro y ya no abre el menú. Todavía sin publicar.
-- La moneda que hay que alcanzar se dibuja más grande mientras se apunta, las estelas son una cinta fina y transparente, y la pared de la playa es de tablas color coral. Todavía sin publicar.
-- Duelo: el letrero, el marcador y la moneda nombran siempre a la misma persona; «Pasa el dispositivo» sale solo cuando cambia quien tira; cada marcador muestra el color de su moneda; al final se ve quién ganó y cuánto quedó; y «Jugar» está siempre a la vista al elegir rival. Todavía sin publicar.
-- Grafitis: 12 dibujos nuevos, los cuatro anteriores mejorados, y hasta cinco copias de cada uno (12 en la pared). Todavía sin publicar.
-- Personalizar: dos monedas y dos estelas más, y huellas para elegir (pies descalzos o chancletas). Todavía sin publicar.
-- Logros: 14 más, 28 en total. Cada logro da 2 estrellas para gastar, también los que ya se tenían. Todavía sin publicar.
-- Ranking de Racha, semanal e histórico, con apodo y sin cuentas. El servidor y su base de datos están en `server/`. Todavía sin publicar ni instalar.
-- El apodo del ranking también es un grafiti, gratis, y cambia solo si cambia el apodo. Monedas, aro del reto y títulos quedaron centrados. Todavía sin publicar.
-- Revisión de todas las pantallas en 28 tamaños: la interfaz crece en monitores grandes, los celulares acostados y plegables muestran todo, los títulos no saltan al cambiar de pestaña, ninguna letra baja de 12 px y se respeta el tamaño de letra del navegador. Todavía sin publicar.
-- Los puntos de la trayectoria son más pequeños, van a la misma distancia y se ven igual en celular y computadora. Botón de la casita junto a «Menú» para volver al inicio. Todavía sin publicar.
+
+## 0.8.0 · 2026-12-25
+
+Primera versión con número y octava publicación.
+
+- En pantalla completa, Escape a medio tiro cancela el tiro y ya no abre el menú.
+- La moneda que hay que alcanzar se dibuja más grande mientras se apunta, las estelas son una cinta fina y transparente, y la pared de la playa es de tablas color coral.
+- Duelo: el letrero, el marcador y la moneda nombran siempre a la misma persona; «Pasa el dispositivo» sale solo cuando cambia quien tira; cada marcador muestra el color de su moneda; al final se ve quién ganó y cuánto quedó; y «Jugar» está siempre a la vista al elegir rival.
+- Grafitis: 12 dibujos nuevos, los cuatro anteriores mejorados, y hasta cinco copias de cada uno (12 en la pared).
+- Personalizar: dos monedas y dos estelas más, y huellas para elegir (pies descalzos o chancletas).
+- Logros: 14 más, 28 en total. Cada logro da 2 estrellas para gastar, también los que ya se tenían.
+- Ranking de Racha, semanal e histórico, con apodo y sin cuentas. El servidor y su base de datos están en `server/`.
+- El apodo del ranking también es un grafiti, gratis, y cambia solo si cambia el apodo. Monedas, aro del reto y títulos quedaron centrados.
+- Revisión de todas las pantallas en 28 tamaños: la interfaz crece en monitores grandes, los celulares acostados y plegables muestran todo, los títulos no saltan al cambiar de pestaña, ninguna letra baja de 12 px y se respeta el tamaño de letra del navegador.
+- Los puntos de la trayectoria son más pequeños, van a la misma distancia y se ven igual en celular y computadora. Botón de la casita junto a «Menú» para volver al inicio.
+- Versiones: el número se ve en «Cómo se juega», y un juego que quedó abierto avisa cuando hay uno nuevo.
+- Guía de juego, README con capturas y guía de versiones.

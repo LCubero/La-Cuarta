@@ -11,6 +11,7 @@ import { coinImage, decorate } from './textures.js';
 import { ALL_COINS as COINS, progressOf, unlocked } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
 import { save } from './store.js';
+import { updates } from './update.js';
 import { ranking, rankingKey } from './ranking.js';
 import { canFill, filled } from './fullscreen.js';
 
@@ -149,6 +150,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     start(options);
   };
   let dayTimer;
+  let offerUpdate;
+  const updated = updates(__VERSION__);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) offerUpdate?.(); });
+  $('version').textContent = 'Versión ' + __VERSION__;
   let refreshCollection;
   /** The way out, always first in the page and always saying where it leads. */
   function backTo(label, action) {
@@ -225,7 +230,12 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const brand = add(choices, 'div');
     brand.className = 'brand';
     brand.innerHTML = logo();
-    add(brand, 'p', 'Una pared. Dos monedas. Una cuarta.');
+    const motto = add(brand, 'p', 'Una pared. Dos monedas. Una cuarta.');
+    offerUpdate = async () => {
+      // In place of the motto and only here: a game under way is never interrupted.
+      if (await updated() && motto.isConnected) motto.replaceWith(button(brand, 'Hay una versión nueva · Actualizar', () => location.reload(), 'update'));
+    };
+    offerUpdate();
     function tile(id, icon, title, detail, action) {
       const el = button(choices, '', action, id);
       el.innerHTML = ICONS[icon];
