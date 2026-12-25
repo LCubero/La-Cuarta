@@ -512,6 +512,12 @@ const dies = {
   sol: 'M50 17a33 33 0 1 0 .01 0M38 49Q42 40 46 49Z M54 49Q58 40 62 49Z M39 54Q50 60 61 54Q50 69 39 54',
 };
 
+// Where the eye sees the middle of a drawing, and its size when it would touch the rim.
+const middles = {
+  luna: [53, 49.4], pez: [50.6, 46.5], rayo: [51.2, 49.6, 0.88], gato: [49.8, 43.6], colibri: [51.6, 49.6],
+  cafe: [49.8, 48.8], tucan: [54, 54.2], marimba: [49.7, 47.2], tren: [49.9, 47.8], orquidea: [49.9, 46.9], volcan: [50, 49.2],
+};
+
 export const trailColors = { hielo: '#79ddff', brasa: '#ff8149', menta: '#70ffb5', violeta: '#bd91ff', rosa: '#ff599e' };
 
 // The editor, cards and wall share a 100-unit drawing.
@@ -680,10 +686,12 @@ function stamp(g, id) {
     g.fillText('CUARTA', 0, 99);
     g.fill(new Path2D('M-82 142 L-20 136 L0 121 L20 136 L82 142 L20 148 L0 163 L-20 148 Z'));
   } else if (id === 'cuarta') {
+    g.translate(9, 14);
     g.fill(new Path2D('M-68 146 Q-68 96 -115 68 L-181 15 Q-197 -9 -165 -10 L-85 23 L-125 -99 Q-131 -128 -101 -121 L-41 -24 L-48 -161 Q-43 -189 -17 -171 L10 -32 L42 -145 Q60 -167 75 -142 L59 -8 L141 -82 Q170 -91 166 -62 L97 41 Q54 97 67 146 Z'));
   } else {
-    g.scale(5, 5);
-    g.translate(-50, -50);
+    const [x, y, size = 1] = middles[id] ?? [50, 50];
+    g.scale(5 * size, 5 * size);
+    g.translate(-x, -y);
     g.fill(new Path2D(dies[id]), 'evenodd');
     if (id !== 'carreta') return;
     g.translate(50, 50);
@@ -699,10 +707,10 @@ function mint(g, id, silver) {
   g.clearRect(0, 0, 512, 512);
   disc(g, ink, 256, 256, 256);
   disc(g, silver ? '#829db6' : '#a7421c', 256, 256, silver ? 244 : 232);
-  disc(g, silver ? '#ffffff' : '#ffb256', 256, silver ? 250 : 244, silver ? 236 : 218);
-  disc(g, silver ? '#9fb8cc' : '#8e3316', 256, 244, 199);
-  disc(g, silver ? '#eef6fc' : '#bd4b1b', 256, 244, silver ? 184 : 191);
-  g.translate(256, 244);
+  disc(g, silver ? '#ffffff' : '#ffb256', 256, 256, silver ? 236 : 220);
+  disc(g, silver ? '#9fb8cc' : '#8e3316', 256, 256, 199);
+  disc(g, silver ? '#eef6fc' : '#bd4b1b', 256, 256, silver ? 184 : 191);
+  g.translate(256, 256);
   g.scale(.89, .89);
   g.fillStyle = silver ? '#3f6690' : '#fff0ad';
   stamp(g, id);
