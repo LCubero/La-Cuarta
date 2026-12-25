@@ -177,7 +177,8 @@ export function ambience(place) {
   const hum = place === 'pulperia', sea = place === 'playa';
   const base = hum ? ctx.createOscillator() : ctx.createBufferSource();
   const volume = ctx.createGain();
-  volume.gain.value = hum ? 0.007 : place === 'estacion' ? 0.13 : 0.065;
+  const church = place === 'iglesia';
+  volume.gain.value = church ? 0.03 : hum ? 0.007 : place === 'estacion' ? 0.13 : 0.065;
   volume.connect(bus);
   if (hum) {
     base.frequency.value = 119;
@@ -197,7 +198,10 @@ export function ambience(place) {
   let calls = 0;
   function call() {
     const t = ctx.currentTime;
-    if (hum) {
+    if (church) {
+      // One distant bell, with its upper partials fading first.
+      for (const [i, hz] of [327, 655, 891, 1382].entries()) tone(ctx, bus, hz, 0.005 / (1 + i), 3.6 / (1 + i), t);
+    } else if (hum) {
       for (let i = 0; i < 5; i++) tone(ctx, bus, 3900, 0.003, 0.05, t + i * 0.06);
     } else if (place === 'estacion') {
       for (const hz of [294, 370]) tone(ctx, bus, hz, 0.009, 2.4, t);
@@ -212,7 +216,7 @@ export function ambience(place) {
       const hz = 1800 + 800 * Math.random();
       for (const [i, ratio] of [1, 1.22, 1.12].entries()) tone(ctx, bus, hz * ratio, 0.006, 0.16, t + i * 0.14);
     }
-    bed.timer = setTimeout(call, (place === 'estacion' ? 34000 : hum ? 2300 : 6000) * (1 + Math.random()));
+    bed.timer = setTimeout(call, (church ? 24000 : place === 'estacion' ? 34000 : hum ? 2300 : 6000) * (1 + Math.random()));
   }
   bed.timer = setTimeout(call, place === 'estacion' ? 17000 : 2400);
 }

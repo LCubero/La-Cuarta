@@ -76,6 +76,7 @@ const lighting = {
   pulperia: [-2, 4],
   estacion: [3, 3],
   playa: [2.6, 4.6],
+  iglesia: [-2.8, 5.4],
 };
 const yards = new Map();
 let blocks;

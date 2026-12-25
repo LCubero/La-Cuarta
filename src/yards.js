@@ -9,4 +9,5 @@ export const YARDS = {
   pulperia: yard('Pulpería', 0.51, 0.19, 0.033),
   estacion: yard('Estación del tren', 0.9, 0.1, 0.06),
   playa: yard('Playa', 0.3, 0.3, 0.045),
+  iglesia: yard('Iglesia', 0.18, 0.38, 0.016),
 };

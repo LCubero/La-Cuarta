@@ -40,7 +40,22 @@ function rect(g, color, x, y, w, h) {
 
 export function yardFloor(id) {
   const map = paint(1024, (g) => {
-    if (id === 'escuela') {
+    if (id === 'iglesia') {
+      rect(g, '#403957', 0, 0, 1024, 1024);
+      for (let y = 0; y < 1024; y += 256) for (let x = 0; x < 1024; x += 256) {
+        g.save();
+        g.translate(x, y);
+        const glaze = g.createLinearGradient(0, 0, 256, 256);
+        glaze.addColorStop(0, '#635d85');
+        glaze.addColorStop(.45, '#81799b');
+        glaze.addColorStop(.46, '#787094');
+        glaze.addColorStop(1, '#605978');
+        rect(g, glaze, 1, 1, 254, 254);
+        rect(g, '#ffffff48', 2, 2, 252, 3);
+        path(g, '#afa0aa', 'M0 0H30L0 30ZM256 0V30L226 0ZM0 256V226L30 256ZM256 256H226L256 226Z');
+        g.restore();
+      }
+    } else if (id === 'escuela') {
       rect(g, '#547175', 0, 0, 1024, 1024);
       for (let x = 0; x < 1024; x += 128) {
         for (let y = 0; y < 1024; y += 128) {
@@ -110,6 +125,7 @@ const palette = {
   escuela: ['#f7efd4', '#267f82', '#c04d32'],
   pulperia: ['#ffcc86', '#247571', '#b64945'],
   estacion: ['#a1c7da', '#224f67', '#8598a3'],
+  iglesia: ['#fffaf0', '#554574', '#ba6346'],
   playa: ['#f7a596', '#1f8f9c', '#d9a552'],
 };
 
@@ -222,6 +238,27 @@ function heliconia(g) {
 
 function facade(g, id) {
   if (id === 'playa') return hut(g);
+  if (id === 'iglesia') {
+    rect(g, paper, 0, 330, 500, 694);
+    zinc(g, -20, 262, 526, palette[id][2]);
+    for (const x of [119, 360]) {
+      g.save();
+      g.translate(x, 520);
+      path(g, ink, 'M-84 320V0A84 84 0 0 1 84 0V320Z', 6);
+      path(g, '#54a7ad', 'M-68 300V0A68 68 0 0 1 68 0V300Z');
+      for (let y = 0; y < 300; y += 96) {
+        rect(g, ink, -70, y, 140, 9);
+        disc(g, yellow, 0, y, 19);
+      }
+      rect(g, ink, -5, -70, 10, 370);
+      g.restore();
+    }
+    rect(g, palette[id][1], 0, 840, 500, 184);
+    g.translate(360, 1024);
+    g.scale(.86, .86);
+    heliconia(g);
+    return;
+  }
   const [, base, roof] = palette[id];
   const shop = id === 'pulperia', school = id === 'escuela', house = id === 'barrio';
   rect(g, house ? '#fff9e6' : base, 0, 310, 500, 714);
@@ -272,6 +309,33 @@ function facade(g, id) {
 
 function crest(g, id) {
   g.translate(1024, 400);
+  if (id === 'iglesia') {
+    path(g, paper, 'M-300 0V-118L0-244L300-118V0Z', 6);
+    path(g, '#bd6745', 'M-300-118L0-250L300-118V-94L0-222L-300-94Z', 4);
+    disc(g, ink, 0, -104, 84);
+    for (let i = 0; i < 8; i++) {
+      g.save();
+      g.translate(0, -104);
+      g.rotate(i * Math.PI / 4);
+      path(g, i % 2 ? '#64d3d0' : '#fa9480', 'M0-16Q-42-48 0-75Q42-48 0-16');
+      g.restore();
+    }
+    disc(g, yellow, 0, -104, 16);
+    for (const x of [-316, 316]) {
+      g.save();
+      g.translate(x, 0);
+      path(g, paper, 'M-93 0V-236H93V0Z', 5);
+      path(g, '#bd6745', 'M-108-230Q-88-330 0-345Q88-330 108-230Z', 5);
+      rect(g, yellow, -7, -389, 14, 48);
+      rect(g, yellow, -24, -378, 48, 12);
+      path(g, ink, 'M-62-42V-140A62 62 0 0 1 62-140V-42Z');
+      disc(g, yellow, 0, -75, 13);
+      path(g, yellow, 'M-50-82C-21-123-45-167 0-169C45-167 21-123 50-82Z');
+      rect(g, '#bd6745', -99, -42, 198, 12);
+      g.restore();
+    }
+    return;
+  }
   if (id === 'playa') {
     // A fishing boat between the palms.
     path(g, paper, 'M-150-62H128L96-14H-112Z', 5);
@@ -328,11 +392,15 @@ export function landmark(id) {
 // Stencilled details on the plinth remain visible even in a narrow crop.
 function trim(g, id) {
   g.save();
-  g.globalAlpha = .27;
+  g.globalAlpha = id === 'iglesia' ? .47 : .27;
   for (let x = 576; x < 1536; x += 128) {
     g.save();
     g.translate(x, 964);
-    if (id === 'barrio') {
+    if (id === 'iglesia') {
+      path(g, paper, 'M-42 26V-4A42 36 0 0 1 42-4V26H30V-4A30 24 0 0 0-30-4V26Z');
+      path(g, yellow, 'M-20 12Q-14-16 0-18Q14-16 20 12Z');
+      disc(g, yellow, 0, 17, 5);
+    } else if (id === 'barrio') {
       for (let i = 0; i < 8; i++) {
         g.rotate(Math.PI / 4);
         path(g, paper, 'M0-7Q-11-19 0-31Q11-19 0-7');
@@ -404,7 +472,17 @@ export function roundMap(shape) {
       g.fillStyle = color;
       g.fillRect(0, y, 256, height);
     };
-    if (shape === 'cone') {
+    if (shape === 'pot') {
+      band('#ba4d31', 0, 256);
+      band('#77352c', 0, 54);
+      band('#ffa468', 8, 34);
+      band('#ffdb91', 76, 105);
+      for (let x = 0; x <= 256; x += 64) {
+        for (const dx of [-12, 12]) for (const dy of [-22, 22]) disc(g, '#ac234d', x + dx, 128 + dy, 16);
+        disc(g, '#663748', x, 128, 10);
+      }
+      band('#77352c', 235, 21);
+    } else if (shape === 'cone') {
       band('#e55232', 0, 256);
       band('#fff9df', 78, 34);
       band('#fff9df', 154, 34);

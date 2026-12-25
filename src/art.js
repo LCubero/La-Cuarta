@@ -113,7 +113,16 @@ function postcard(id, paint, roof) {
     rect(52,58,96,46,'#f6c67d')+rect(60,64,80,22,ink)+repeat(5,i=>circ(70+i*15,80,5,[red,gold,mint][i%3]))+rect(54,86,92,6,'#a8683c')+rect(50,58,6,46,'#7d4c30')+rect(144,58,6,46,'#7d4c30')+
     path('M100 24L166 62L154 60L146 66L134 60L122 66L110 60L98 66L86 60L74 66L62 60L48 66L34 62Z',roof,ink,2)+
     path('M176 108Q168 88 176 66Q184 88 176 108Z',red,ink,2)+palm(26,1)+palm(286,1.1);
-  const scene = id === 'playa' ? beach() : rect(0,0,320,120,'#74cfee') + circ(51,25,19,'#fff4af') +
+  const church = () => rect(0,0,320,120,'#86ceec')+group('translate(-40 25) scale(1.25 .76)', circ(65,28,17,'#fff4af')+
+    path('M0 84L59 36L160 91L265 33L320 70V120H0Z','#498e8d')+
+    path('M70 112V64L160 18L250 64V112Z',paint,ink,2)+path('M70 64L160 18L250 64','none',roof,6)+
+    circ(160,50,15,'#54beba',ink,3)+star(160,50,11)+path('M142 112V88A18 18 0 0 1 178 88V112Z',ink)+
+    repeat(2,i=>group('translate('+(i?235:85)+' 0)',rect(-24,32,48,80,paint)+
+      path('M-27 33Q-23 11 0 9Q23 11 27 33Z',roof,ink,2)+path('M0 1V10M-5 5H5','none',ink,2)+
+      path('M-17 80V58A17 17 0 0 1 17 58V80Z',ink)+circ(0,72,4,gold)+
+      path('M-13 69Q-8 64-8 58A8 8 0 0 1 8 58Q8 64 13 69Z',gold)+rect(-25,84,50,6,roof)))+
+    rect(0,102,320,30,'#635d85'));
+  const scene = id === 'iglesia' ? church() : id === 'playa' ? beach() : rect(0,0,320,120,'#74cfee') + circ(51,25,19,'#fff4af') +
     path('M0 58L90 12L155 62L252 14L320 58V120H0Z','#498e8d') +
     repeat(5,i => circ(i*78,90,43,i%2?'#479858':'#1e785c')) +
     rect(44,42,232,70,paint) + repeat(11,i=>rect(44,44+6*i,232,1,'#102e5022')) +
@@ -129,6 +138,7 @@ export const YARD_IMAGES = {
   escuela: postcard('escuela', '#ffdd97', '#d95737'),
   pulperia: postcard('pulperia', '#44b5a4', '#386580'),
   estacion: postcard('estacion', '#ce8253', '#46566b'),
+  iglesia: postcard('iglesia', paper, '#bd6745'),
   playa: postcard('playa', '#f3dda6', '#d9a552'),
 };
 export const PAGE_ICON = new URL('./assets/cuarta.svg', import.meta.url).href;
