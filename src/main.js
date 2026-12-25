@@ -1239,6 +1239,9 @@ function showSound() {
   $('vibration').textContent = prefs.vibrate ? 'Vibración activada' : 'Activar vibración';
 }
 showSound();
+face($('exit'), 'inicio', 'Salir al inicio');
+$('exit').onpointerdown = e => e.preventDefault();
+$('exit').onclick = () => leave();
 face($('pause'), 'menu', 'Menú');
 $('pause').insertAdjacentHTML('beforeend', '<span>Menú</span>');
 entry('home', 'inicio', 'Salir al inicio');
@@ -1629,7 +1632,7 @@ try {
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   observer.observe(court);
-  $('pause').disabled = false;
+  $('pause').disabled = $('exit').disabled = false;
   home();
   invitation();
   window.addEventListener('hashchange', invitation);

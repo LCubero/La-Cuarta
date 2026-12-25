@@ -153,7 +153,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   /** The way out, always first in the page and always saying where it leads. */
   function backTo(label, action) {
     const back = $('back');
-    back.innerHTML = ICONS.izquierda;
+    back.innerHTML = ICONS[label === 'Inicio' ? 'inicio' : 'izquierda'];
     back.append(label);
     back.onclick = action;
   }

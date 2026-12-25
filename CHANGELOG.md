@@ -83,3 +83,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Ranking de Racha, semanal e histórico, con apodo y sin cuentas. El servidor y su base de datos están en `server/`. Todavía sin publicar ni instalar.
 - El apodo del ranking también es un grafiti, gratis, y cambia solo si cambia el apodo. Monedas, aro del reto y títulos quedaron centrados. Todavía sin publicar.
 - Revisión de todas las pantallas en 28 tamaños: la interfaz crece en monitores grandes, los celulares acostados y plegables muestran todo, los títulos no saltan al cambiar de pestaña, ninguna letra baja de 12 px y se respeta el tamaño de letra del navegador. Todavía sin publicar.
+- Los puntos de la trayectoria son más pequeños, van a la misma distancia y se ven igual en celular y computadora. Botón de la casita junto a «Menú» para volver al inicio. Todavía sin publicar.

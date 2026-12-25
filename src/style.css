@@ -116,9 +116,11 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 #board { display: grid; justify-self: start; align-content: center; min-height: 44px; padding: 3px 12px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 #turn { color: var(--yellow); font: 700 1.25rem/1.25 var(--title); }
 #turn.silver { color: #d1e6ff; }
-#goal { font-size: max(12px, .875rem); }
+#goal { text-wrap: balance; font-size: max(12px, .875rem); }
 .zoom { display: flex; gap: 6px; }
 .zoom button { width: 44px; padding: 0; font-size: 1.4rem; }
+.ways { display: flex; gap: 6px; }
+#exit { width: 44px; padding: 0; }
 #pause { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; padding: 0 12px; }
 @media (max-width: 599px) { #pause { flex-direction: column; gap: 0; padding: 0 8px; font-size: 12px; line-height: 1.1; } #pause svg { width: 20px; height: 20px; } }
 
@@ -211,7 +213,7 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
   header { grid-template-columns: 1fr minmax(330px, 460px) 1fr auto; padding: 12px 18px; }
   .readout { grid-area: 1 / 2; }
   .zoom { grid-column: 3; justify-self: end; }
-  #pause { grid-column: 4; }
+  .ways { grid-column: 4; }
   footer { grid-template-columns: auto auto; justify-content: center; max-width: 960px; gap: 10px 20px; padding-bottom: 16px; }
   .message { grid-column: 1 / -1; height: 2.4em; }
   #walk { align-self: center; }
@@ -541,7 +543,7 @@ body:has(#editor:not([hidden])) :is(#menu, #prize, main > :not(#view)) { visibil
   header { grid-template-columns: 1fr auto; }
   #board { grid-row: 1; grid-column: 1; }
   .zoom { display: none; } /* two fingers zoom too, and there is no room */
-  #pause { grid-column: 2; }
+  .ways { grid-column: 2; }
   .map ol { padding-inline: 4px; }
   .map li button { width: 54px; height: 54px; }
   .map li:has(.primary)::before { width: 76px; height: 76px; margin: -38px; }
