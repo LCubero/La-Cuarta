@@ -115,7 +115,9 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 #turn.silver { color: #d1e6ff; }
 #goal { font-size: .875rem; }
 .zoom { display: flex; gap: 6px; }
-.zoom button, #pause { width: 44px; padding: 0; font-size: 1.4rem; }
+.zoom button { width: 44px; padding: 0; font-size: 1.4rem; }
+#pause { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; padding: 0 12px; }
+@media (max-width: 599px) { #pause { flex-direction: column; gap: 0; padding: 0 8px; font-size: 12px; line-height: 1.1; } #pause svg { width: 20px; height: 20px; } }
 
 .readout { position: relative; grid-column: 1 / -1; justify-self: center; width: min(100%, 460px); }
 .readout:has(#score:empty) { display: none; }
@@ -416,13 +418,16 @@ dialog h2:focus-visible { outline: none; }
 dialog > * + * { margin-top: 14px; }
 dialog button { width: 100%; }
 dialog .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-#leave p { text-align: center; }
+#leave p, #rest p { text-align: center; }
+#rest p { margin-top: 2px; color: var(--soft); }
 #rest, #after { width: min(400px, 94vw); }
 #after:has(#after-again[hidden]) button:last-child { grid-column: 1 / -1; }
 .stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .stack > .primary { grid-column: 1 / -1; min-height: 56px; }
 .stack button { min-height: 52px; }
-#sound, #fullscreen { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.extras { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 2px dashed #cbb98e; }
+.extras button { flex: 1 1 40%; width: auto; min-height: 48px; }
+:is(#restart, #change, #home, #sound, #fullscreen) { display: flex; align-items: center; justify-content: center; gap: 6px; }
 #sound[data-on=true] { background: var(--mint); }
 #home { grid-column: 1 / -1; background: var(--ink); color: #fff; }
 .tune { display: grid; gap: 12px; }
@@ -519,6 +524,8 @@ body:has(#editor:not([hidden])) :is(#menu, #prize, main > :not(#view)) { visibil
   #rest { width: min(96vw, 640px); }
   .stack { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 8px; }
   .stack > .primary, #home { grid-column: auto; }
+  .extras { gap: 9px 8px; margin-top: 12px; padding-top: 10px; }
+  .extras button { flex-basis: 22%; min-height: 44px; padding: 4px; }
   .stack button, .stack > .primary { min-height: 48px; padding: 4px; }
   .tune { grid-template-columns: 1fr 1fr; gap: 16px; }
   #install { width: min(600px, 94vw); }

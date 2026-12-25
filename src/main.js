@@ -12,6 +12,7 @@ import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
 import { initial, place as positionMural, sizes } from './murals.js';
+import { ICONS } from './art.js';
 import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
@@ -227,7 +228,11 @@ function invitation() {
 
 let opponent = null;
 let saves = true;
-function enter({ yard, level, friend = null, duel, rival: id, goal: points, tutorial, streak: endless }) {
+let entered; // what was asked for, to start it over
+function enter(choice) {
+  const { yard, level, friend = null, duel, rival: id, goal: points, tutorial, streak: endless } = choice;
+  entered = choice;
+  bot?.plan.return(); // a game may be left from its menu
   tip = '';
   view = { zoom: 1, x: 0, y: 0, pan: 0 };
   opponent = friend;
@@ -1028,7 +1033,7 @@ function onKey(e) {
   if (e.key === '+' || e.key === '-') return zoomStep(e.key === '+' ? 1.4 : 1 / 1.4);
   const key = keyOf(e);
   const step = directions[walkKeys[key]];
-  if (!step && e.key !== ' ' && e.key !== 'Escape') return;
+  if (!step && e.key !== ' ') return;
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
   if (waiting() && e.key === ' ') return e.repeat ? undefined : skip();
@@ -1039,7 +1044,6 @@ function onKey(e) {
     if (!e.repeat) beginWalk(key, walkKeys[key]);
     return;
   }
-  if (e.key === 'Escape') return cancel();
   if (state.phase !== 'aim' || drag) return;
   if (e.key === ' ') {
     if (e.repeat) return;
@@ -1089,8 +1093,16 @@ function pause(on) {
 }
 $('pause').onpointerdown = e => e.preventDefault();
 $('pause').onclick = rest;
+function entry(id, icon, label) {
+  $(id).innerHTML = ICONS[icon];
+  $(id).append(label);
+}
+/** The menu of the game being played, in pause while it is open. */
 function rest() {
   pause(true);
+  $('playing').textContent = $('turn').textContent;
+  entry('restart', 'reiniciar', lesson ? 'Reiniciar tutorial' : streak ? 'Reiniciar racha' : run ? 'Reiniciar reto' : game.solo ? 'Nueva moneda' : 'Reiniciar duelo');
+  entry('change', 'elegir', fixed() || streak ? 'Elegir reto' : game.solo ? 'Elegir lugar' : 'Otro duelo');
   $('customize').hidden = lesson;
   $('rest').returnValue = '';
   $('rest').showModal();
@@ -1106,29 +1118,50 @@ $('after').onclose = () => {
   pause(false);
   ({ next: another, again: repeat, rest, home: () => leave() })[$('after').returnValue]?.();
 };
+/** Opens a page over the game, which stays in pause; its way out comes back to the menu. */
+function browse(id) {
+  const back = () => {
+    setCoin(1, prefs.coin);
+    setGraffiti(prefs.murals);
+    resize();
+    rest();
+    $(id).focus();
+  };
+  if (id === 'customize') ui.collection(back);
+  else if (fixed() || streak) ui.levels(back);
+  else ui.setup(!game.solo, back);
+}
 $('rest').onclose = () => {
   if ($('rest').open) return; // reopened before this event arrived
-  if ($('rest').returnValue === 'customize') {
-    ui.collection(() => {
-      setCoin(1, prefs.coin);
-      setGraffiti(prefs.murals);
-      resize();
-      rest();
-      $('customize').focus();
-    });
-    return;
-  }
+  const choice = $('rest').returnValue;
+  if (choice === 'customize' || choice === 'change') return browse(choice);
   pause(false);
-  ({ home: () => leave(), adjust, help })[$('rest').returnValue]?.();
+  ({ home: () => leave(), restart, adjust, help })[choice]?.();
 };
+function restart() {
+  if (game.solo && !run && !streak && !lesson) return another();
+  const again = () => enter(entered);
+  // A challenge is short; a streak or a duel already under way is worth a question.
+  if (streak ? streak.wins : !run && !lesson && !game.winner && game.scores.some(Boolean)) ask('¿Empezar de nuevo?', 'Reiniciar', again);
+  else again();
+}
 document.addEventListener('keyup', e => {
   if (paused && !browsing() && e.key === ' ' && state.charging) cancel();
 });
 document.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !$('after').open && !tuning() && game && !browsing() && !$('leave').open) {
-    if ($('rest').open) $('rest').close();
-    else rest();
+  const escape = e.key === 'Escape';
+  if (!escape && e.key.toLowerCase() !== 'p' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !game || browsing()) return;
+  const open = document.querySelector('dialog[open]');
+  if (open) {
+    // The browser closes a dialog with Escape by itself; a key held down must not close what it has just opened.
+    if (escape && e.repeat) e.preventDefault();
+    else if (!escape && !e.repeat && open === $('rest')) open.close();
+    return;
   }
+  e.preventDefault(); // or this same Escape would close the menu it opens
+  if (e.repeat) return;
+  if (escape && throwing()) cancel();
+  else rest();
 });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden || browsing()) return;
@@ -1162,15 +1195,22 @@ function showSound() {
   $('vibration').textContent = prefs.vibrate ? 'Vibración activada' : 'Activar vibración';
 }
 showSound();
-face($('pause'), 'pausa', 'Pausa');
+face($('pause'), 'menu', 'Menú');
+$('pause').insertAdjacentHTML('beforeend', '<span>Menú</span>');
+entry('home', 'inicio', 'Salir al inicio');
+let asked = false; // full screen left with its button or F, not with Escape
 function fill() {
+  asked = filled();
   toggleFill(() => $('install').showModal());
 }
 fillFace($('fullscreen'));
 $('fullscreen').onclick = fill;
 onFill(() => {
   for (const id of ['fullscreen', 'menu-fill']) if ($(id)) fillFace($(id));
-  // The page is now above Pausa, which was already open: open it again to bring it back to the front.
+  // In full screen the browser keeps Escape to leave it, and the game never hears the key: the menu opens here.
+  if (!filled() && !asked && game && !browsing() && !document.querySelector('dialog[open]')) rest();
+  asked = false;
+  // The page is now above the menu, which was already open: open it again to bring it back to the front.
   if (!filled() || !$('rest').open) return;
   $('rest').close();
   $('rest').showModal();
@@ -1201,22 +1241,25 @@ for (const type of ['pointerdown', 'keydown']) {
   document.addEventListener(type, () => { if (prefs.sound && !paused) audio(true); }, { once: true });
 }
 let wasPaused;
-let afterLeave;
-/** Asks first when a game would be lost, then goes home and on to what was asked for. */
-function leave(then = () => {}) {
-  if (lesson) return skipLesson(), then();
-  if (browsing() || game.winner || (game.solo && !streak && (!run || run.won !== null))) return home(), then();
+let onConfirm;
+function ask(question, label, action) {
   wasPaused = paused;
-  afterLeave = then;
+  onConfirm = action;
+  $('question').textContent = question;
+  $('confirm').textContent = label;
   pause(true);
   $('leave').returnValue = '';
   $('leave').showModal();
 }
+/** Asks first when a game would be lost, then goes home and on to what was asked for. */
+function leave(then = () => {}) {
+  if (lesson) return skipLesson(), then();
+  if (browsing() || game.winner || (game.solo && !streak && (!run || run.won !== null))) return home(), then();
+  ask('¿Volver al inicio?', 'Salir', () => { home(); then(); });
+}
 $('leave').onclose = () => {
-  if ($('leave').returnValue === 'leave') {
-    home();
-    afterLeave();
-  } else pause(wasPaused || document.hidden);
+  if ($('leave').returnValue === 'leave') onConfirm();
+  else pause(wasPaused || document.hidden);
 };
 // These keep the focus on the yard: losing it cancels a throw that is ready.
 for (const id of ['in', 'out']) $(id).onmousedown = (e) => e.preventDefault();

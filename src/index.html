@@ -37,7 +37,7 @@
         <button id="out" type="button" aria-label="Alejar">−</button>
         <button id="in" type="button" aria-label="Acercar">+</button>
       </div>
-      <button id="pause" aria-haspopup="dialog" disabled>Pausa</button>
+      <button id="pause" aria-haspopup="dialog" disabled>Menú</button>
       <div class="readout">
         <div id="score"></div>
         <div id="ruler" hidden role="status">
@@ -108,23 +108,30 @@
       </div>
     </section>
     <dialog id="leave" aria-labelledby="question">
-      <h2 id="question">¿Volver al inicio?</h2>
+      <h2 id="question"></h2>
       <p>Perderás esta partida.</p>
       <form method="dialog" class="row">
-        <button value="stay" class="primary">Seguir</button><button value="leave">Salir</button>
+        <button value="stay" class="primary">Seguir</button><button id="confirm" value="leave"></button>
       </form>
     </dialog>
     <dialog id="rest" aria-labelledby="rest-title">
-      <h2 id="rest-title">Pausa</h2>
-      <form method="dialog" class="stack">
-        <button value="" class="primary" autofocus>Seguir</button>
-        <button id="sound" type="button">Sonido</button>
-        <button id="vibration" type="button" hidden></button>
-        <button id="fullscreen" type="button" hidden></button>
-        <button id="customize" value="customize">Personalizar</button>
-        <button id="adjust" value="adjust">Ajustar tiro</button>
-        <button id="help" value="help">Cómo se juega</button>
-        <button id="home" value="home">Salir al inicio</button>
+      <h2 id="rest-title">Menú</h2>
+      <p>En pausa · <span id="playing"></span></p>
+      <form method="dialog">
+        <div class="stack">
+          <button id="resume" value="" class="primary" autofocus>Seguir</button>
+          <button id="restart" value="restart"></button>
+          <button id="change" value="change"></button>
+          <button id="home" value="home"></button>
+        </div>
+        <div class="extras">
+          <button id="sound" type="button">Sonido</button>
+          <button id="vibration" type="button" hidden></button>
+          <button id="fullscreen" type="button" hidden></button>
+          <button id="customize" value="customize">Personalizar</button>
+          <button id="adjust" value="adjust">Ajustar tiro</button>
+          <button id="help" value="help">Cómo se juega</button>
+        </div>
       </form>
     </dialog>
     <dialog id="after" aria-labelledby="after-title">
@@ -169,7 +176,7 @@
         <p>¿Se fue rodando? Toca el patio o pulsa espacio para adelantar. Sirve también mientras el rival se prepara.</p>
       </details>
       <details><summary>Teclado y vista</summary>
-        <p>Camina con flechas o WASD. Con Mayús, apunta. Con lugar fijo, apunta sin Mayús. Mantén espacio y suelta. Si aparece el aro, pulsa espacio al cerrar. Esc cancela, P pausa y F pone la pantalla completa.</p>
+        <p>Camina con flechas o WASD. Con Mayús, apunta. Con lugar fijo, apunta sin Mayús. Mantén espacio y suelta. Si aparece el aro, pulsa espacio al cerrar. Esc abre y cierra el menú, y el juego queda en pausa; a medio tiro, lo cancela. P también abre el menú y F pone la pantalla completa.</p>
         <p>Acerca con dos dedos, rueda o + y −. Mueve con dos dedos, botón derecho o Mayús + rueda; al soltar, la vista vuelve.</p>
       </details>
       <details><summary>Retos, Racha y Práctica</summary>
@@ -177,7 +184,7 @@
         <p>En Racha tienes tres vidas. Cada cinco monedas recuperas una y ganas Pasos: úsalo para caminar en un tiro. En Práctica repite sin límite: solo puntúas una vez por moneda.</p>
       </details>
       <details><summary>Personalizar</summary>
-        <p>Desde Inicio o Pausa, elige una moneda, una estela o grafitis para todos los patios. Gana estrellas en Retos para comprar diseños. No cambian el tiro.</p>
+        <p>Desde Inicio o Menú, elige una moneda, una estela o grafitis para todos los patios. Gana estrellas en Retos para comprar diseños. No cambian el tiro.</p>
       </details>
       <details><summary>Duelo y puntos extra</summary>
         <p>Gana quien llegue a 5 o 10. Tras el sorteo, alternen la apertura. Quien abre fija la distancia. Cada uno elige su lado.</p>

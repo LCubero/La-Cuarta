@@ -214,7 +214,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     page('La Cuarta');
     choices.className = 'home';
     const next = upcoming();
-    const resume = next ? () => level(next) : levels;
+    const resume = next ? () => level(next) : () => levels();
     const main = button(choices, prefs.tutorial ? 'Seguir los retos' : 'Aprende a jugar',
       prefs.tutorial ? resume : tutorial, 'launch');
     main.className = 'primary';
@@ -247,7 +247,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     document.onvisibilitychange = () => { if (!document.hidden) refreshDay(); }; // timers sleep with the device
     tile('duel', 'duelo', 'Duelo', 'A 5 o 10 puntos', () => setup(true));
     tile('practice', 'practica', 'Práctica', 'A tu ritmo', () => setup(false));
-    tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, levels);
+    tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, () => levels());
     tile('collection', 'coleccion', 'Personalizar', balance(prefs) + ' ★ para gastar', () => collection());
     tile('awards', 'logros', 'Tu progreso', 'Logros: ' + prefs.awards.length + ' de ' + AWARDS.length, awards);
     tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
@@ -266,16 +266,19 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     add(choices, 'nav').append($('challenges'), $('collection'), $('awards'));
     main.focus({ preventScroll: true, focusVisible: false });
   }
+  /** A page opened in the middle of a game: the way out is the menu of that game, still in pause. */
+  function overGame(back) {
+    if (!back) return;
+    backTo('Menú', () => {
+      refreshCollection = null;
+      menu.hidden = true;
+      document.body.classList.remove('browsing');
+      back();
+    });
+  }
   function collection(back) {
     page('Personalizar', true);
-    if (back) {
-      backTo('Pausa', () => {
-        refreshCollection = null;
-        menu.hidden = true;
-        document.body.classList.remove('browsing');
-        back();
-      });
-    }
+    overGame(back);
     choices.className = 'collection';
     const wallet = add(choices, 'strong');
     const status = add(choices, 'div');
@@ -404,8 +407,9 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     refreshCollection = refresh;
     groups[0].tab.click();
   }
-  function setup(duel) {
+  function setup(duel, back) {
     page(duel ? 'Duelo' : 'Práctica', true);
+    overGame(back);
     choices.className = 'setup';
     const showcase = hero();
     const box = sheet();
@@ -456,8 +460,9 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     add(choices, 'p', 'Lo superó en ' + shots(friend.used) + '. ¿Puedes con menos?');
     button(choices, 'Aceptar el reto', () => level(friend.level, friend)).className = 'primary';
   }
-  function levels() {
+  function levels(back) {
     page('Retos', true);
+    overGame(back);
     const next = LEVELS.find(l => open(l) && !prefs.progress[l.id]);
     if (next) button(choices, `Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue');
     const map = add(choices, 'div');
@@ -552,7 +557,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     if (!date && run.won) share(`Superé «${run.level.name}» en ${shots(run.used)} en La Cuarta. ¿Me ganas?`,
       friendLink(address, run.level, run.used), 'Retar a un amigo');
     if (date && run.won) share(`La Cuarta, reto del ${shortDay(date)}: ${stars(run.stars)}. ¿Lo logras?`);
-    button(choices, 'Retos', levels);
+    button(choices, 'Retos', () => levels());
     const main = choices.querySelector('button');
     main.className = 'primary';
     main.focus();
@@ -605,5 +610,5 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       add(card, 'strong', own ? '★ Conseguido' : 'Pendiente');
     }
   }
-  return { collection, index, invite, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
+  return { collection, levels, setup, index, invite, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
 }
