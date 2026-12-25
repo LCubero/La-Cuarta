@@ -17,22 +17,6 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ## Registros activos
 <!-- doc-role:active-records -->
 
-### RH-W-0002: Investigación
-
-- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, define si la base técnica sirve. **Estado:** `active`. **Dependencias:** RH-W-0001.
-- **Completado:** ejemplos, fuentes costarricenses, documentación oficial, banco de física a escala real y prototipo con puntos y pulso. Luis Diego aprobó los dos controles el 22 de diciembre de 2026.
-- **Restante:** que Luis Diego vea el patio y las monedas y diga si ese es el estilo. La física le pareció bien el 22 de diciembre de 2026.
-- **Evidencia:** `docs/reglas.md`, `docs/investigacion-fisica.md` y `src/`.
-- **Condición del siguiente avance:** Luis Diego acepta el estilo.
-
-### RH-W-0003: Física definitiva
-
-- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, sostiene todo el juego. **Estado:** `active`. **Dependencias:** RH-W-0002.
-- **Completado:** moneda, pared y piso. De 1.000 tiros al azar, ninguno atravesó superficies y todos terminaron; 200 comparados a 30, 60 y 120 Hz dieron el mismo resultado.
-- **Restante:** cerrar RH-W-0002.
-- **Evidencia:** `src/physics.js`, `src/shot.test.js` y [investigación](../investigacion-fisica.md).
-- **Condición del siguiente avance:** 1.000 tiros sin atravesar superficies, todos terminan, y el mismo tiro da el mismo resultado a 30, 60 y 120 Hz.
-
 ### RH-W-0004: Reto jugable
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, primera experiencia completa. **Estado:** `active`. **Dependencias:** RH-W-0003.
@@ -40,14 +24,6 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Restante:** que Luis Diego juegue un duelo real en un celular.
 - **Evidencia:** `src/match.js`, `src/match.test.js` y `src/main.js`.
 - **Condición del siguiente avance:** pasan las pruebas de reglas, incluidas 19,9, 20 y 20,1 cm, y la pausa en pleno vuelo.
-
-### RH-W-0005: Primera publicación
-
-- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `active`. **Dependencias:** RH-W-0004.
-- **Completado:** publicado en `l4.ld9.dev` el 22 de diciembre de 2026, a pedido de Luis Diego, fuera de los buscadores. Segunda versión publicada y reversión probada el 23 de diciembre de 2026.
-- **Restante:** nada. Luis Diego confirmó el 24 de diciembre de 2026 que la versión publicada va bien en su celular; queda por decidir si se cierra.
-- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c`, `3e7151e`, `9780228` y `9841a40`, y [estado actual](current-state.md).
-- **Condición del siguiente avance:** funciona en el celular de Luis Diego y la reversión está probada.
 
 ### RH-W-0006: Arte y sonido
 
@@ -81,14 +57,6 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Evidencia:** `src/style.css`, `src/screens.js`, `src/art.js`, `src/scene.js` y `src/textures.js`, rama `feat/interfaz-nueva`.
 - **Condición del siguiente avance:** Luis Diego la aprueba en su celular.
 
-### RH-W-0010: Escenario nuevo
-
-- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, aporta novedad. **Estado:** `active`. **Dependencias:** RH-W-0008.
-- **Completado:** Luis Diego eligió la playa el 24 de diciembre de 2026. Publicada el mismo día: piso, pared, sonido, imagen y siete retos.
-- **Restante:** que Luis Diego la juegue y diga si la dificultad es justa.
-- **Evidencia:** `src/yards.js`, `src/levels.js`, `src/textures.js` y `src/sound.js`.
-- **Condición del siguiente avance:** Luis Diego la aprueba.
-
 ### RH-W-0011: Reto a un amigo
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, trae gente nueva sin servidor. **Estado:** `active`. **Dependencias:** RH-W-0008.
@@ -114,4 +82,36 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Completado:** Git, repositorio privado, skills, Playwright, reglas y harness.
 - **Restante:** none
 - **Evidencia:** commit `4a664ce` y verificador del harness en `current`.
+- **Condición del siguiente avance:** ninguna.
+
+### RH-W-0002: Investigación
+
+- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, define si la base técnica sirve. **Estado:** `completed`. **Dependencias:** RH-W-0001.
+- **Completado:** ejemplos, fuentes costarricenses, documentación oficial, banco de física a escala real y prototipo con puntos y pulso. Luis Diego aprobó los dos controles el 22 de diciembre de 2026. Luis Diego aprobó el estilo visual el 25 de diciembre de 2026.
+- **Restante:** none
+- **Evidencia:** `docs/reglas.md`, `docs/investigacion-fisica.md` y `src/`.
+- **Condición del siguiente avance:** ninguna.
+
+### RH-W-0003: Física definitiva
+
+- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P0, sostiene todo el juego. **Estado:** `completed`. **Dependencias:** RH-W-0002.
+- **Completado:** moneda, pared y piso. De 1.000 tiros al azar, ninguno atravesó superficies y todos terminaron; 200 comparados a 30, 60 y 120 Hz dieron el mismo resultado. RH-W-0002 quedó cerrado el 25 de diciembre de 2026.
+- **Restante:** none
+- **Evidencia:** `src/physics.js`, `src/shot.test.js` y [investigación](../investigacion-fisica.md).
+- **Condición del siguiente avance:** ninguna.
+
+### RH-W-0005: Primera publicación
+
+- **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `completed`. **Dependencias:** RH-W-0004.
+- **Completado:** publicado en `l4.ld9.dev` el 22 de diciembre de 2026, a pedido de Luis Diego, fuera de los buscadores. Segunda versión publicada y reversión probada el 23 de diciembre de 2026. Luis Diego aprobó el cierre el 25 de diciembre de 2026: va bien en su celular y la reversión está probada.
+- **Restante:** none
+- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c`, `3e7151e`, `9780228` y `9841a40`, y [estado actual](current-state.md).
+- **Condición del siguiente avance:** ninguna.
+
+### RH-W-0010: Escenario nuevo
+
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, aporta novedad. **Estado:** `completed`. **Dependencias:** RH-W-0008.
+- **Completado:** Luis Diego eligió la playa el 24 de diciembre de 2026. Publicada el mismo día: piso, pared, sonido, imagen y siete retos. Luis Diego aprobó la playa el 25 de diciembre de 2026.
+- **Restante:** none
+- **Evidencia:** `src/yards.js`, `src/levels.js`, `src/textures.js` y `src/sound.js`.
 - **Condición del siguiente avance:** ninguna.

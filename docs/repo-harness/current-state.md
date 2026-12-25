@@ -12,6 +12,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0002, RH-W-0003, RH-W-0005 y RH-W-0010, completados: Luis Diego aprobó la playa y el estilo visual el 25 de diciembre de 2026.
 - RH-W-0005, RH-W-0007 y RH-W-0011, avance: séptima publicación el 25 de diciembre de 2026 a las 00:12 (Costa Rica), commit `9841a40`, con permiso de Luis Diego: vista previa al compartir el enlace y botón «Menú» con reiniciar, elegir y salir, que también abre Escape. Los archivos publicados son idénticos a los probados. En vivo se tiró en los tres motores y tres tamaños, sin errores, y la página entrega etiquetas e imagen a los lectores de WhatsApp, Facebook, X, Telegram, Discord y LinkedIn; Luis Diego respondió «todo ok» el mismo día cuando se le pidió revisar la imagen, el menú y la playa; no detalló qué probó. En el servidor quedan tres copias anteriores. Si la imagen cambia, necesita otro nombre de archivo.
 - RH-W-0007, avisos de la revisión, sin corregir: en pantalla completa, Escape a medio tiro abre el menú en vez de solo cancelar el tiro (`src/main.js`, `onFill`); y el menú no tiene pruebas automáticas en el repositorio.
 - RH-W-0005, RH-W-0010 y RH-W-0011, avance: sexta publicación el 24 de diciembre de 2026 a las 22:54 (Costa Rica), commit `9780228`, con permiso de Luis Diego. Los archivos publicados son idénticos a los probados. En vivo se completaron tiros, el menú al terminar y el enlace de reto en Chromium, Firefox y WebKit, sin errores.
@@ -43,8 +44,8 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:pending-work -->
 
-- RH-W-0002 a RH-W-0011 están activos. RH-W-0010 (la playa) y RH-W-0011 (reto a un amigo) están publicados y esperan la prueba de Luis Diego. RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
-- Faltan de Luis Diego: aceptar el estilo, años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
+- RH-W-0004, RH-W-0006, RH-W-0007, RH-W-0008, RH-W-0009 y RH-W-0011 están activos. RH-W-0011 (reto a un amigo) está publicado y espera la prueba de Luis Diego. RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
+- Faltan de Luis Diego: años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
 - De lo publicado faltan por probar: celular y iPad reales, texto al 200 %, lector de pantalla y 60 fps. En iPhone y iPad la pantalla completa solo se simuló.
 - Las comprobaciones de pantalla son locales e ignoradas por Git: `.repo-harness/tmp/t11/` (pruebas) y `.repo-harness/tmp/t12/` (`all.sh` las corre todas; `tour.mjs` captura cada pantalla). El repositorio solo guarda las pruebas de reglas y física.
@@ -55,9 +56,9 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en `main` y publicadas en <https://l4.ld9.dev/>. Al retomar:
 
-1. Repetir la pregunta que quedó abierta el 25 de diciembre de 2026: si aprueba la playa y el estilo visual, para cerrar RH-W-0002, RH-W-0003, RH-W-0005 y RH-W-0010. Su «todo ok» no los nombró, así que siguen activos.
-2. Si tiene observaciones, sobre todo de Bola de playa, Atardecer y el volumen de las olas, aplicarlas en un solo lote.
-3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación.
-4. Que pruebe el enlace a un amigo desde su celular (RH-W-0011).
+1. Preguntarle qué quiere ahora: más contenido, los dos avisos del menú (RH-W-0007) o decidir si el ranking tendrá servidor (RH-W-0012).
+2. Que juegue un duelo real en su celular (RH-W-0004) y pruebe el enlace a un amigo (RH-W-0011).
+3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación (RH-W-0007).
+4. Saber cuál es el celular de referencia para medir 60 fps (RH-W-0006).
 
 Cada publicación nueva necesita su permiso.
