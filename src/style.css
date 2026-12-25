@@ -324,8 +324,23 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 .ranking [role=alert]:empty { display: none; }
 .ranking [role=alert] { color: var(--deep); border-left: 5px solid var(--red); padding-left: 8px; }
 .rank-profile { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.rank-profile b { overflow-wrap: anywhere; }
-.rank-profile button:only-child { width: 100%; }
+.rank-profile { flex-wrap: wrap; padding: 10px; border-radius: 16px; background: var(--ink); color: var(--paper); }
+.rank-profile img { width: 52px; height: 52px; }
+.rank-profile div { flex: 1 1 100px; min-width: 0; display: grid; }
+.rank-profile b { overflow-wrap: anywhere; font: 700 1.5rem/1.1 var(--title); color: var(--yellow); }
+.rank-profile span { min-height: 1.4em; font-size: .94rem; }
+.rank-profile p, .rank-profile .primary { width: 100%; text-align: center; }
+.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; margin: 6px 0 14px; padding: 0; list-style: none; }
+.podium li { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.podium li:first-child { grid-column: 2; grid-row: 1; }
+.podium li:nth-child(2) { grid-column: 1; grid-row: 1; }
+.podium li:nth-child(3) { grid-column: 3; grid-row: 1; }
+.podium b { max-width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
+.podium span { min-height: 1.4em; font-size: .9rem; }
+.podium i { display: grid; place-items: center; width: 100%; height: 52px; border: 3px solid var(--ink); border-radius: 12px 12px 4px 4px; background: #ffa77c; color: var(--ink); font: 700 2rem/1 var(--title); }
+.podium li:first-child i { height: 96px; background: var(--yellow); font-size: 2.8rem; }
+.podium li:nth-child(2) i { height: 72px; background: #cfe3ee; }
+.podium .mine b { padding: 1px 8px; border-radius: 9px; background: var(--ink); color: var(--paper); }
 #nickname { display: block; margin-top: 4px; width: 100%; min-height: 44px; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 2px solid; border-radius: 12px; padding: 6px 10px; }
 .standings { text-align: center; min-height: 90px; }
 .standings button { margin: 10px auto; }
@@ -335,7 +350,6 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 .standings th { background: var(--ink); color: var(--paper); font-size: .9rem; }
 .standings tr:nth-child(odd) { background: var(--paper); }
 .standings tr.mine { background: var(--yellow); }
-.standings td.top { font: 700 1.5rem/1 var(--title); color: var(--ink); }
 .standings tbody + tbody { border-top: 6px solid var(--cream); }
 .weekly { background: var(--ink); border-radius: 14px; padding: 6px 10px; min-height: calc(2.7em + 12px); display: grid; align-items: center; width: 100%; max-width: 420px; }
 

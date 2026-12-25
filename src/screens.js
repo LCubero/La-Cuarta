@@ -529,7 +529,13 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const name = ranking.name();
     const profile = add(box, 'div');
     profile.className = 'rank-profile';
-    if (name) add(profile, 'b', name);
+    let mine;
+    if (name) {
+      image(profile, coinImage(prefs.coin));
+      const who = add(profile, 'div');
+      add(who, 'b', name);
+      mine = add(who, 'span', 'Buscando tu puesto…');
+    } else add(profile, 'p', 'Ponte un apodo y compite con tus rachas.');
     const change = button(profile, name ? 'Cambiar apodo' : 'Unirme al ranking', () => {
       form.hidden = false;
       profile.hidden = true;
@@ -593,8 +599,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       week.setAttribute('aria-pressed', period === 'week');
       all.setAttribute('aria-pressed', period === 'all');
       results.textContent = 'Cargando…';
+      if (mine) mine.textContent = 'Buscando tu puesto…';
       const { top, me, error } = await ranking.list(period);
       if (!box.isConnected || generation !== current) return;
+      if (mine) mine.textContent = error ? 'Tu puesto no está disponible.' : me ? `Puesto ${me.place} · ${me.wins} en fila` : period === 'week' ? 'Aún sin racha esta semana.' : 'Aún sin rachas.';
       if (error) {
         results.textContent = failure(error);
         button(results, 'Reintentar', () => {
@@ -605,10 +613,16 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         return;
       }
       if (!top.length) {
-        results.textContent = 'Aún no hay marcas. ¡Gana una moneda en Racha!';
+        results.replaceChildren();
+        podium([]);
+        add(results, 'p', '¡El podio está libre!');
+        if (name) button(results, 'Jugar Racha', streak, 'rank-play').className = 'primary';
         return;
       }
       results.replaceChildren();
+      podium(top.slice(0, 3));
+      const rest = top.slice(3);
+      if (!rest.length) return;
       const table = add(results, 'table');
       const head = add(add(table, 'thead'), 'tr');
       for (const title of ['Puesto', 'Apodo', 'Racha']) add(head, 'th', title);
@@ -619,11 +633,25 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           tr.setAttribute('aria-current', 'true');
         }
         for (const value of [entry.place, entry.name, entry.wins]) add(tr, 'td', value);
-        if (entry.place < 4) tr.firstChild.className = 'top';
       }
       if (me?.place > 50) line(add(table, 'tbody'), me);
       const body = add(table, 'tbody');
-      for (const entry of top) line(body, entry);
+      for (const entry of rest) line(body, entry);
+      function podium(best) {
+        const steps = add(results, 'ol');
+        steps.className = 'podium';
+        for (let i = 0; i < 3; i++) {
+          const entry = best[i];
+          const step = add(steps, 'li');
+          if (entry && entry.place === me?.place) {
+            step.className = 'mine';
+            step.setAttribute('aria-current', 'true');
+          }
+          add(step, 'b', entry?.name ?? 'Libre');
+          add(step, 'span', entry ? entry.wins + ' en fila' : '');
+          add(step, 'i', i + 1);
+        }
+      }
     }
     load(period);
     if (edit) change.click();
