@@ -10,7 +10,7 @@ const hit = { wall: true, stopped: true, gap: 0.2 };
 const level = { coins: [{}, {}], throws: 4, stars: [2, 3], need: 'cuarta' };
 
 test('only the previous victory opens the next level', () => {
-  expect(LEVELS).toHaveLength(28);
+  expect(LEVELS).toHaveLength(35);
   expect(isOpen(0, {})).toBe(true);
   expect(isOpen(1, {})).toBe(false);
   const progress = { [LEVELS[0].id]: 2 };
@@ -89,11 +89,18 @@ const seeds = [
   [[-0.6038849399037123, 0.7402373461798939, 0.12411454138071952], [0, 1.2986097649757797, 0.5379726146012417], [0.5193845812945554, 0.3587116460496148, 0.33488871746458515]],
   [[0, 0.8, 0.7]],
   [[-0.3, 0.6, 0.6, 0.7], [0.3, 0.6, 0.3, 3]],
+  [[0.03, 0.52, 0.26]],
+  [[0.02, 0.48, 0.44]],
+  [[-0.02, 1.04, 0.58]],
+  [[-0.59, 0.77, 0.41], [0.62, 0.46, 0.56]],
+  [[0.3, 0.16, 0.5]],
+  [[-0.33, 0.34, 0.4, 2.19], [0.33, 0.26, 0.31, 0.8]],
+  [[-0.57, 0.42, 0.35, 1.99], [0.01, 0.68, 0.53, 0.91], [0.59, 0.51, 0.52, 4.49]],
 ];
 
 test('seven playable levels per yard, with a winning line for every coin', async () => {
   await initPhysics();
-  expect(new Set(LEVELS.map(l => l.id)).size).toBe(28);
+  expect(new Set(LEVELS.map(l => l.id)).size).toBe(35);
   for (const yard of Object.keys(YARDS)) {
     expect(LEVELS.filter(l => l.yard === yard)).toHaveLength(7);
   }

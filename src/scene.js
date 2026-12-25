@@ -59,6 +59,7 @@ const lighting = {
   escuela: [-3, 5],
   pulperia: [-2, 4],
   estacion: [3, 3],
+  playa: [2.6, 4.6],
 };
 const yards = new Map();
 let blocks;

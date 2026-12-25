@@ -372,7 +372,7 @@ describe('yards', () => {
   }
   it('keeps barrio as the default and changes the other floors', () => {
     expect(run()).toEqual(run({ yard: 'barrio' }));
-    expect(new Set(['barrio','escuela','pulperia','estacion'].map(yard => run({ yard }).p.z)).size).toBe(4);
+    expect(new Set(['barrio','escuela','pulperia','estacion','playa'].map(yard => run({ yard }).p.z)).size).toBe(5);
   });
   it('cannot cross a tall box before the wall', () => {
     const shot = run({ obstacles: [{ x: 0, z: 1, w: 1, h: 2, d: 0.2 }] });

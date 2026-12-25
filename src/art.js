@@ -101,7 +101,16 @@ function postcard(id, paint, roof) {
   const bell = path('M134 30L160 4L186 30V48H134Z',paper,ink)+circ(160,43,4,ink)+path('M147 40Q151 37 151 30A9 9 0 0 1 169 30Q169 37 173 40Z',gold,ink);
   const clock = circ(160,44,24,paper,ink,4)+path('M160 28V44L170 51','none',ink,4);
   const corridor = repeat(4,i=>rect(46+74*i,42,7,70,'#804534'))+rect(38,105,244,9,'#804534');
-  const scene = rect(0,0,320,120,'#74cfee') + circ(51,25,19,'#fff4af') +
+  const palm = (x,s) => group(`translate(${x} 104) scale(${s})`, path('M-4 0Q0 -34 8 -66L14 -64Q9 -32 6 0Z','#a8754a',ink,2)+
+    [-155,-110,-70,-25,10,180].map(a => group(`translate(11 -65) rotate(${a})`, path('M0 0Q20 -14 44 6Q22 4 0 0Z',a%20?'#4f9f55':'#85bb39',ink,1.5))).join('')+circ(8,-60,4,'#6d4630'));
+  const beach = () => rect(0,0,320,120,'#74cfee')+circ(222,30,18,'#fff4af')+path('M96 56Q124 30 150 44Q176 24 204 56Z','#498e8d')+
+    rect(0,54,320,30,'#1f86b4')+rect(0,68,320,18,'#4fc0cd')+repeat(9,i=>rect(12+i*36,58+i*7%22,16,2,'#ffffffaa'))+
+    path('M0 84Q80 76 160 84T320 82V120H0Z',paint)+path('M0 84Q80 76 160 84T320 82','none',paper,4)+
+    path('M196 62H262L252 76H206Z',paper,ink,2)+path('M200 66H258','none',red,3)+path('M228 60V34L246 56H228',gold,ink,2)+
+    rect(52,58,96,46,'#f6c67d')+rect(60,64,80,22,ink)+repeat(5,i=>circ(70+i*15,80,5,[red,gold,mint][i%3]))+rect(54,86,92,6,'#a8683c')+rect(50,58,6,46,'#7d4c30')+rect(144,58,6,46,'#7d4c30')+
+    path('M100 24L166 62L154 60L146 66L134 60L122 66L110 60L98 66L86 60L74 66L62 60L48 66L34 62Z',roof,ink,2)+
+    path('M176 108Q168 88 176 66Q184 88 176 108Z',red,ink,2)+palm(26,1)+palm(286,1.1);
+  const scene = id === 'playa' ? beach() : rect(0,0,320,120,'#74cfee') + circ(51,25,19,'#fff4af') +
     path('M0 58L90 12L155 62L252 14L320 58V120H0Z','#498e8d') +
     repeat(5,i => circ(i*78,90,43,i%2?'#479858':'#1e785c')) +
     rect(44,42,232,70,paint) + repeat(11,i=>rect(44,44+6*i,232,1,'#102e5022')) +
@@ -117,5 +126,6 @@ export const YARD_IMAGES = {
   escuela: postcard('escuela', '#ffdd97', '#d95737'),
   pulperia: postcard('pulperia', '#44b5a4', '#386580'),
   estacion: postcard('estacion', '#ce8253', '#46566b'),
+  playa: postcard('playa', '#f3dda6', '#d9a552'),
 };
 export const PAGE_ICON = new URL('./assets/cuarta.svg', import.meta.url).href;

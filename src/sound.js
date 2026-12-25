@@ -174,7 +174,7 @@ export function ambience(place) {
   bus.gain.value = 0;
   bus.gain.setTargetAtTime(1, ctx.currentTime, 0.3);
   bus.connect(output);
-  const hum = place === 'pulperia';
+  const hum = place === 'pulperia', sea = place === 'playa';
   const base = hum ? ctx.createOscillator() : ctx.createBufferSource();
   const volume = ctx.createGain();
   volume.gain.value = hum ? 0.007 : place === 'estacion' ? 0.13 : 0.065;
@@ -189,7 +189,7 @@ export function ambience(place) {
     base.buffer = wind;
     base.loop = true;
     const breeze = ctx.createBiquadFilter();
-    breeze.frequency.value = place === 'estacion' ? 480 : 300;
+    breeze.frequency.value = sea ? 620 : place === 'estacion' ? 480 : 300;
     base.connect(breeze).connect(volume);
   }
   base.start();
@@ -201,6 +201,11 @@ export function ambience(place) {
       for (let i = 0; i < 5; i++) tone(ctx, bus, 3900, 0.003, 0.05, t + i * 0.06);
     } else if (place === 'estacion') {
       for (const hz of [294, 370]) tone(ctx, bus, hz, 0.009, 2.4, t);
+    } else if (sea) {
+      // A wave comes in and draws back; now and then a gull.
+      volume.gain.setTargetAtTime(0.15, t, 0.9);
+      volume.gain.setTargetAtTime(0.05, t + 2.6, 1.3);
+      if (++calls % 3 === 0) for (const [i, hz] of [1500, 1320, 1180].entries()) tone(ctx, bus, hz, 0.006, 0.24, t + 1 + i * 0.26);
     } else if (place === 'escuela' && ++calls % 4 === 0) {
       for (const dt of [0, 0.55]) tone(ctx, bus, 880, 0.011, 1.4, t + dt);
     } else {

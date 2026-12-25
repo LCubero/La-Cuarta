@@ -61,6 +61,23 @@ export function yardFloor(id) {
         rect(g, '#905438', joint, y, 3, 64);
         for (let j = 0; j < 20; j++) rect(g, '#ffcf8a10', (j * 69 + joint) % 1024, y + 3 * j + 3, 190, 1);
       }
+    } else if (id === 'playa') {
+      // Seafront paving with sand blown over the joints.
+      rect(g, '#a98f6d', 0, 0, 1024, 1024);
+      for (let y = 0; y < 1024; y += 256) {
+        for (let x = 0; x < 1024; x += 256) {
+          rect(g, (x + y) % 512 ? '#c9b28a' : '#c2a980', x, y, 253, 253);
+          rect(g, '#ffffff30', x, y, 253, 3);
+        }
+      }
+      for (const [x, y, s] of [[230, 250, 1.1], [760, 150, .8], [600, 560, 1.25], [180, 790, .9], [850, 830, 1]]) {
+        g.save();
+        g.translate(x, y);
+        g.scale(s, s);
+        path(g, '#dcc594', 'M-160 8Q-120-42-40-30Q30-66 92-26Q168-18 158 18Q96 50 28 34Q-60 62-160 8Z');
+        path(g, '#e6d3a6', 'M-96 0Q-50-30 6-14Q64-36 104-6Q60 18 6 12Q-50 30-96 0Z');
+        g.restore();
+      }
     } else {
       const station = id === 'estacion';
       rect(g, station ? '#526677' : '#ad8771', 0, 0, 1024, 1024);
@@ -91,6 +108,7 @@ const palette = {
   escuela: ['#f7efd4', '#267f82', '#c04d32'],
   pulperia: ['#ffcc86', '#247571', '#b64945'],
   estacion: ['#a1c7da', '#224f67', '#8598a3'],
+  playa: ['#fbe3bd', '#1f8f9c', '#d9a552'],
 };
 
 function hills(g) {
@@ -109,6 +127,61 @@ function hills(g) {
   g.strokeStyle = '#203c50';
   g.lineWidth = 4;
   g.stroke(new Path2D('M0 60Q1024 238 2048 60M0 86Q1024 255 2048 86'));
+}
+
+function sea(g) {
+  const sky = g.createLinearGradient(0, 0, 0, 300);
+  sky.addColorStop(0, '#4fb4e6');
+  sky.addColorStop(1, '#ffe9bd');
+  rect(g, sky, 0, 0, 2048, 300);
+  disc(g, '#fff3b0', 1330, 205, 70);
+  path(g, '#6aa3a8', 'M560 290Q640 214 720 246Q800 190 890 290Z');
+  path(g, '#3f8a78', 'M640 290Q700 240 760 262Q820 236 850 290Z');
+  rect(g, '#1f86b4', 0, 286, 2048, 124);
+  rect(g, '#35a9c4', 0, 326, 2048, 84);
+  rect(g, '#68cfd0', 0, 366, 2048, 44);
+  for (let i = 0; i < 44; i++) rect(g, '#ffffff88', i * 197 % 2048, 296 + i * 31 % 92, 34 + i * 13 % 60, 4);
+}
+
+function palm(g, x, y, s) {
+  g.save();
+  g.translate(x, y);
+  g.scale(s, s);
+  path(g, '#a8754a', 'M-15 0Q-2-120 24-236L44-230Q24-110 19 0Z', 4);
+  for (let i = 1; i < 8; i++) rect(g, '#6d4630', -11 + i * 4.4, -i * 28, 25, 4);
+  g.translate(34, -234);
+  for (const [turn, color] of [[-2.5, '#338458'], [-.65, '#338458'], [-1.95, '#4f9f55'], [-1.2, '#4f9f55'], [-3.1, '#75b957'], [0, '#75b957']]) {
+    g.save();
+    g.rotate(turn);
+    if (Math.cos(turn) < 0) g.scale(1, -1);
+    path(g, color, 'M0 0Q70-52 156 26Q120 16 108 30Q92 8 78 24Q62 2 48 16Q30-2 0 0Z', 4);
+    g.restore();
+  }
+  for (const dx of [-13, 9]) disc(g, '#6d4630', dx, 10, 13);
+  g.restore();
+}
+
+// A thatched hut with boards against it. It is mirrored on the far side: no lettering here.
+function hut(g) {
+  rect(g, '#f6c67d', 0, 330, 500, 694);
+  for (let x = 0; x < 500; x += 34) rect(g, '#9a613a55', x, 330, 5, 694);
+  rect(g, '#1c4056', 34, 430, 432, 300);
+  for (let i = 0; i < 7; i++) {
+    const x = 62 + i * 60;
+    rect(g, [red, yellow, '#94c29b', '#71baba'][i % 4], x, 640, 34, 78);
+    rect(g, [red, yellow, '#94c29b', '#71baba'][i % 4], x + 10, 618, 14, 26);
+    disc(g, i % 2 ? '#75b957' : '#e9973e', x + 17, 520, 23);
+  }
+  rect(g, '#ce905c', 34, 545, 432, 10);
+  rect(g, '#a8683c', 14, 722, 472, 26);
+  rect(g, paper, 14, 722, 472, 5);
+  for (const x of [10, 462]) rect(g, '#7d4c30', x, 330, 28, 694);
+  path(g, '#d9a552', 'M-20 256Q240 196 500 256L552 420L520 408L492 428L458 408L424 430L388 408L352 430L316 408L280 430L244 408L208 430L172 408L136 430L100 408L64 430L28 408L-20 428Z', 5);
+  for (let i = 0; i < 26; i++) rect(g, '#8f632c66', 8 + i * 19, 262 + i * 37 % 92, 4, 46);
+  for (const [x, body, stripe] of [[110, '#f2674a', paper], [214, paper, '#1f8f9c'], [318, yellow, red]]) {
+    path(g, body, `M${x} 1008Q${x - 46} 880 ${x} 742Q${x + 46} 880 ${x} 1008Z`, 5);
+    path(g, stripe, `M${x - 6} 985L${x - 6} 775L${x + 6} 775L${x + 6} 985Z`);
+  }
 }
 
 function zinc(g, x, y, w, color) {
@@ -146,6 +219,7 @@ function heliconia(g) {
 }
 
 function facade(g, id) {
+  if (id === 'playa') return hut(g);
   const [, base, roof] = palette[id];
   const shop = id === 'pulperia', school = id === 'escuela', house = id === 'barrio';
   rect(g, house ? '#fff9e6' : base, 0, 310, 500, 714);
@@ -196,6 +270,17 @@ function facade(g, id) {
 
 function crest(g, id) {
   g.translate(1024, 400);
+  if (id === 'playa') {
+    // A fishing boat between the palms.
+    path(g, paper, 'M-150-62H128L96-14H-112Z', 5);
+    path(g, red, 'M-143-50H120L112-38H-134Z');
+    rect(g, '#7d4c30', -24, -178, 8, 116);
+    path(g, yellow, 'M-12-174L76-78H-12Z', 4);
+    palm(g, -400, 8, 1.08);
+    palm(g, 330, 8, 1.2);
+    palm(g, 420, 8, .86);
+    return;
+  }
   if (id === 'barrio') {
     for (let i = -4; i <= 4; i++) {
       const x = i * 108;
@@ -257,6 +342,8 @@ function trim(g, id) {
     } else if (id === 'pulperia') {
       path(g, paper, 'M0 7Q-36 6-38-22Q-5-25 0 7M0 7Q36 6 38-22Q5-25 0 7');
       disc(g, yellow, 0, 14, 11);
+    } else if (id === 'playa') {
+      path(g, paper, 'M-46 8Q-30-26-6-14Q8-6-2 4Q-10-6-18 2Q-16 14 4 12Q30 8 46-16Q40 22 0 24Q-34 26-46 8Z');
     } else {
       for (const dx of [-46, 46]) disc(g, paper, dx, 0, 6);
       rect(g, paper, -29, -4, 58, 8);
@@ -270,7 +357,8 @@ export function yardWall(id) {
   const map = paint(2048, g => {
     g.canvas.height = 1024;
     const [wall, base] = palette[id];
-    hills(g);
+    if (id === 'playa') sea(g);
+    else hills(g);
     g.save();
     crest(g, id);
     g.restore();

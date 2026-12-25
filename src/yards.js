@@ -8,4 +8,5 @@ export const YARDS = {
   escuela: yard('Escuela', 0.12, 0.56, 0.012),
   pulperia: yard('Pulpería', 0.51, 0.19, 0.033),
   estacion: yard('Estación del tren', 0.9, 0.1, 0.06),
+  playa: yard('Playa', 0.3, 0.3, 0.045),
 };

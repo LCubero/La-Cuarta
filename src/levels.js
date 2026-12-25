@@ -54,6 +54,14 @@ export const LEVELS = [
   level('estacion-5', 'Último tren', 'Desde la línea, cambia de marca para cada moneda.', [point(-0.62, 0.75), point(0, 1.05), point(0.65, 0.95)], 12, point(0, 3), [crate(-0.3, 0.55), crate(0.3, 0.55)]),
   level('estacion-6', 'Vía cerrada', 'Sube la marca para salvar el cono.', [point(0, 1.1)], 6, null, [cone(0, 0.36)]),
   level('estacion-7', 'Cruce doble', 'Deja pasar el carrito antes de cada tiro.', [point(-0.3, 0.8), point(0.3, 0.95)], 7, null, [cart(0, 0.4)]),
+
+  level('playa-1', 'El malecón', 'La arena frena la moneda antes.', [point(0, 0.7)], 4),
+  level('playa-2', 'Marea baja', 'Desde la orilla, apunta hacia el otro lado.', [point(0.45, 0.95)], 7, point(-0.7, 3)),
+  level('playa-3', 'El castillo', 'Sube la marca para pasar los dos baldes.', [point(0, 1)], 5, null, [bucket(-0.17, 0.42), bucket(0.17, 0.42)]),
+  level('playa-4', 'Las boyas', 'Una moneda a cada lado de los conos.', [point(-0.6, 0.6), point(0.6, 0.9)], 8, null, [cone(-0.2, 0.55), cone(0.2, 0.55)]),
+  level('playa-5', 'La concha', 'Hay que tocarla: busca el rebote justo.', [point(0.3, 0.6)], 6, null, [], 'touch'),
+  level('playa-6', 'Bola de playa', 'La bola va y viene. Sube la marca y pasa por encima.', [point(-0.35, 0.8), point(0.35, 0.95)], 9, null, [ball(0, 0.36)]),
+  level('playa-7', 'Atardecer', 'Tres monedas y un carrito: espera el momento.', [point(-0.6, 0.85), point(0, 1.05), point(0.6, 0.85)], 11, null, [cart(0, 0.4)]),
 ];
 
 /** Stars still within reach if every coin left is won at once. */
