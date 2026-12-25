@@ -46,7 +46,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `active`. **Dependencias:** RH-W-0004.
 - **Completado:** publicado en `l4.ld9.dev` el 22 de diciembre de 2026, a pedido de Luis Diego, fuera de los buscadores. Segunda versión publicada y reversión probada el 23 de diciembre de 2026.
 - **Restante:** nada. Luis Diego confirmó el 24 de diciembre de 2026 que la versión publicada va bien en su celular; queda por decidir si se cierra.
-- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c` y `3e7151e`, y [estado actual](current-state.md).
+- **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c`, `3e7151e` y `9780228`, y [estado actual](current-state.md).
 - **Condición del siguiente avance:** funciona en el celular de Luis Diego y la reversión está probada.
 
 ### RH-W-0006: Arte y sonido
@@ -84,15 +84,15 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0010: Escenario nuevo
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, aporta novedad. **Estado:** `active`. **Dependencias:** RH-W-0008.
-- **Completado:** Luis Diego eligió la playa el 24 de diciembre de 2026. Hecha en local en la rama `feat/playa`: piso, pared, sonido, imagen y siete retos.
-- **Restante:** que Luis Diego la juegue y dé permiso para publicarla.
+- **Completado:** Luis Diego eligió la playa el 24 de diciembre de 2026. Publicada el mismo día: piso, pared, sonido, imagen y siete retos.
+- **Restante:** que Luis Diego la juegue y diga si la dificultad es justa.
 - **Evidencia:** `src/yards.js`, `src/levels.js`, `src/textures.js` y `src/sound.js`.
 - **Condición del siguiente avance:** Luis Diego la aprueba.
 
 ### RH-W-0011: Reto a un amigo
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, trae gente nueva sin servidor. **Estado:** `active`. **Dependencias:** RH-W-0008.
-- **Completado:** en local, enlace al mismo reto, comparación de tiros y reintentos. Los retos bloqueados no dan avance.
+- **Completado:** publicado el 24 de diciembre de 2026: enlace al mismo reto, comparación de tiros y reintentos. Los retos bloqueados no dan avance.
 - **Restante:** prueba de Luis Diego.
 - **Evidencia:** `src/friend.test.js` y pruebas locales de juego y guardado en Chromium, Firefox y WebKit.
 - **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.

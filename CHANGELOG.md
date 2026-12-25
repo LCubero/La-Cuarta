@@ -67,3 +67,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - En iPhone y iPad, el título de las tarjetas de Práctica y Duelo ya no empuja la primera tarjeta.
 - El círculo del piso que señala la moneda que se busca ahora es rojo y blanco y palpita, para que se note más.
 - En Práctica, al terminar el tiro, un toque, un clic o la barra espaciadora abren un menú: nueva moneda, repetir, más opciones o salir. También al terminar un duelo.
+- Sexta publicación en `l4.ld9.dev`, commit `9780228`.
