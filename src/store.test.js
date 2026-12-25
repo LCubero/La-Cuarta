@@ -2,7 +2,7 @@ import { test, expect } from 'vitest';
 import { load, save } from './store.js';
 
 const defaults = {
-  owned: [], trail: null, murals: {},
+  owned: [], trail: null, footprint: null, murals: {},
   coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
   mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0, touches: 0, duels: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
@@ -146,4 +146,26 @@ test('legacy mural migrates once and removal wins over the other tab', () => {
   save(b, storage);
   expect(load(storage).murals).toEqual({ olas: a.murals.olas });
   expect(JSON.parse(raw)).not.toHaveProperty('graffiti');
+});
+
+test('another tab keeps new rewards but does not union deleted mural slots', () => {
+  const spot = { x: 0, y: 1, size: 0.85 };
+  let raw = JSON.stringify({ owned: ['olas'], murals: { olas: spot, 'olas:2': spot, 'olas:3': spot } });
+  const storage = { getItem: () => raw, setItem: (_, value) => { raw = value; } };
+  const a = load(storage), b = load(storage);
+  a.awards.push('first');
+  a.owned.push('arena');
+  save(a, storage);
+  delete b.murals['olas:2'];
+  b.murals['olas:3'].x = 1;
+  save(b, storage);
+  expect(load(storage)).toMatchObject({ owned: ['arena', 'olas'], awards: ['first'] });
+  expect(load(storage).murals).toEqual({ olas: spot, 'olas:3': { ...spot, x: 1 } });
+});
+
+test('legacy chalk feet, only bought footprints override them', () => {
+  const read = data => load({ getItem: () => JSON.stringify(data) });
+  expect(read({ owned: ['olas'] }).footprint).toBeNull();
+  expect(read({ footprint: 'arena' }).footprint).toBeNull();
+  expect(read({ owned: ['arena'], footprint: 'arena' }).footprint).toBe('arena');
 });

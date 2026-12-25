@@ -1,3 +1,4 @@
+import { AWARDS } from './awards.js';
 import { test, expect } from 'vitest';
 import { balance, buy, SHOP } from './shop.js';
 import { LEVELS } from './levels.js';
@@ -27,13 +28,24 @@ test('spending below the unlock threshold keeps earned coins', () => {
   expect(unlocked(prefs)).toEqual(['cuarta', 'colibri', 'sol', 'luna']);
 });
 
-test('all eleven items fit the regular challenges', () => {
-  expect(new Set(SHOP.map(i => i.id)).size).toBe(11);
-  expect(SHOP.reduce((sum, i) => sum + i.price, 0)).toBeLessThanOrEqual(84);
+test('all items fit the challenge and award budget', () => {
+  expect(new Set(SHOP.map(i => i.id)).size).toBe(29);
+  expect(SHOP.reduce((sum, i) => sum + i.price, 0)).toBeLessThanOrEqual(LEVELS.length * 3 + AWARDS.length * 2);
 });
 
-test.each([['coin', 'luna'], ['trail', 'hielo']])('equips a purchased %s', (type, id) => {
+test.each([['coin', 'luna'], ['trail', 'hielo'], ['footprint', 'arena']])('equips a purchased %s', (type, id) => {
   const prefs = { progress };
   expect(buy(prefs, id)).toBe(true);
   expect(prefs[type]).toBe(id);
+});
+
+test('old and new awards pay once without changing challenge unlocks', () => {
+  expect(balance({ awards: ['first','quarter','quarter','unknown'] })).toBe(4);
+  const owned = ['luna','pez','rayo','gato','hielo','brasa','menta','olas','sierra','brote','alas'];
+  expect(balance({ owned, awards: ['first'] })).toBe(0);
+  const full = Object.fromEntries(LEVELS.map(l => [l.id, 3]));
+  const prefs = { progress: full, owned, awards: AWARDS.map(a => a.id) };
+  expect(balance(prefs)).toBe(105 + 2 * AWARDS.length - 83);
+  for (const item of SHOP) if (!owned.includes(item.id)) expect(buy(prefs, item.id)).toBe(true);
+  expect(prefs.owned).toEqual(expect.arrayContaining(owned));
 });

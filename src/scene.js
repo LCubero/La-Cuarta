@@ -22,13 +22,16 @@ const dotTexture = () =>
     g.stroke();
   });
 
+const designs = new Map();
 const murals = new Map();
 const square = new THREE.PlaneGeometry(1, 1);
 export function setGraffiti(placements, editing) {
   for (const mesh of murals.values()) mesh.visible = false;
   for (const [id, { x, y, size }] of Object.entries(placements || {})) {
     if (!murals.has(id)) {
-      const map = paint(256, g => decorate(g, id));
+      const [design] = id.split(':');
+      if (!designs.has(design)) designs.set(design, paint(256, g => decorate(g, design)));
+      const map = designs.get(design);
       const mesh = new THREE.Mesh(square,
         new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
       scene.add(mesh);

@@ -11,12 +11,12 @@ import { parseFriend, canSave } from './friend.js';
 import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
-import { initial, place as positionMural, sizes } from './murals.js';
+import { addCopy, canAdd, copies, place as positionMural, sizes } from './murals.js';
 import { ICONS } from './art.js';
 import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { wearFootprint, magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, handoff, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { canFill, filled, onFill, toggleFill } from './fullscreen.js';
@@ -244,6 +244,7 @@ function enter(choice) {
   state.mode = tutorial ? 'aim' : prefs.control;
   streak = endless ? startStreak() : null;
   recordToBeat = prefs.streak;
+  wearFootprint(prefs.footprint);
   setCoin(1, prefs.coin);
   setCoin(2, 'cuarta');
   setGraffiti(prefs.murals);
@@ -428,6 +429,7 @@ function record(owned, kind, captured, target = game.target) {
   if (captured && kind === 'touch') prefs.counts.touches++;
   if (rival && game.winner === 1) prefs.counts.duels++;
   const event = { kind, target, shot: table.shot, gap: table.shot.gap, from: setup.from, control: state.mode,
+    streak: prefs.streak, daily: prefs.daily,
     yard: options.yard, rival: rival?.id, stars: run?.stars, progress: prefs.progress, counts: prefs.counts };
   const fresh = [];
   function check(type) {
@@ -435,6 +437,7 @@ function record(owned, kind, captured, target = game.target) {
     prefs.awards.push(...ids);
     fresh.push(...ids);
   }
+  check('records');
   if (captured) check('throw');
   if (run?.won && !day) check('level');
   if (rival && game.winner === 1) check('duel');
@@ -594,11 +597,14 @@ function endCloseUp() {
 
 let editing;
 function editMural(item, finish) {
-  const { id, name } = item;
+  const { id: design, name } = item;
+  const keys = () => copies(prefs.murals, design);
+  let id = keys()[0] ?? addCopy(prefs.murals, design);
+  if (!id) return finish();
   const wall = $('wall');
   const lens = new THREE.OrthographicCamera();
   const frame = $('stencil');
-  let current = prefs.murals[id] ?? initial(id);
+  let current = prefs.murals[id];
   let grab;
   let scale;
   function update() {
@@ -613,6 +619,21 @@ function editMural(item, finish) {
     $('smaller').disabled = size === sizes[0];
     $('larger').disabled = size === sizes.at(-1);
     if (document.activeElement === document.body) wall.focus();
+  }
+  function selectCopy(key) {
+    grab = null;
+    id = key;
+    current = prefs.murals[id];
+    controls();
+    update();
+    commit();
+  }
+  function controls() {
+    const list = keys();
+    $('choose').textContent = 'Copia ' + (list.indexOf(id) + 1) + ' de ' + list.length + (list.length > 1 ? ' · Cambiar' : '');
+    $('choose').disabled = list.length < 2;
+    $('duplicate').disabled = !canAdd(prefs.murals, design);
+    $('duplicate').textContent = list.length === 5 ? 'Máx. 5 copias' : $('duplicate').disabled ? 'Pared llena (12)' : 'Añadir copia';
   }
   function layout() {
     scale = Math.min(wall.clientWidth / 4.3, wall.clientHeight / (MARK.maxY + 0.3));
@@ -635,7 +656,9 @@ function editMural(item, finish) {
   }
   function close(remove) {
     if (remove) {
+      grab = null;
       delete prefs.murals[id];
+      if (keys().length) return selectCopy(keys()[0]);
       save(prefs);
     } else if (grab) commit();
     observer.disconnect();
@@ -684,6 +707,12 @@ function editMural(item, finish) {
   };
   $('smaller').onclick = () => grow(-1);
   $('larger').onclick = () => grow(1);
+  $('choose').onclick = () => {
+    const list = keys();
+    selectCopy(list[(list.indexOf(id) + 1) % list.length]);
+  };
+  $('duplicate').onclick = () => selectCopy(addCopy(prefs.murals, design));
+  controls();
   $('remove').onclick = () => close(true);
   $('done').onclick = () => close(false);
   editing = {
@@ -694,6 +723,7 @@ function editMural(item, finish) {
         return close(false);
       }
       if (!grab) current = prefs.murals[id];
+      controls();
       update();
     },
   };
@@ -1128,6 +1158,7 @@ $('after').onclose = () => {
 /** Opens a page over the game, which stays in pause; its way out comes back to the menu. */
 function browse(id) {
   const back = () => {
+    wearFootprint(prefs.footprint);
     setCoin(1, prefs.coin);
     setGraffiti(prefs.murals);
     resize();
@@ -1185,6 +1216,7 @@ window.addEventListener('storage', () => {
   Object.assign(prefs, load(), { mode: prefs.mode }); // each tab keeps the game it is playing
   showSound();
   audio(prefs.sound && !paused && !document.hidden);
+  wearFootprint(prefs.footprint);
   setCoin(1, prefs.coin);
   if (editing) editing.sync();
   else setGraffiti(game && prefs.murals);

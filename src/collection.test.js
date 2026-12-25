@@ -20,3 +20,7 @@ test.each([['yard', 'carreta'], ['beto', 'cafe'], ['memo', 'marimba'], ['luz', '
 test('records and consecutive days', () => {
   expect(unlocked({ streak: 10, daily: { streak: 1, best: 3 } })).toEqual(['cuarta', 'tucan', 'volcan', 'tren']);
 });
+
+test('new dies only appear after purchase', () => {
+  expect(unlocked({ owned: ['estrella', 'ancla'] })).toEqual(['cuarta', 'estrella', 'ancla']);
+});

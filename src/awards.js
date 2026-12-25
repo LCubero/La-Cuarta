@@ -1,9 +1,27 @@
-import { LEVELS } from './levels.js';
+import { LEVELS, totalStars } from './levels.js';
 import { RIVALS } from './rival.js';
 import { YARDS } from './yards.js';
 import { bonuses } from './shot.js';
 
+const records = [
+  ['quarter', 'Alcancía', 'Gana 25 monedas.', 'wins', 25],
+  ['century', 'Centenario', 'Gana 100 monedas.', 'wins', 100],
+  ['bell', 'Campana', 'Consigue 5 toques.', 'touches', 5],
+  ['chime', 'Repique', 'Consigue 25 toques.', 'touches', 25],
+  ['concert', 'Concierto', 'Consigue 50 toques.', 'touches', 50],
+  ['trio', 'Triplete', 'Gana 3 duelos contra rivales del juego.', 'duels', 3],
+  ['champion', 'Campeonato', 'Gana 10 duelos contra rivales del juego.', 'duels', 10],
+  ['spark', 'Mecha', 'Gana 5 monedas en una racha.', 'streak', 5],
+  ['flame', 'Llama', 'Gana 10 monedas en una racha.', 'streak', 10],
+  ['blaze', 'Hoguera', 'Gana 15 monedas en una racha.', 'streak', 15],
+  ['today', 'Al día', 'Supera el reto del día.', 'days', 1],
+  ['habit', 'Constancia', 'Supera el reto del día 3 días seguidos.', 'days', 3],
+  ['sky', 'Cielo abierto', 'Consigue 45 estrellas en Retos.', 'stars', 45],
+  ['galaxy', 'Galaxia', 'Consigue 105 estrellas en Retos.', 'stars', 105],
+].map(([id, name, text, key, goal]) => ({ id, name, text, key, goal }));
+
 export const AWARDS = [
+  ...records,
   { id: 'first', name: '¡Ya salió!', text: 'Gana tu primera moneda.' },
   { id: 'touch', name: '¡Clin!', text: 'Toca la moneda rival.' },
   { id: 'far', name: 'Brazo largo', text: 'Gana desde 3 m o más.' },
@@ -21,6 +39,10 @@ export const AWARDS = [
 export function earned(owned, event) {
   const { type, kind, gap, from, control, counts, rival, progress = {} } = event;
   const ids = [];
+  if (type === 'records') {
+    const totals = { ...counts, streak: event.streak, days: event.daily?.best, stars: totalStars(progress) };
+    for (const { id, key, goal } of records) if (totals[key] >= goal) ids.push(id);
+  }
   if (type === 'throw' && (kind === 'cuarta' || kind === 'touch')) {
     ids.push('first');
     if (kind === 'touch') ids.push('touch');

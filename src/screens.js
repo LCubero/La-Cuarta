@@ -1,3 +1,4 @@
+import { copies, canAdd } from './murals.js';
 import { YARDS } from './yards.js';
 import { friendLink } from './friend.js';
 import { LEVELS, isOpen, totalStars } from './levels.js';
@@ -296,7 +297,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     function feature() {
       const mine = cards.filter(c => c.type === tabType);
       const { item } = mine.find(c => c.item.id === pending)
-        ?? mine.find(c => tabType === 'graffiti' ? prefs.murals[c.item.id] : prefs[tabType] === c.item.id)
+        ?? mine.find(c => tabType === 'graffiti' ? copies(prefs.murals, c.item.id).length : prefs[tabType] === c.item.id)
         ?? mine[0];
       showcase.replaceChildren();
       const art = add(showcase, 'div');
@@ -309,7 +310,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       }
       add(showcase, 'b', item.name);
       add(showcase, 'span', pending ? '¿La compras por ' + item.price + ' estrellas?'
-        : tabType === 'graffiti' ? prefs.murals[item.id] ? 'En tu pared' : prefs.owned.includes(item.id) ? 'Listo para colocar' : item.price + ' estrellas'
+        : tabType === 'graffiti' ? copies(prefs.murals, item.id).length ? 'En tu pared' : prefs.owned.includes(item.id) ? 'Listo para colocar' : item.price + ' estrellas'
         : prefs[tabType] === item.id ? 'En uso' : item.price + ' estrellas');
     }
     function refresh() {
@@ -317,7 +318,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       const available = balance(prefs);
       wallet.textContent = 'Estrellas para gastar: ' + available;
       for (const { card, item, type, action } of cards) {
-        const active = type === 'graffiti' ? !!prefs.murals[item.id] : prefs[type] === item.id;
+        const active = type === 'graffiti' ? !!copies(prefs.murals, item.id).length : prefs[type] === item.id;
         if (type === 'trail') card.querySelector('img').src = coinImage(prefs.coin);
         if (item.price) card.querySelector('small').textContent = prefs.owned.includes(item.id) ? 'Comprado' : item.price + ' estrellas';
         const missing = item.price - available;
@@ -332,10 +333,15 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           }
         } else card.disabled = !owned && missing > 0;
         if (owned) card.setAttribute('aria-pressed', active);
+        if (owned && type === 'graffiti' && !active && !canAdd(prefs.murals, item.id)) {
+          card.disabled = true;
+          action.textContent = 'Pared llena (12)';
+          continue;
+        }
         action.textContent = card.disabled
           ? missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas'
           : !owned ? pending === item.id ? 'Confirmar' : 'Comprar'
-          : type === 'graffiti' ? active ? 'Mover o quitar' : 'Colocar'
+          : type === 'graffiti' ? active ? 'Editar o copiar' : 'Colocar'
           : !active ? 'Usar' : type === 'coin' ? 'En uso' : 'En uso · Quitar';
       }
     }
@@ -365,7 +371,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       }
       status.textContent = item.name + ': ' + message + '. ' + wallet.textContent;
     }
-    for (const [type, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis']]) {
+    for (const [type, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis'], ['footprint', 'Huellas']]) {
       const group = add(box, 'div');
       group.className = 'designs';
       const tab = button(tabs, title, () => {
@@ -377,7 +383,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         }
         intro.textContent = {
           coin: 'La moneda que tiras. Los diseños no cambian el tiro.',
-          trail: 'El rastro que deja en el aire. Gana estrellas en Retos.',
+          trail: 'El rastro que deja en el aire. Gana estrellas en Retos y con logros.',
+          footprint: 'Elige las huellas que marcan desde dónde tiras.',
           graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.',
         }[type];
         refresh();
@@ -587,7 +594,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       ['Mejor racha', prefs.streak],
       ['Récord en Práctica', prefs.best],
       ['Días seguidos, mejor', prefs.daily.best],
-      ['Estrellas ganadas', totalStars(prefs.progress) + ' de ' + LEVELS.length * 3],
+      ['Estrellas de logros', prefs.awards.length * 2 + ' de ' + AWARDS.length * 2],
+      ['Estrellas de retos', totalStars(prefs.progress) + ' de ' + LEVELS.length * 3],
       ['Duelos ganados', duels],
     ]) {
       const box = add(table, 'div');
@@ -595,7 +603,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       add(box, 'dd', String(value));
     }
     add(box, 'small', 'Se guardan solo en este dispositivo. Los toques y los duelos se cuentan desde diciembre de 2026.');
-    add(box, 'h2', 'Logros');
+    add(box, 'h2', 'Logros · 2 estrellas por logro');
     const list = add(box, 'ul');
     for (const a of AWARDS) {
       const card = add(list, 'li');

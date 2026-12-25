@@ -42,3 +42,21 @@ test('clearing the brick touch challenge gives its trophy', () => {
 test('a human duel gives no rival trophy', () => {
   expect(earned([], { type: 'duel' })).toEqual([]);
 });
+
+test.each([
+  ['quarter','wins',25], ['century','wins',100],
+  ['bell','touches',5], ['chime','touches',25], ['concert','touches',50],
+  ['trio','duels',3], ['champion','duels',10],
+  ['spark','streak',5], ['flame','streak',10], ['blaze','streak',15],
+  ['today','days',1], ['habit','days',3], ['sky','stars',45], ['galaxy','stars',105],
+])('%s only at its record and only once', (id, key, goal) => {
+  const event = n => ({
+    type: 'records', counts: { [key]: n }, streak: key === 'streak' ? n : 0,
+    daily: { best: key === 'days' ? n : 0 },
+    progress: key === 'stars' ? Object.fromEntries(LEVELS.map((l,i) => [l.id, Math.max(0, Math.min(3, n - 3*i))])) : {},
+  });
+  expect(AWARDS.map(a => a.id)).toContain(id);
+  expect(earned([], event(goal - 1))).not.toContain(id);
+  expect(earned([], event(goal))).toContain(id);
+  expect(earned([id], event(goal))).not.toContain(id);
+});

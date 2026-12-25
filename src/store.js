@@ -32,6 +32,7 @@ function settings(value) {
   const records = {
     owned: owned.map(i => i.id),
     trail: selection('trail'),
+    footprint: selection('footprint'),
     murals: readMurals(value, owned),
     progress,
     awards: AWARDS.map(a => a.id).filter(id => awards.includes(id)),

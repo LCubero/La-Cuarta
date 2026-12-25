@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 import { drift, camera, mine, theirs, scene } from './scene.js';
 import { COIN, CUARTA, MARK } from './shot.js';
-import { paint, trailColors } from './textures.js';
+import { paint, decorate, trailColors } from './textures.js';
 
 // A soft ribbon behind the coin: as wide as the coin where it starts, thin and clear where it ends.
 const TRAIL = { life: 0.26, points: 40, alpha: 0.7 };
@@ -131,6 +131,13 @@ function showArrows(ways, open, calm) {
     way.material.opacity = calm ? 1 : 0.86 + 0.14 * Math.sin(beat * 4);
   });
 }
+const prints = new Map([[null, feet.children[0].material.map]]);
+for (const id of ['arena', 'sandalias']) prints.set(id, paint(512, g => decorate(g, id)));
+
+export function wearFootprint(id) {
+  feet.children[0].material.map = prints.get(id);
+}
+
 const ways = arrows(feet, 0.36, 0.27);
 const wall = new THREE.Group();
 wall.rotation.x = Math.PI / 2; // the same arrows, standing on the wall

@@ -494,6 +494,8 @@ function paintBlock(g, kind) {
 
 // Dies on a 100-unit grid. Cutouts stay recessed in both metals.
 const dies = {
+  estrella: 'M50 16L59 39L84 40L65 56L71 81L50 67L29 81L35 56L16 40L41 39ZM50 35L44 49L50 60L56 49Z',
+  ancla: 'M46 37A11 11 0 1 1 54 37V42H67V49H54V73Q66 70 70 60L64 58L81 50L79 68L75 65Q68 79 50 85Q32 79 25 65L21 68L19 50L36 58L30 60Q34 70 46 73V49H33V42H46ZM50 21a5 5 0 1 0 .1 0',
   luna: 'M48 13A37 37 0 1 0 86 69A38 38 0 0 1 48 13 M66 25L70 37L82 41L70 45L66 57L62 45L50 41L62 37Z',
   pez: 'M12 50Q31 26 58 36L73 17L68 40L87 31L81 50L87 69L66 58Q39 78 12 50 M28 46a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M42 42Q60 51 42 59Q49 51 42 42',
   rayo: 'M51 12H74L53 42H78L30 88L44 55H23Z',
@@ -510,12 +512,76 @@ const dies = {
   sol: 'M50 17a33 33 0 1 0 .01 0M38 49Q42 40 46 49Z M54 49Q58 40 62 49Z M39 54Q50 60 61 54Q50 69 39 54',
 };
 
-export const trailColors = { hielo: '#79ddff', brasa: '#ff8149', menta: '#70ffb5' };
+export const trailColors = { hielo: '#79ddff', brasa: '#ff8149', menta: '#70ffb5', violeta: '#bd91ff', rosa: '#ff599e' };
 
 // The editor, cards and wall share a 100-unit drawing.
 const murals = {
+  sandia: [
+    ['#279963', 'M6 41L89 18C109 83 26 119 6 41Z'],
+    [paper, 'M6 41L89 18C98 73 33 99 6 41Z'],
+    [red, 'M6 41L89 18C89 63 40 84 6 41Z'],
+    [ink, 'M31 43q8 0 4 8q-7 1-4-8M53 48q8 5 1 9q-6-2-1-9M73 33q6 7-2 8q-5-3 2-8'],
+  ],
+  corazon: [
+    [red, 'M50 88C-37 32 33-10 50 31C71-11 133 32 50 88Z'],
+    [paper, 'M18 40Q18 20 35 25L32 31Q25 30 24 41Z'],
+    [yellow, 'M78 4L82 17L95 21L82 25L78 38L74 25L61 21L74 17Z'],
+  ],
+  chispa: [
+    [red, 'M40 12H84L58 41H85L24 94L38 58H16Z'],
+    [yellow, 'M34 7H77L49 37H76L23 85L33 53H10Z'],
+    [paper, 'M79 63L83 73L94 77L83 80L79 91L75 80L64 77L75 73Z'],
+  ],
+  balon: [
+    [paper, 'M50 8a42 42 0 1 0 .1 0'],
+    [ink, 'M39 10H61L56 20H44ZM50 32L68 45L61 65H39L32 45ZM9 43L20 48L17 62L10 66ZM91 43L80 48L83 62L90 66ZM21 80L35 78L42 91ZM79 80L65 78L58 91Z'],
+    [ink, 'M50 32V20M32 45L19 52M68 45L81 52M39 65L33 80M61 65L67 80'],
+  ],
+  minino: [
+    ['#ffa337', 'M13 54L14 12L38 29Q50 25 62 29L86 12L87 54C97 99 3 99 13 54Z'],
+    [paper, 'M50 64C21 47 19 86 50 82C81 86 79 47 50 64Z'],
+    [ink, 'M27 53Q32 38 39 53Q32 49 27 53M61 53Q68 38 73 53Q68 49 61 53M45 61H55L50 67ZM24 64L5 59M24 70L6 75M76 64L95 59M76 70L94 75'],
+    [red, 'M43 70Q50 74 57 70Q50 84 43 70Z'],
+  ],
+  guitarra: [
+    ['#ee8137', 'M64 54Q67 68 52 70C51 110-13 63 26 51Q30 29 47 37L71 13L86 28Z'],
+    [yellow, 'M50 45L67 23L65 17L80 6L94 20L83 35L77 33L55 50Z'],
+    [ink, 'M45 45a10 10 0 1 0 .1 0M22 64L35 77L39 73L26 60Z'],
+    [paper, 'M32 69L75 26M29 66L72 23M75 17L81 23'],
+    [red, 'M12 19L35 11V28a6 5 0 1 1-4-5V17L16 22V35a6 5 0 1 1-4-5Z'],
+  ],
+  taza: [
+    [red, 'M64 45C109 27 99 77 62 72V65Q93 57 79 50L64 56Z'],
+    [yellow, 'M9 81Q48 76 87 81L73 89H23Z'],
+    [paper, 'M12 41Q13 82 43 82Q73 82 74 41Z'],
+    ['#85432a', 'M12 41a31 8 0 1 0 62 0a31 8 0 1 0-62 0'],
+    [red, 'M43 74Q21 58 36 56Q41 56 43 61Q46 53 53 57Q60 62 43 74Z'],
+    [paper, 'M33 30C14 20 37 15 29 6C50 16 25 21 33 30M52 29C38 22 59 18 51 9C70 19 47 21 52 29'],
+  ],
+  pico: [
+    [ink, 'M15 88Q28 70 22 46C17 10 58 3 65 30L57 51Q60 84 15 88Z'],
+    [paper, 'M36 43Q33 19 57 24L58 45Q55 79 36 63Z'],
+    [yellow, 'M54 20Q99 18 92 64Q85 46 53 46Z'],
+    [red, 'M76 24Q97 31 92 64Q89 55 77 51Q85 41 76 24Z'],
+    [ink, 'M45 30a4 4 0 1 0 .1 0'],
+    ['#29babb', 'M12 74Q10 49 33 51Q36 67 12 74Z'],
+  ],
+  helado: [
+    ['#ffc352', 'M24 44H76L50 94ZM33 55L58 77M66 55L42 77'],
+    ['#ff83a2', 'M20 41C20 2 80 2 80 41Q91 56 71 51Q65 63 55 52Q45 46 45 59Q39 72 33 54Q10 58 20 41Z'],
+    [red, 'M51 9a8 8 0 1 0 .1 0M55 11Q58 5 65 5'],
+    [paper, 'M29 35L37 28M48 40L55 32M62 28L69 35'],
+  ],
+  hongo: [
+    [paper, 'M37 44Q10 90 50 90Q90 90 63 44Z'],
+    [red, 'M8 47C16-4 84-4 92 47Q95 63 50 56Q5 63 8 47Z'],
+    [paper, 'M50 19a11 11 0 1 0 .1 0M23 35a7 7 0 1 0 .1 0M77 35a7 7 0 1 0 .1 0'],
+    [ink, 'M40 65V71M60 65V71M44 75Q50 82 56 75Z'],
+  ],
   olas: [
-    [red, 'M10 52C20 4 95 14 68 47Q50 59 46 40Q29 39 22 58Z'],
+    [yellow, 'M74 12a14 14 0 1 0 .1 0'],
+    ['#36bdec', 'M9 63C20-5 94 12 62 45Q45 34 51 58Z'],
+    [paper, 'M23 32Q38 6 54 18Q74 12 71 28Q82 45 58 43Q51 37 60 31Q48 24 38 35Z'],
     ['#22aaa6', 'M8 59Q25 38 47 55T92 49V65Q70 86 47 69T8 74Z'],
     ['#2464ae', 'M9 75Q25 54 47 71T92 65V76Q70 97 47 80T9 85Z'],
   ],
@@ -524,40 +590,83 @@ const murals = {
     ['#499b6b', 'M6 78L37 20L73 78Z'],
     [paper, 'M24 44L37 20L52 45L39 39L35 48L32 39Z'],
     ['#146761', 'M33 79L66 38L95 79Z'],
+    [paper, 'M53 54L66 38L79 56L66 51L61 57Z'],
     ['#93c958', 'M8 79Q47 63 93 79L84 86H16Z'],
   ],
   brote: [
     ['#16785b', 'M45 82V55Q7 56 11 19Q50 17 52 51Q52 13 90 12Q91 49 55 53V82Z'],
     ['#a6d956', 'M55 51Q53 14 90 12Z'],
-    [red, 'M27 72a12 12 0 1 0 .1 0M68 63a12 12 0 1 0 .1 0'],
+    ['#a6d956', 'M11 19L45 52Q10 52 11 19Z'],
+    ['#e67239', 'M28 64H72L66 90Q50 94 34 90Z'],
+    [yellow, 'M24 60H76V69H24ZM44 78Q45 73 50 77Q55 73 56 78Q56 81 50 85Q44 81 44 78Z'],
   ],
   alas: [
     [red, 'M50 56C-6-28-4 67 38 58C0 76 48 98 50 56C52 98 100 76 62 58C104 67 106-28 50 56Z'],
     [yellow, 'M17 31Q38 36 39 51Q20 53 17 31M83 31Q62 36 61 51Q80 53 83 31'],
+    [paper, 'M32 62a6 6 0 1 0 .1 0M68 62a6 6 0 1 0 .1 0'],
+    [ink, 'M50 46Q49 23 37 19M50 46Q51 23 63 19'],
     [ink, 'M50 34Q60 48 50 74Q40 48 50 34'],
   ],
 };
+
+// Lettering in the game's own font: each line with its size, baseline and color.
+const words = {
+  puravida: [['¡PURA', 46, 47, '#ffce38'], ['VIDA!', 50, 90, '#29babb']],
+  tuanis: [['¡TUANIS!', 37, 63, '#ff83a2']],
+};
+
+function letter(g, lines) {
+  g.translate(50, 50);
+  g.rotate(-0.1);
+  g.translate(-50, -50);
+  g.textAlign = 'center';
+  for (const [text, size, y, color] of lines) {
+    g.font = `700 ${size}px B, sans-serif`;
+    g.strokeStyle = g.fillStyle = ink;
+    g.lineWidth = 7;
+    g.strokeText(text, 51.5, y + 2.5, 94);
+    g.strokeText(text, 50, y, 94);
+    g.fillStyle = color;
+    g.fillText(text, 50, y, 94);
+  }
+  if (lines.length === 1) path(g, yellow, 'M14 73Q50 64 87 72Q52 71 18 80Z', 2.5);
+}
 
 export function decorate(g, id) {
   g.save();
   g.scale(g.canvas.width / 100, g.canvas.height / 100);
   g.lineJoin = 'round';
-  if (Object.hasOwn(murals, id)) {
+  if (id === 'arena' || id === 'sandalias') {
+    for (const side of [-1, 1]) {
+      g.save();
+      g.translate(50 + side * 24, 50);
+      g.scale(side, 1);
+      g.rotate(0.13);
+      if (id === 'arena') {
+        path(g, '#ffcd89', 'M-10 8C-10-2-22-17-6-19C13-22 14-9 10 5C9 14 16 27 1 28Q-12 28-10 8Z', 2);
+        for (let i = 0; i < 5; i++) {
+          const x = -11 + i * 6.8, y = -27 + i * i * .6;
+          disc(g, ink, x, y, 4.6 - i * .45);
+          disc(g, '#ffcd89', x, y, 3.4 - i * .45);
+        }
+      } else {
+        path(g, '#21b7ad', 'M-12 6C-12-7-22-29-1-30C18-31 15-10 13 7Q16 29 1 29Q-15 29-12 6Z', 2);
+        path(g, yellow, 'M-13 3L-3-21L13-4L12 4L-2-12L-12 11Z', 2);
+      }
+      g.restore();
+    }
+  } else if (Object.hasOwn(words, id)) letter(g, words[id]);
+  else if (Object.hasOwn(murals, id)) {
     for (const [color, shape] of murals[id]) path(g, color, shape, 2.5);
   } else {
-    const at = t => [10 + t * 74, 76 - t * t * 50];
-    g.strokeStyle = trailColors[id];
-    for (let i = 0; i < 40; i++) {
-      g.globalAlpha = i / 40;
-      g.lineWidth = 2 + i * .35;
-      g.beginPath();
-      g.moveTo(...at(i / 40));
-      g.lineTo(...at((i + 1.1) / 40));
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-    disc(g, ink, ...at(1), 10);
-    disc(g, '#ed853a', ...at(1), 7.5);
+    disc(g, ink, 50, 50, 48);
+    const fade = g.createLinearGradient(10, 76, 80, 26);
+    fade.addColorStop(0, trailColors[id] + '00');
+    fade.addColorStop(1, trailColors[id]);
+    path(g, fade, 'M10 76Q43 72 73 21L87 31Q55 77 10 76Z');
+    path(g, fade, 'M25 71Q56 59 78 24L81 27Q54 62 25 71Z');
+    disc(g, paper, 80, 26, 10);
+    disc(g, '#ed853a', 80, 26, 7.5);
   }
   g.restore();
 }
