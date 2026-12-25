@@ -1,4 +1,5 @@
 import { YARDS } from './yards.js';
+import { friendLink } from './friend.js';
 import { LEVELS, isOpen, totalStars } from './levels.js';
 import { RIVALS } from './rival.js';
 import { AWARDS } from './awards.js';
@@ -445,7 +446,16 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     feature();
     button(box, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
   }
-  const level = l => launch({ yard: l.yard, level: l });
+  const level = (l, friend) => launch({ yard: l.yard, level: l, friend });
+  const shots = n => n === 1 ? '1 tiro' : n + ' tiros';
+  function invite(friend) {
+    page('Un amigo te reta');
+    choices.className = 'result';
+    image(choices, YARD_IMAGES[friend.level.yard], YARDS[friend.level.yard].name).className = 'view';
+    add(choices, 'h2', friend.level.name);
+    add(choices, 'p', 'Lo superó en ' + shots(friend.used) + '. ¿Puedes con menos?');
+    button(choices, 'Aceptar el reto', () => level(friend.level, friend)).className = 'primary';
+  }
   function levels() {
     page('Retos', true);
     const next = LEVELS.find(l => open(l) && !prefs.progress[l.id]);
@@ -479,10 +489,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     (choices.querySelector('#continue') ?? $('back')).focus();
   }
   /** Only a text and the address of the game: nothing about the player leaves the device by itself. */
-  function share(text) {
+  const address = location.origin + location.pathname;
+  function share(text, url = address, label = 'Compartir') {
     if (!navigator.share && !navigator.clipboard) return; // neither exists without https
-    const url = location.origin + location.pathname;
-    const el = button(choices, 'Compartir', async () => {
+    const el = button(choices, label, async () => {
       try {
         if (navigator.share) await navigator.share({ text, url });
         else {
@@ -516,7 +526,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     add(choices, 'p', 'Rebota en la pared y toca la moneda o queda a 20 cm o menos. Para afinar, toca la pared antes de jalar.');
     button(choices, 'Jugar los retos', () => level(upcoming() ?? LEVELS[0])).className = 'primary';
   }
-  function result(run, date) {
+  function result(run, date, friend, saves) {
     page(run.won ? '¡Lo lograste!' : '¡Otro intento!', false, run.won ? 'won' : 'lost');
     choices.className = 'result';
     if (run.stars === 3) confetti();
@@ -530,9 +540,17 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const note = add(choices, 'p', run.won ? run.used === 1 ? '¡De un solo tiro!' : `Con ${run.used} tiros` : run.level.hint);
     if (!run.won) note.className = 'advice';
     if (date) add(choices, 'p', shortDay(date) + ' · ' + days(prefs.daily, date) + ' · Mejor: ' + stars(prefs.daily.last === date ? prefs.daily.stars : 0));
-    const next = !date && LEVELS[LEVELS.indexOf(run.level) + 1];
+    if (friend) {
+      const verdict = !run.won ? 'Vuelve a intentarlo' : run.used < friend.used ? '¡Le ganaste!' :
+        run.used === friend.used ? '¡Empate!' : 'Necesitaste más tiros';
+      add(choices, 'p', verdict + ' · Tu amigo: ' + shots(friend.used));
+      if (!saves && run.won) add(choices, 'p', 'No se guardó: el reto sigue bloqueado en tu mapa.');
+    }
+    const next = saves && !date && LEVELS[LEVELS.indexOf(run.level) + 1];
     if (run.won && next) button(choices, 'Siguiente', () => level(next));
-    button(choices, date && date !== today() ? 'Reto de hoy' : 'Repetir', date ? daily : () => level(run.level));
+    button(choices, date && date !== today() ? 'Reto de hoy' : 'Repetir', date ? daily : () => level(run.level, friend));
+    if (!date && run.won) share(`Superé «${run.level.name}» en ${shots(run.used)} en La Cuarta. ¿Me ganas?`,
+      friendLink(address, run.level, run.used), 'Retar a un amigo');
     if (date && run.won) share(`La Cuarta, reto del ${shortDay(date)}: ${stars(run.stars)}. ¿Lo logras?`);
     button(choices, 'Retos', levels);
     const main = choices.querySelector('button');
@@ -587,5 +605,5 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       add(card, 'strong', own ? '★ Conseguido' : 'Pendiente');
     }
   }
-  return { collection, index, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
+  return { collection, index, invite, result, streakEnd, learned, syncCollection: () => refreshCollection?.() };
 }

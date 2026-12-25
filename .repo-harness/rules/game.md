@@ -32,7 +32,7 @@ Load when: changing physics, rendering, interface, controls, art, audio, or save
 
 - Before designing, research similar games and interfaces (web, GitHub, images) for ideas.
 - Keep it friendly, ordered, aligned, and readable: consistent margins and spacing, nothing overlapping or touching, no layout jumps.
-- One visual language: what can be moved has yellow arrows; what cannot is grey or has none. Yellow arrows mean nothing else: the coin to reach has a dark circle with a pale edge on the floor.
+- One visual language: what can be moved has yellow arrows; what cannot is grey or has none. Yellow arrows mean nothing else: the coin to reach has one red and white circle on the floor, and no other mark.
 - Every number on screen carries its name, and every button says where it leads.
 - Any wait (rival, flight, result) ends with a tap, a click, or space. Skipping never changes the outcome.
 - Heavy first-time work happens while loading, never during a throw. Check it with a throttled CPU.

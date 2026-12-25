@@ -142,19 +142,23 @@ scene.add(feet);
 
 /** Lights the floor around the coin to reach, which is only a few pixels wide from afar. The caller sets position. */
 export const pointer = new THREE.Group();
-const glow = chalk(2 * (CUARTA + COIN.radius), (g) => {
-  // Dark enough for a pale coin a few pixels wide to stand out on any floor.
-  g.fillStyle = '#0d4456b0';
+const target = chalk(2 * (CUARTA + COIN.radius), (g) => {
+  // One red and white ring as wide as a cuarta. Its dark middle lets a pale coin stand out on any floor.
+  for (const [color, r] of [['#fffdf3', 256], ['#e5322b', 236], ['#fffdf3', 186]]) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(256, 256, r, 0, 2 * Math.PI);
+    g.fill();
+  }
+  g.globalCompositeOperation = 'destination-out';
   g.beginPath();
-  g.arc(256, 256, 256, 0, 2 * Math.PI);
+  g.arc(256, 256, 166, 0, 2 * Math.PI);
+  g.fill();
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#0d4456b0';
   g.fill();
 });
-// A ring that closes in on the coin, again and again.
-const ripple = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 48),
-  new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, depthWrite: false }));
-ripple.rotation.x = -Math.PI / 2;
-ripple.position.y = 0.001;
-pointer.add(glow, ripple);
+pointer.add(target);
 scene.add(pointer);
 
 // Invert the asymmetric projection at a chosen camera-space depth.
@@ -378,10 +382,8 @@ export function updateEffects(dt, calm) {
   if (!calm) drift(dt);
   stars(dt, calm);
   beat += dt;
-  const turn = calm ? 0 : (beat * 0.7) % 1;
-  ripple.visible = !calm;
-  ripple.scale.setScalar((CUARTA + COIN.radius) * (1 - 0.85 * turn));
-  ripple.material.opacity = 0.9 * Math.sin(Math.PI * turn);
+  // It throbs, and at its widest it is exactly a cuarta.
+  target.scale.setScalar(calm ? 1 : 0.89 + 0.11 * Math.sin(beat * 5));
   if (tag.visible) {
     reveal = calm ? 1 : Math.min(1, reveal + dt * 7);
     hand.material.opacity = tail.material.opacity = tag.material.opacity = reveal;

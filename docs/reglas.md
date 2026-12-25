@@ -44,6 +44,12 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 - **Personalizar:** desde Inicio o Pausa puedes cambiar de moneda y estela, y colocar varios grafitis en la pared de todos los patios. Arrastra o usa las flechas; ajusta el tamaño con + y −. Diez monedas ficticias se ganan jugando. En la tienda puedes gastar estrellas de Retos en cuatro monedas más, tres estelas y cuatro grafitis. La tienda y las estrellas son reglas de la casa. Gastar estrellas no resta las ganadas ni quita monedas desbloqueadas. Nada se vende por dinero ni cambia el tiro.
 - **Después:** proximidad para tres o más jugadores, y la raya si se confirma su regla.
 
+### Reto a un amigo
+
+Al superar un reto del mapa, puedes compartir un enlace con el reto y la cantidad de tiros que usaste, sin nombres. Gana quien lo supera en menos tiros. Si usas la misma cantidad, empatan. Puedes repetirlo sin perder la marca de tu amigo.
+
+Si el reto estaba bloqueado al empezar, puedes jugarlo, pero no se guardan estrellas, logros ni avance. Si ya estaba abierto, cuenta como cualquier intento del mapa.
+
 ## Pendiente
 
 - Años en que se jugaba, para definir el patio y las monedas.

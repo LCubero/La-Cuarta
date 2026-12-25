@@ -62,3 +62,8 @@ Este archivo registra los cambios completados en orden cronológico.
 - Patio, obstáculos, monedas y grafitis redibujados con ese mismo estilo. La física, las reglas y el progreso no cambian.
 - Tras un tiro cercano, una mano muestra cuánto es una cuarta y cuánto faltó. En duelos de dos personas se avisa a quién le toca.
 - Quinta publicación en `l4.ld9.dev`, commit `3e7151e`.
+- Al superar un reto del mapa puedes retar a un amigo por enlace para que intente ganarte en menos tiros.
+- Lugar nuevo: la playa, con malecón, rancho, tablas, palmeras, sonido de olas y un piso con arena que frena la moneda. Trae siete retos, 35 en total, y también se elige en Práctica. Reto del día y Racha siguen en los cuatro lugares anteriores.
+- En iPhone y iPad, el título de las tarjetas de Práctica y Duelo ya no empuja la primera tarjeta.
+- El círculo del piso que señala la moneda que se busca ahora es rojo y blanco y palpita, para que se note más.
+- En Práctica, al terminar el tiro, un toque, un clic o la barra espaciadora abren un menú: nueva moneda, repetir, más opciones o salir. También al terminar un duelo.

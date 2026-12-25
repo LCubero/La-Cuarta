@@ -45,7 +45,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 - **Origen:** plan aprobado por Luis Diego. **Prioridad:** P1, detecta problemas en celulares reales. **Estado:** `active`. **Dependencias:** RH-W-0004.
 - **Completado:** publicado en `l4.ld9.dev` el 22 de diciembre de 2026, a pedido de Luis Diego, fuera de los buscadores. Segunda versión publicada y reversión probada el 23 de diciembre de 2026.
-- **Restante:** que Luis Diego confirme la versión publicada en su celular.
+- **Restante:** nada. Luis Diego confirmó el 24 de diciembre de 2026 que la versión publicada va bien en su celular; queda por decidir si se cierra.
 - **Evidencia:** commits `0b00409`, `c7e84b5`, `8f6323c`, `b05414c` y `3e7151e`, y [estado actual](current-state.md).
 - **Condición del siguiente avance:** funciona en el celular de Luis Diego y la reversión está probada.
 
@@ -83,19 +83,19 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 ### RH-W-0010: Escenario nuevo
 
-- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, aporta novedad. **Estado:** `ready`. **Dependencias:** RH-W-0008.
-- **Completado:** nada todavía.
-- **Restante:** un lugar nuevo con piso, pared, sonido, imagen y retos propios.
-- **Evidencia:** los cuatro lugares de `src/yards.js` como modelo.
-- **Condición del siguiente avance:** Luis Diego elige el lugar.
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, aporta novedad. **Estado:** `active`. **Dependencias:** RH-W-0008.
+- **Completado:** Luis Diego eligió la playa el 24 de diciembre de 2026. Hecha en local en la rama `feat/playa`: piso, pared, sonido, imagen y siete retos.
+- **Restante:** que Luis Diego la juegue y dé permiso para publicarla.
+- **Evidencia:** `src/yards.js`, `src/levels.js`, `src/textures.js` y `src/sound.js`.
+- **Condición del siguiente avance:** Luis Diego la aprueba.
 
 ### RH-W-0011: Reto a un amigo
 
-- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, trae gente nueva sin servidor. **Estado:** `proposed`. **Dependencias:** RH-W-0008.
-- **Completado:** nada todavía.
-- **Restante:** un enlace que abre el mismo reto y muestra el resultado a superar.
-- **Evidencia:** ninguna todavía.
-- **Condición del siguiente avance:** se define qué lleva el enlace.
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, trae gente nueva sin servidor. **Estado:** `active`. **Dependencias:** RH-W-0008.
+- **Completado:** en local, enlace al mismo reto, comparación de tiros y reintentos. Los retos bloqueados no dan avance.
+- **Restante:** prueba de Luis Diego.
+- **Evidencia:** `src/friend.test.js` y pruebas locales de juego y guardado en Chromium, Firefox y WebKit.
+- **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.
 
 ### RH-W-0012: Ranking entre personas
 

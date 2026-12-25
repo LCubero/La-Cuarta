@@ -12,6 +12,8 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0010, avance, solo en local: la playa, elegida por Luis Diego el 24 de diciembre de 2026, en la rama `feat/playa`, sin publicar. Siete retos, 35 en total. En 150 tiros simulados ninguna moneda quedó de canto ni atravesó el piso. Nadie ha oído las olas todavía.
+- RH-W-0005, avance: Luis Diego dijo el 24 de diciembre de 2026 que la versión publicada va bien en su celular.
 - RH-W-0005, RH-W-0008 y RH-W-0009, avance: quinta publicación el 24 de diciembre de 2026 a las 14:07 (Costa Rica), commit `3e7151e`, con permiso de Luis Diego. Los archivos publicados son idénticos a los probados.
 - RH-W-0009, avance, publicado: interfaz y patio nuevos con estilo de juego tico, elegidos por Luis Diego el 24 de diciembre de 2026. Comprobado en los tres motores y ocho tamaños; falta un celular real y su opinión.
 - RH-W-0008, avance, publicado: el aro de estabilidad ya no queda bajo el dedo; obstáculos nuevos (balde, cono, bola y carrito, estos dos en movimiento) y ocho retos más, 28 en total; «Personalizar», desde Inicio y desde Pausa, con estrellas para gastar en monedas, estelas y grafitis que se colocan donde uno quiera; y estadísticas en «Tu progreso». Pasan 182 pruebas. Falta que Luis Diego lo juegue.
@@ -36,7 +38,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:pending-work -->
 
-- RH-W-0002 a RH-W-0009 están activos. RH-W-0010 (escenario nuevo) está listo para empezar. RH-W-0011 (reto a un amigo) está propuesto y RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
+- RH-W-0002 a RH-W-0011 están activos. RH-W-0010 (la playa) y RH-W-0011 (reto a un amigo) están listos en local y esperan la prueba de Luis Diego. RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: aceptar el estilo, años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
 - De la quinta publicación faltan por probar: celular y iPad reales, texto al 200 %, lector de pantalla y 60 fps. En iPhone y iPad la pantalla completa solo se simuló.
@@ -48,9 +50,9 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en `main` y publicadas en <https://l4.ld9.dev/>. Al retomar:
 
-1. Pedirle su opinión de la interfaz nueva, que todavía no ha dado, y cómo va en su celular y su iPad. Aplicar en un solo lote lo que diga.
-2. Preguntarle si acepta el estilo visual (cierra RH-W-0002) y si la versión publicada va bien en su celular (cierra RH-W-0005).
+1. Mostrarle la playa en local, aplicar en un solo lote lo que diga y pedir permiso para publicarla.
+2. Preguntarle si acepta el estilo visual (cierra RH-W-0002).
 3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación.
-4. Después: escenario nuevo (RH-W-0010) y reto a un amigo (RH-W-0011).
+4. Probar el enlace a un amigo y la comparación de tiros (RH-W-0011).
 
 Cada publicación nueva necesita su permiso.

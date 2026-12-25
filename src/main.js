@@ -7,6 +7,7 @@ import { finishDaily } from './daily.js';
 import { unlocked } from './collection.js';
 import { screens, face, fillFace, soundFace, greet, stats, flyCoin, announce, hintAt } from './screens.js';
 import { YARDS } from './yards.js';
+import { parseFriend, canSave } from './friend.js';
 import { LEVELS, startLevel, playLevel, reachable } from './levels.js';
 import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
@@ -216,9 +217,21 @@ function changeYard(next) {
   ambience(next.yard);
 }
 
-function enter({ yard, level, duel, rival: id, goal: points, tutorial, streak: endless }) {
+function invitation() {
+  if (!browsing() || editing || document.querySelector('dialog[open]')) return;
+  const friend = parseFriend(location.hash);
+  if (!friend) return;
+  ui.invite(friend);
+  history.replaceState(history.state, '', location.pathname + location.search);
+}
+
+let opponent = null;
+let saves = true;
+function enter({ yard, level, friend = null, duel, rival: id, goal: points, tutorial, streak: endless }) {
   tip = '';
   view = { zoom: 1, x: 0, y: 0, pan: 0 };
+  opponent = friend;
+  saves = canSave(friend, prefs.progress);
   goal = points;
   day = level?.id.startsWith('dia-') ? level.id.slice(4) : null;
   lesson = Boolean(tutorial);
@@ -327,6 +340,7 @@ function updateResult() {
   }
   obstacleClock += s.time;
   state.phase = 'done';
+  landed = performance.now();
   if (table.rival && s.stopped && s.wall && !s.invalid && !s.left) {
     measure(table.coin.now.p, table.rival.now.p, s.gap, s.touch);
     // The spread hand spans 100 SVG units, one cuarta: it is only shown for what fits on the drawing.
@@ -365,8 +379,9 @@ function updateResult() {
     say(kind === 'cuarta' && !captured ? '¡Cerca! Necesitas tocarla.' : RESULTS[kind](s));
     if (captured && prefs.sound) sound(kind === 'touch' ? 'touchWin' : 'win');
     if (day && run.won) prefs.daily = finishDaily(prefs.daily, day, run.stars);
-    else if (run.won) prefs.progress[run.level.id] = Math.max(run.stars, prefs.progress[run.level.id] || 0);
-    record(owned, kind, captured);
+    else if (saves && run.won) prefs.progress[run.level.id] = Math.max(run.stars, prefs.progress[run.level.id] || 0);
+    if (saves) record(owned, kind, captured);
+    else if (captured) cheer();
     showScore(before.coin);
     state.hold = HOLD_S;
     return;
@@ -424,6 +439,9 @@ function record(owned, kind, captured, target = game.target) {
 
 // Each tap ends one wait: the rival getting ready, or the coin in the air. A stray second tap right after throwing does not count.
 const waiting = () => state.phase === 'fly' || (bot && state.phase === 'aim');
+// Practice, or a finished duel: nothing else happens until the player chooses.
+const settled = () => state.phase === 'done' && !state.hold && !browsing() && Boolean(game?.solo || game?.winner);
+let landed = 0; // when the last throw ended: the tap that hurried it does not open the menu too
 function skip() {
   if (!waiting()) return; // the wait ended while the finger was still down
   if (state.phase !== 'fly') bot.rush = true;
@@ -452,7 +470,7 @@ function nextTurn() {
     canvas.parentElement.inert = true;
     measure(null);
     clearEffects();
-    ui.result(run, day);
+    ui.result(run, day, opponent, saves);
     return;
   }
   if (bot) {
@@ -852,7 +870,9 @@ const lift = (e) => {
 
 canvas.addEventListener('pointerdown', (e) => {
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  tap = waiting() && !e.button && fingers.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  const ended = settled() && performance.now() - landed > 400;
+  asks = false;
+  tap = (waiting() || ended) && !e.button && fingers.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, ended } : null;
   if (fingers.size === 2) {
     canvas.setPointerCapture(e.pointerId);
     if (drag) {
@@ -947,9 +967,18 @@ canvas.addEventListener('wheel', (e) => {
 $('in').addEventListener('click', () => zoomStep(1.4));
 $('out').addEventListener('click', () => zoomStep(1 / 1.4));
 
+// On the click and not before: on a phone, a menu opened by the finger going up would take that same click.
+let asks = false;
+canvas.addEventListener('click', () => {
+  if (asks && settled()) after();
+  asks = false;
+});
 canvas.addEventListener('pointerup', (e) => {
   lift(e);
-  if (e.pointerId === tap?.id) skip();
+  if (e.pointerId === tap?.id) {
+    if (tap.ended) asks = true;
+    else skip();
+  }
   tap = null;
   if (e.pointerId !== drag?.id) return;
   const { kind, trail, aim } = drag;
@@ -1003,6 +1032,7 @@ function onKey(e) {
   e.preventDefault();
   if (state.hold && e.key === ' ' && !e.repeat) return nextTurn();
   if (waiting() && e.key === ' ') return e.repeat ? undefined : skip();
+  if (settled() && e.key === ' ') return e.repeat || performance.now() - landed < 400 ? undefined : after();
   if (bot) return;
   if (fixed() && step && (state.phase !== 'aim' || throwing())) return;
   if (step && !e.shiftKey && !fixed()) {
@@ -1065,6 +1095,17 @@ function rest() {
   $('rest').returnValue = '';
   $('rest').showModal();
 }
+function after() {
+  pause(true);
+  $('after-again').hidden = !game.solo;
+  $('after-next').textContent = game.solo ? 'Nueva moneda' : 'Otra partida';
+  $('after').returnValue = '';
+  $('after').showModal();
+}
+$('after').onclose = () => {
+  pause(false);
+  ({ next: another, again: repeat, rest, home: () => leave() })[$('after').returnValue]?.();
+};
 $('rest').onclose = () => {
   if ($('rest').open) return; // reopened before this event arrived
   if ($('rest').returnValue === 'customize') {
@@ -1084,7 +1125,7 @@ document.addEventListener('keyup', e => {
   if (paused && !browsing() && e.key === ' ' && state.charging) cancel();
 });
 document.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !tuning() && game && !browsing() && !$('leave').open) {
+  if (e.key.toLowerCase() === 'p' && !e.repeat && !e.ctrlKey && !e.metaKey && !$('guide').open && !$('after').open && !tuning() && game && !browsing() && !$('leave').open) {
     if ($('rest').open) $('rest').close();
     else rest();
   }
@@ -1185,8 +1226,10 @@ $('steps').onclick = () => {
   say(instruction());
   canvas.focus();
 };
-$('again').onclick = () => { reset(false); canvas.focus(); };
-$('next').onclick = () => { tip = ''; start(); canvas.focus(); };
+function repeat() { reset(false); canvas.focus(); }
+function another() { tip = ''; start(); canvas.focus(); }
+$('again').onclick = repeat;
+$('next').onclick = another;
 for (const input of modes) {
   input.checked = input.value === prefs.control;
   // After a tap the keys go back to the yard; with the keyboard the choice keeps the focus.
@@ -1420,7 +1463,10 @@ function frame(now) {
   showSteps(!fixed() && !bot, !game.spot, throwing() && drag?.kind !== 'feet', calm.matches);
   // It goes away as soon as the throw begins: from there on the eyes are on the aim.
   pointer.visible = aiming && Boolean(table.rival) && (!throwing() || ['feet', 'mark'].includes(drag?.kind));
-  if (pointer.visible) pointer.position.set(target.position.x, 0, target.position.z);
+  if (pointer.visible) {
+    pointer.position.set(target.position.x, 0, target.position.z);
+    cuartaRing.visible = false; // one circle at a time
+  }
   feet.position.x = setup.from.x;
   feet.position.z = setup.from.z;
   const swiping = drag?.kind === 'swipe';
@@ -1468,6 +1514,8 @@ try {
   observer.observe(court);
   $('pause').disabled = false;
   home();
+  invitation();
+  window.addEventListener('hashchange', invitation);
   requestAnimationFrame((now) => {
     last = now;
     frame(now);
