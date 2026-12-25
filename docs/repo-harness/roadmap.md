@@ -46,6 +46,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, da motivos para seguir jugando. **Estado:** `active`. **Dependencias:** RH-W-0004.
 - **Completado:** publicado el 24 de diciembre de 2026: aro de estabilidad fuera del dedo; balde, cono, bola y carrito que se mueven; 28 retos; tienda con estrellas para monedas, estelas y grafitis; estadísticas del dispositivo.
+- **Adición:** en local desde el 25 de diciembre de 2026, sin publicar: 12 grafitis nuevos y varias copias de cada uno, huellas, dos monedas, dos estelas y 14 logros que dan estrellas.
 - **Restante:** que Luis Diego lo juegue y opine.
 - **Evidencia:** `src/obstacles.js`, `src/shop.js`, `src/levels.js` y sus pruebas, rama `feat/variedad-y-premios`.
 - **Condición del siguiente avance:** Luis Diego aprueba la tanda en su celular.
@@ -68,11 +69,11 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 ### RH-W-0012: Ranking entre personas
 
-- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `blocked`. **Dependencias:** RH-W-0008.
-- **Completado:** nada todavía.
-- **Restante:** decidir servidor, nombres visibles, trampas y privacidad; luego construirlo.
-- **Evidencia:** `decisions.md` establece que hoy no hay backend.
-- **Condición del siguiente avance:** bloqueado hasta que Luis Diego decida si el juego tendrá servidor.
+- **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `active`. **Dependencias:** RH-W-0008.
+- **Completado:** en local, sin publicar: servidor con SQLite, apodo libre con filtro, tabla semanal e histórica de Racha, y página de Ranking en el juego.
+- **Restante:** revisión externa del servidor, que quedó incompleta porque el modelo revisor se negó; probarlo en Docker; instalarlo en el VPS con permiso de Luis Diego.
+- **Evidencia:** `server/`, `src/ranking.js` y sus pruebas.
+- **Condición del siguiente avance:** Luis Diego lo prueba en local y autoriza la instalación.
 
 ## Registros resueltos
 <!-- doc-role:resolved-records -->

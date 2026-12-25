@@ -11,6 +11,7 @@ import { coinImage, decorate } from './textures.js';
 import { ALL_COINS as COINS, progressOf, unlocked } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
 import { save } from './store.js';
+import { ranking, rankingKey } from './ranking.js';
 import { canFill, filled } from './fullscreen.js';
 
 const $ = id => document.getElementById(id);
@@ -264,7 +265,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const modes = add(choices, 'div');
     modes.className = 'games';
     modes.append($('streak'), $('duel'), $('practice'), challenge);
-    add(choices, 'nav').append($('challenges'), $('collection'), $('awards'));
+    const board = tile('ranking', 'ranking', 'Ranking', 'Mejores rachas', () => leaderboard());
+    add(choices, 'nav').append($('challenges'), board, $('collection'), $('awards'));
     main.focus({ preventScroll: true, focusVisible: false });
   }
   /** A page opened in the middle of a game: the way out is the menu of that game, still in pause. */
@@ -516,7 +518,113 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       }
     }, 'share');
   }
-  function streakEnd(s, old) {
+  window.addEventListener('storage', event => {
+    if ((event.key === rankingKey || event.key === null) && choices.classList.contains('ranking')) leaderboard();
+  });
+
+  function leaderboard(edit = false, period = 'week') {
+    page('Ranking');
+    choices.className = 'ranking';
+    const box = sheet();
+    const name = ranking.name();
+    const profile = add(box, 'div');
+    profile.className = 'rank-profile';
+    if (name) add(profile, 'b', name);
+    const change = button(profile, name ? 'Cambiar apodo' : 'Unirme al ranking', () => {
+      form.hidden = false;
+      profile.hidden = true;
+      input.focus();
+    }, 'rank-edit');
+    if (!name) change.className = 'primary';
+    const form = add(box, 'form');
+    form.hidden = true;
+    const label = add(form, 'label', 'Tu apodo público');
+    const input = add(label, 'input');
+    Object.assign(input, { id: 'nickname', value: name ?? '', autocomplete: 'off', spellcheck: false });
+    add(form, 'p', 'Guardamos tu apodo y tus rachas, sin correo. No uses tu nombre completo.');
+    add(form, 'p', 'De 2 a 16 letras o números. Puedes usar espacios y guiones. Sin insultos ni enlaces.');
+    const actions = add(form, 'div');
+    actions.className = 'categories';
+    const save = add(actions, 'button', 'Guardar');
+    save.className = 'primary';
+    button(actions, 'Cancelar', () => {
+      form.hidden = true;
+      profile.hidden = false;
+      input.value = name ?? '';
+      feedback.textContent = '';
+      change.focus();
+    }).type = 'button';
+    if (name) button(form, 'Borrar mis datos del ranking', () => {
+      if (confirm('¿Borrar tu apodo y todas tus rachas del ranking? No podrás recuperarlos.')) submit(true);
+    }, 'rank-delete').type = 'button';
+    const feedback = add(form, 'p');
+    feedback.setAttribute('role', 'alert');
+    const failure = error => error === 429 ? 'Demasiadas consultas. Espera un minuto.' : 'Ranking no disponible.';
+    async function submit(remove) {
+      if (input.readOnly) return;
+      input.readOnly = true;
+      for (const el of form.querySelectorAll('button')) el.disabled = true;
+      const result = await (remove ? ranking.remove() : ranking.save(input.value));
+      if (!box.isConnected) return;
+      if (result.ok || result.error === 401) return leaderboard(false, period);
+      input.readOnly = false;
+      for (const el of form.querySelectorAll('button')) el.disabled = false;
+      feedback.textContent = result.error === 400 ? 'Ese apodo no se permite. Prueba con otro.' : failure(result.error);
+      input.focus();
+    }
+    form.onsubmit = e => { e.preventDefault(); submit(false); };
+    const tabs = add(box, 'div');
+    tabs.className = 'categories';
+    const week = button(tabs, 'Esta semana', () => load('week'), 'rank-week');
+    const all = button(tabs, 'Histórico', () => load('all'), 'rank-all');
+    add(box, 'small', 'La semana empieza el lunes en Costa Rica.');
+    const results = add(box, 'div');
+    results.className = 'standings';
+    results.setAttribute('role', 'status');
+    let generation = 0;
+    async function load(selected) {
+      const current = ++generation;
+      period = selected;
+      week.setAttribute('aria-pressed', period === 'week');
+      all.setAttribute('aria-pressed', period === 'all');
+      results.textContent = 'Cargando…';
+      const { top, me, error } = await ranking.list(period);
+      if (!box.isConnected || generation !== current) return;
+      if (error) {
+        results.textContent = failure(error);
+        button(results, 'Reintentar', () => {
+          if (error === 401) return leaderboard(false, period);
+          (period === 'week' ? week : all).focus();
+          load(period);
+        });
+        return;
+      }
+      if (!top.length) {
+        results.textContent = 'Aún no hay marcas. ¡Gana una moneda en Racha!';
+        return;
+      }
+      results.replaceChildren();
+      const table = add(results, 'table');
+      const head = add(add(table, 'thead'), 'tr');
+      for (const title of ['Puesto', 'Apodo', 'Racha']) add(head, 'th', title);
+      function line(body, entry) {
+        const tr = add(body, 'tr');
+        if (entry.place === me?.place) {
+          tr.className = 'mine';
+          tr.setAttribute('aria-current', 'true');
+        }
+        for (const value of [entry.place, entry.name, entry.wins]) add(tr, 'td', value);
+        if (entry.place < 4) tr.firstChild.className = 'top';
+      }
+      if (me?.place > 50) line(add(table, 'tbody'), me);
+      const body = add(table, 'tbody');
+      for (const entry of top) line(body, entry);
+    }
+    load(period);
+    if (edit) change.click();
+  }
+
+  function streakEnd(s, old, standing) {
     page(s.wins > old ? '¡Nuevo récord!' : 'Fin de la racha', false, 'streak');
     choices.className = 'result';
     if (s.wins > old) confetti();
@@ -525,7 +633,16 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     flame.innerHTML = ICONS.racha;
     add(choices, 'h2', s.wins + ' en fila');
     add(choices, 'p', 'Récord anterior: ' + old);
+    const status = add(choices, 'p');
+    status.className = 'weekly';
+    status.setAttribute('role', 'status');
+    const join = !standing && !ranking.name();
+    status.textContent = join ? 'Si te unes, contará tu próxima racha, no esta.' : 'Consultando tu puesto…';
+    if (!join) Promise.resolve(standing).then(row => {
+      status.textContent = row ? `Esta semana: puesto ${row.place} · Mejor racha: ${row.wins}` : 'Esta racha no contó para el ranking.';
+    });
     button(choices, 'Otra racha', streak).className = 'primary';
+    button(choices, join ? 'Unirme al ranking' : 'Ver ranking', () => leaderboard(join), 'rank-end');
     if (s.wins) share(`Gané ${s.wins === 1 ? 'una moneda' : s.wins + ' monedas seguidas'} en La Cuarta. ¿Me ganas?`);
   }
   function learned() {

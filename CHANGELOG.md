@@ -80,3 +80,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Grafitis: 12 dibujos nuevos, los cuatro anteriores mejorados, y hasta cinco copias de cada uno (12 en la pared). Todavía sin publicar.
 - Personalizar: dos monedas y dos estelas más, y huellas para elegir (pies descalzos o chancletas). Todavía sin publicar.
 - Logros: 14 más, 28 en total. Cada logro da 2 estrellas para gastar, también los que ya se tenían. Todavía sin publicar.
+- Ranking de Racha, semanal e histórico, con apodo y sin cuentas. El servidor y su base de datos están en `server/`. Todavía sin publicar ni instalar.

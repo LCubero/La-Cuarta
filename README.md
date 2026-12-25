@@ -4,7 +4,7 @@ Juego web 3D inspirado en las cuartas, el juego costarricense de tirar monedas c
 
 **Estado:** versión jugable con 35 retos en cinco lugares, Práctica, Duelo de dos personas o contra rivales, Racha, Reto del día, colección de monedas y logros. Se juega en <https://l4.ld9.dev/>.
 
-Para jugar: `npm install` y `npm run play`. Para abrirlo en un celular de la misma red: `npm run play -- --host`.
+Para jugar: `npm install` y `npm run play`. Para abrirlo en un celular de la misma red: `npm run play -- --host`. Para probar también el ranking, deja abierto `npm run ranking` en otra ventana.
 
 - [Reglas y fuentes](docs/reglas.md)
 - [Investigación de física](docs/investigacion-fisica.md)

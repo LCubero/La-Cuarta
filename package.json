@@ -7,6 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite src",
+    "ranking": "node --import ./src/ranking-local.js server/server.js",
     "build": "vite build src --outDir ../dist --emptyOutDir",
     "play": "npm run build && vite preview src --outDir ../dist"
   },

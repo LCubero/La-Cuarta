@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { COIN, CUARTA, FROM, MARK, TILT, aimedVelocity, arcPoint, autoMark, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, settle, swipeThrow, zoomAt } from './shot.js';
 import { createTable, finish, initPhysics, rivalShot } from './physics.js';
+import { ranking } from './ranking.js';
 import { startStreak, playStreak, streakTurn, takeSteps } from './streak.js';
 import { finishDaily } from './daily.js';
 import { unlocked } from './collection.js';
@@ -31,6 +32,7 @@ const cm = (m) => (m * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 }
 
 const prefs = load();
 let game, run, rival, bot, streak, recordToBeat, day, goal;
+let finishRanking, standing;
 let lesson = false;
 let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
@@ -243,6 +245,8 @@ function enter(choice) {
   lesson = Boolean(tutorial);
   state.mode = tutorial ? 'aim' : prefs.control;
   streak = endless ? startStreak() : null;
+  finishRanking = endless ? ranking.start() : null;
+  standing = null;
   recordToBeat = prefs.streak;
   wearFootprint(prefs.footprint);
   setCoin(1, prefs.coin);
@@ -370,6 +374,7 @@ function updateResult() {
     say(RESULTS[kind](s));
     if (streak) {
       streak = playStreak(streak, s);
+      if (streak.over && finishRanking) standing = finishRanking(streak.wins);
       if (streak.steps > had) say(`${RESULTS[kind](s)} Ganaste Pasos: camina en un tiro.`);
       prefs.streak = Math.max(streak.wins, prefs.streak);
     } else if (captured) prefs.tutorial = true;
@@ -467,7 +472,7 @@ function nextTurn() {
       canvas.parentElement.inert = true;
       measure(null);
       clearEffects();
-      return streak ? ui.streakEnd(streak, recordToBeat) : ui.learned();
+      return streak ? ui.streakEnd(streak, recordToBeat, standing) : ui.learned();
     }
     const advance = streak && game.paid;
     if (advance) changeYard(streakTurn(streak.wins, Math.random));
@@ -1259,7 +1264,7 @@ onFill(() => {
   $('fullscreen').focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() === 'f' && canFill && !document.querySelector('dialog[open]:not(#rest)') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fill();
+  if (e.target.id !== 'nickname' && e.key.toLowerCase() === 'f' && canFill && !document.querySelector('dialog[open]:not(#rest)') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) fill();
 });
 $('sound').onclick = toggleSound;
 // Only offered where it can be felt: iPhones and computers do not vibrate from a page.

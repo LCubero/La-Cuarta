@@ -311,6 +311,33 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 .home nav { grid-area: nav; display: flex; justify-content: center; width: 100%; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); border-top: 4px solid #fff; background: var(--ink); box-shadow: 0 -4px var(--red), 0 -7px var(--deep); }
 .home nav button { flex: 0 1 230px; gap: 1px; padding: 4px 2px; border: 0; background: none; box-shadow: none; color: #fff; }
 .home nav svg { width: 32px; height: 32px; }
+@media (max-width: 430px) {
+  .home nav b { font: 700 1.16rem/1.1 var(--title); }
+  .home nav span { display: none; }
+}
+
+/* Keep the controls in place while the standings arrive. */
+.panel:has(.ranking) { margin-block: 0 auto; }
+.ranking .sheet, .ranking form { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.ranking form { display: grid; gap: 10px; }
+.ranking form p { font-size: .94rem; }
+.ranking [role=alert]:empty { display: none; }
+.ranking [role=alert] { color: var(--deep); border-left: 5px solid var(--red); padding-left: 8px; }
+.rank-profile { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rank-profile b { overflow-wrap: anywhere; }
+.rank-profile button:only-child { width: 100%; }
+#nickname { display: block; margin-top: 4px; width: 100%; min-height: 44px; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 2px solid; border-radius: 12px; padding: 6px 10px; }
+.standings { text-align: center; min-height: 90px; }
+.standings button { margin: 10px auto; }
+.standings table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.standings :is(th, td) { padding: 8px 2px; overflow-wrap: anywhere; }
+.standings :nth-child(2):is(th, td) { width: 56%; text-align: left; }
+.standings th { background: var(--ink); color: var(--paper); font-size: .9rem; }
+.standings tr:nth-child(odd) { background: var(--paper); }
+.standings tr.mine { background: var(--yellow); }
+.standings td.top { font: 700 1.5rem/1 var(--title); color: var(--ink); }
+.standings tbody + tbody { border-top: 6px solid var(--cream); }
+.weekly { background: var(--ink); border-radius: 14px; padding: 6px 10px; min-height: calc(2.7em + 12px); display: grid; align-items: center; width: 100%; max-width: 420px; }
 
 /* Challenges: a colour and a drawing for each place, and the way between them. */
 #continue { justify-self: center; width: min(100%, 460px); min-height: 52px; }

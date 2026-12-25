@@ -40,6 +40,7 @@ duel:repeat(2,i=>group(i?'translate(64 0) scale(-1 1)':'',path('M7 5L22 9 49 40 
 daily:circ(31,32,24,gold,ink,3)+repeat(8,i=>group('rotate('+45*i+' 31 32)',path('M31 1V11','none',ink,4)))+path('M19 33L28 42 45 22','none',ink,6),
 target:circ(30,35,25,paper,ink,3)+circ(30,35,17,red)+circ(30,35,10,paper)+circ(30,35,5,red)+path('M30 35L57 7M44 20V10L53 3V12H62L55 20Z',mint,ink,3),
 map:path('M4 12L22 6 42 14 60 7V52L42 58 22 50 4 56Z',paper)+path('M22 6L42 14V58L22 50Z','#e6b96e')+path('M11 40Q20 13 32 36T52 24','none','#166a6b',4)+star(50,19,13,red),
+podium:path('M4 38H22V57H4Z',mint,paper)+path('M42 44H60V57H42Z','#ff8051',paper)+path('M22 28H42V57H22Z',gold,paper)+star(32,13,11,red,paper),
 brush:path('M17 38L46 6Q60 -1 57 14L29 46Z',gold,paper)+path('M4 55Q9 51 11 41Q16 27 29 38Q40 56 4 55Z',mint,paper),
 cup:path('M14 14H4Q3 36 26 36M50 14H60Q61 36 38 36','none',gold,5)+path('M13 7H51Q51 35 36 39V50L49 53V58H15V53L28 50V39Q13 35 13 7',gold,paper)+star(32,22,10,red,red),
 move:path('M32 4V60M4 32H60M22 14L32 4 42 14M22 50L32 60 42 50M14 22L4 32 14 42M50 22L60 32 50 42','none','currentColor',5),
@@ -57,7 +58,7 @@ let underline=path('M43 310Q288 242 589 302Q276 275 43 310Z','#de2344','#fff8ec'
 return svg(group('translate(4 12) rotate(-5 310 159)',`<g class="bird">${bird}</g>`+script+group('translate(16 0) skewX(-6)',[[12,ink,22],[8,'#2272ad',13],[0,ink,13],[0,'#fffdf1',1]].map(([y,c,w])=>`<g transform="translate(0 ${y})" fill="${c}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round">${shapes}</g>`).join('')+underline)),'-8 -6 640 362','class="logo pop"')}
 for (const [name, drawing] of Object.entries({
   racha: icons.fire, dia: icons.daily, practica: icons.target, duelo: icons.duel,
-  retos: icons.map, coleccion: icons.brush, logros: icons.cup, vida: icons.heart,
+  retos: icons.map, ranking: icons.podium, coleccion: icons.brush, logros: icons.cup, vida: icons.heart,
   seguir: icons.play, estrella: icons.star,
 })) ICONS[name] = svg(drawing);
 
