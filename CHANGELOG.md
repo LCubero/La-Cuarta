@@ -103,3 +103,4 @@ Primera versión con número y octava publicación.
 - Pantalla de carga propia: los controles del juego ya no se asoman al recargar.
 - Menús: «Inicio», el título y las pestañas quedan siempre a la vista. Retos muestra un lugar a la vez y Personalizar va por grupos, sin páginas larguísimas.
 - Tu progreso, rediseñado: tu moneda y apodo, estrellas por lugar y logros con barra de avance.
+- Publicada en `l4.ld9.dev`, commit `721083b`.

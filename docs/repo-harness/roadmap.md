@@ -67,6 +67,14 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Evidencia:** `src/friend.test.js` y pruebas locales de juego y guardado en Chromium, Firefox y WebKit.
 - **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.
 
+### RH-W-0013: Juego en inglés
+
+- **Origen:** pedido de Luis Diego el 25 de diciembre de 2026. **Prioridad:** P2, abre el juego a más gente. **Estado:** `ready`. **Dependencias:** RH-W-0009.
+- **Completado:** nada todavía; él pidió pausar antes de empezar.
+- **Restante:** textos en inglés, botón de idioma a la izquierda del de sonido en computadora y celular, español por defecto, y una prueba que falle si falta una traducción.
+- **Evidencia:** pedido y captura de Luis Diego.
+- **Condición del siguiente avance:** todas las pantallas se leen en los dos idiomas sin textos cortados.
+
 ### RH-W-0012: Ranking entre personas
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `active`. **Dependencias:** RH-W-0008.
