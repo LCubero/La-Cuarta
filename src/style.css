@@ -3,7 +3,7 @@
 @font-face { font-family: N; src: url('./assets/texto.woff') format('woff'); font-weight: 700; font-display: swap; }
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   -webkit-tap-highlight-color: transparent; /* every button already shows its own press */
   --ink: #102e50;
   --deep: #071f39;
@@ -37,6 +37,16 @@ body {
   background: var(--ink);
   color: var(--ink);
 }
+
+/* While the game gets ready. The late notice needs no code, in case the code is what never arrived. */
+#loading { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; background: linear-gradient(#0b3d66, #0f5c6f); color: var(--paper); text-align: center; }
+#loading b { margin-top: 8px; font: 700 2.6rem/1 var(--title); text-transform: uppercase; text-shadow: 0 3px var(--deep); }
+#loading small { max-width: 22em; min-height: 2.8em; opacity: 0; animation: late 0s 12s forwards; }
+#loading.failed small { visibility: hidden; }
+#loading.failed img { animation: none; }
+body:has(#loading) > :not(#loading) { visibility: hidden; }
+@keyframes late { to { opacity: 1; } }
+@keyframes toss { 0% { transform: translateY(0) rotateX(0); } 50% { transform: translateY(-34px) rotateX(540deg); } 100% { transform: translateY(0) rotateX(1080deg); } }
 
 h1, h2, summary, legend { font: 700 1.5rem/1.15 var(--title); text-transform: uppercase; }
 
@@ -671,6 +681,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: transform .08s, background-color .16s; }
   @media (hover: hover) { button:enabled:hover { filter: brightness(1.05); transform: translateY(-2px); } button:enabled:active { transform: translateY(3px); } }
+  #loading img { animation: toss 1.5s ease-in-out infinite; }
   .brand .logo { animation: arrive .5s ease-out; }
   .bird { animation: hop 4.5s ease-in-out infinite; }
   .games button { animation: rise .35s ease-out backwards; }

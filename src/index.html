@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#102e50" />
+    <!-- The game has its own colors: neither the browser nor an extension should darken them. -->
+    <meta name="color-scheme" content="only light" />
+    <meta name="darkreader-lock" />
     <title>La Cuarta</title>
     <meta name="description" content="Tira tu moneda contra la pared y déjala a una cuarta de la otra. El juego de barrio de Costa Rica, en tu teléfono o computadora." />
     <meta property="og:type" content="website" />
@@ -28,6 +31,12 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
+    <div id="loading" role="status">
+      <img src="./assets/cuarta.svg" alt="" width="104" height="104" />
+      <b>La Cuarta</b>
+      <span id="loading-text">Cargando…</span>
+      <small>Está tardando más de lo normal. Revisa tu conexión o recarga la página.</small>
+    </div>
     <header>
       <div id="board">
         <strong id="turn" aria-live="polite">Tu turno</strong>

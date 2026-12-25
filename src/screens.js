@@ -3,12 +3,12 @@ import { YARDS } from './yards.js';
 import { friendLink } from './friend.js';
 import { LEVELS, isOpen, totalStars } from './levels.js';
 import { RIVALS } from './rival.js';
-import { AWARDS } from './awards.js';
+import { AWARDS, earned } from './awards.js';
 
 import { logo, ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
 import { SHOP, balance, buy } from './shop.js';
 import { coinImage, decorate } from './textures.js';
-import { ALL_COINS as COINS, progressOf, unlocked } from './collection.js';
+import { ALL_COINS as COINS, progressOf, unlocked, wardrobe } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
 import { save } from './store.js';
 import { updates } from './update.js';
@@ -375,6 +375,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         message = remove ? 'Se quitó' : 'En uso';
       }
       pending = null;
+      prefs.awards.push(...earned(prefs.awards, { ...prefs, ...wardrobe(prefs), type: 'records' }));
       save(prefs);
       refresh();
       if (type === 'graffiti' && has(item)) {

@@ -3,65 +3,102 @@ import * as THREE from 'three';
 
 import { drift, camera, mine, theirs, scene } from './scene.js';
 import { COIN, CUARTA, MARK } from './shot.js';
-import { paint, decorate, trailColors } from './textures.js';
+import { paint, decorate, motes, soles, trailColors, trailStamp } from './textures.js';
 
-// A soft ribbon behind the coin: as wide as the coin where it starts, thin and clear where it ends.
-const TRAIL = { life: 0.26, points: 40, alpha: 0.7 };
+// One mesh, one transparent pass. Each segment is either a strip or a stamp.
+const TRAIL = { life: 0.26, points: 40 };
+const maps = new Map(Object.keys(trailColors).map(id => [id, paint(64, g => trailStamp(g, id))]));
 const ribbon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
-  vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  map: maps.get('hielo'), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
 }));
+ribbon.material.forceSinglePass = true;
 {
-  // Three points across: the middle has the color and both edges are clear.
-  const index = [];
-  for (let i = 0; i < TRAIL.points - 1; i++) {
-    for (const a of [i * 3, i * 3 + 1]) index.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
+  const index = [], uv = [];
+  for (let i = 0; i < TRAIL.points; i++) {
+    const a = i * 4;
+    index.push(a, a+1, a+2, a+1, a+3, a+2);
+    uv.push(0,0, 0,1, 1,0, 1,1);
   }
   ribbon.geometry.setIndex(index);
-  ribbon.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL.points * 9), 3));
-  ribbon.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL.points * 12), 4));
+  ribbon.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  ribbon.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL.points * 12), 3));
+  ribbon.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL.points * 16), 4));
   ribbon.frustumCulled = false;
   ribbon.visible = false;
 }
 scene.add(ribbon);
-let path = []; // newest first: { p, age }
+const path = Array.from({ length: TRAIL.points }, () => ({ p: new THREE.Vector3(), age: 0 }));
+let pathLength = 0;
 const along = new THREE.Vector3();
 const across = new THREE.Vector3();
-const tint = new THREE.Color();
+const corner = new THREE.Vector3();
 
-/** Called once per frame; without an id the trail is forgotten. */
+export function prepareTrails(renderer) {
+  for (const map of maps.values()) renderer.initTexture(map);
+  for (const map of prints.values()) renderer.initTexture(map);
+  ribbon.visible = true;
+  renderer.compile(scene, camera);
+  ribbon.visible = false;
+}
+
 export function showTrail(id, dt = 0, height = 1) {
   ribbon.visible = false;
   if (!id) {
-    path = [];
+    pathLength = 0;
     return;
   }
-  for (const step of path) step.age += dt;
-  path = [{ p: mine.position.clone(), age: 0 }, ...path.filter(step => step.age < TRAIL.life)].slice(0, TRAIL.points);
-  if (path.length < 3) return;
+  const newest = path.pop();
+  newest.p.copy(mine.position);
+  newest.age = 0;
+  path.unshift(newest);
+  pathLength = Math.min(pathLength + 1, TRAIL.points);
+  for (let i = 1; i < pathLength; i++) {
+    if ((path[i].age += dt) >= TRAIL.life) pathLength = i;
+  }
+  if (pathLength < 3) return;
+  ribbon.material.map = maps.get(id);
   const { position, color } = ribbon.geometry.attributes;
-  tint.set(trailColors[id]);
-  // Never thinner than a few pixels, or it would vanish from afar.
   const pixel = 2 / (camera.projectionMatrix.elements[5] * height);
-  let gone = 0;
-  for (let i = 0; i < path.length; i++) {
+  let gone = 0, quads = 0, last = 0;
+  for (let i = 0; i < pathLength; i++) {
     const { p, age } = path[i];
     if (i) gone += p.distanceTo(path[i - 1].p);
-    along.subVectors(path[Math.max(i - 1, 0)].p, path[Math.min(i + 1, path.length - 1)].p);
-    across.subVectors(camera.position, p).cross(along).normalize();
     const left = 1 - age / TRAIL.life;
-    const half = Math.max(COIN.radius, 4 * pixel * camera.position.distanceTo(p));
-    // It starts at the rim, so the coin itself stays clean.
-    const alpha = TRAIL.alpha * left * Math.min(1, Math.max(0, gone / COIN.radius - 0.8));
-    for (let side = -1; side <= 1; side++) {
-      const at = i * 3 + side + 1;
-      const wide = side * half * (0.25 + 0.75 * left);
-      position.setXYZ(at, p.x + across.x * wide, p.y + across.y * wide, p.z + across.z * wide);
-      color.setXYZW(at, tint.r, tint.g, tint.b, side ? 0 : alpha);
+    const unit = pixel * camera.position.distanceTo(p);
+    const half = Math.max(COIN.radius, 4 * unit);
+    if (motes[id]) {
+      if (gone - last < half * 3) continue;
+      last = gone;
+      const radius = Math.max(half, 7 * unit) * (.55 + left * .45);
+      across.setFromMatrixColumn(camera.matrixWorld, 0);
+      along.setFromMatrixColumn(camera.matrixWorld, 1);
+      for (let j = 0; j < 4; j++) {
+        const at = quads * 4 + j;
+        corner.copy(p).addScaledVector(across, (j < 2 ? -1 : 1) * radius)
+          .addScaledVector(along, ((j % 2 ? 1 : -1) + (quads % 2 ? .38 : -.38)) * radius);
+        position.setXYZ(at, corner.x, corner.y, corner.z);
+        color.setXYZW(at, 1, 1, 1, .84 * left);
+      }
+      quads++;
+    } else {
+      along.subVectors(path[Math.max(i - 1, 0)].p, path[Math.min(i + 1, pathLength - 1)].p);
+      across.subVectors(camera.position, p).cross(along).normalize();
+      const width = id === 'cometa' ? 1.8 * left * left : id === 'arcoiris' ? 1.6 : 1;
+      const alpha = .7 * left * Math.min(1, Math.max(0, gone / COIN.radius - .8));
+      for (let j = 0; j < 2; j++) {
+        corner.copy(p).addScaledVector(across, (j ? 1 : -1) * half * width * (.25 + .75 * left));
+        // Each endpoint is also the next segment's start.
+        for (let at = i * 4 + j; at >= i * 4 - 2 && at >= 0; at -= 2) {
+          position.setXYZ(at, corner.x, corner.y, corner.z);
+          color.setXYZW(at, 1, 1, 1, alpha);
+        }
+      }
+      quads = i;
     }
   }
   position.needsUpdate = color.needsUpdate = true;
-  ribbon.geometry.setDrawRange(0, (path.length - 1) * 12);
-  ribbon.visible = true;
+  ribbon.geometry.setDrawRange(0, quads * 6);
+  ribbon.visible = quads > 0;
 }
 
 /** From afar a coin is a few pixels wide: the one to reach is drawn larger while aiming. The physics never knows. */
@@ -132,7 +169,7 @@ function showArrows(ways, open, calm) {
   });
 }
 const prints = new Map([[null, feet.children[0].material.map]]);
-for (const id of ['arena', 'sandalias']) prints.set(id, paint(512, g => decorate(g, id)));
+for (const id of ['arena', 'sandalias', ...Object.keys(soles)]) prints.set(id, paint(512, g => decorate(g, id)));
 
 export function wearFootprint(id) {
   feet.children[0].material.map = prints.get(id);

@@ -16,7 +16,13 @@ export const COINS = [
   { id: 'tren', name: 'Tren', text: 'Supera el reto del día 3 días seguidos.', need: { type: 'days', goal: 3 } },
   { id: 'orquidea', name: 'Orquídea', text: 'Gánale un duelo a Abuela Luz.', need: award('luz') },
   { id: 'sol', name: 'Sol de verano', text: 'Consigue 45 estrellas en Retos.', need: stars(45) },
-];
+].map(coin => ({ ...coin, group: 'Se ganan jugando' }));
+
+export function wardrobe(prefs) {
+  const purchases = SHOP.filter(i => i.price && prefs.owned?.includes(i.id)).length;
+  const worn = [prefs.coin !== 'cuarta' && prefs.coin, prefs.trail, prefs.footprint].filter(Boolean).length;
+  return { purchases, worn };
+}
 
 export function progressOf({ need }, prefs) {
   const now = {

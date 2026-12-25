@@ -5,7 +5,7 @@ import { createTable, finish, initPhysics, rivalShot } from './physics.js';
 import { ranking } from './ranking.js';
 import { startStreak, playStreak, streakTurn, takeSteps } from './streak.js';
 import { finishDaily } from './daily.js';
-import { unlocked } from './collection.js';
+import { unlocked, wardrobe } from './collection.js';
 import { add, screens, face, fillFace, soundFace, greet, stats, flyCoin, announce, hintAt } from './screens.js';
 import { YARDS } from './yards.js';
 import { parseFriend, canSave } from './friend.js';
@@ -17,7 +17,7 @@ import { ICONS } from './art.js';
 import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { wearFootprint, magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { prepareTrails, wearFootprint, magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, handoff, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { canFill, filled, onFill, toggleFill } from './fullscreen.js';
@@ -31,6 +31,11 @@ const touch = matchMedia('(pointer: coarse)');
 const cm = (m) => (m * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 });
 
 const prefs = load();
+const recovered = earned(prefs.awards, { ...prefs, ...wardrobe(prefs), type: 'records' });
+if (recovered.length) {
+  prefs.awards.push(...recovered);
+  save(prefs);
+}
 let game, run, rival, bot, streak, recordToBeat, day, goal;
 let finishRanking, standing;
 let lesson = false;
@@ -433,7 +438,8 @@ function record(owned, kind, captured, target = game.target) {
   if (captured) prefs.counts.wins++;
   if (captured && kind === 'touch') prefs.counts.touches++;
   if (rival && game.winner === 1) prefs.counts.duels++;
-  const event = { kind, target, shot: table.shot, gap: table.shot.gap, from: setup.from, control: state.mode,
+  const event = { ...wardrobe(prefs), coin: table.coin.now, other: table.rival?.now,
+    kind, target, shot: table.shot, gap: table.shot.gap, from: setup.from, control: state.mode,
     streak: prefs.streak, daily: prefs.daily,
     yard: options.yard, rival: rival?.id, stars: run?.stars, progress: prefs.progress, counts: prefs.counts };
   const fresh = [];
@@ -1672,13 +1678,14 @@ try {
   await initPhysics();
   rivalShot(Math.random); // compiles the physics now: on a slow phone it would freeze the first throw
   renderer = buildScene(canvas);
-  renderer.compile(scene, camera);
+  prepareTrails(renderer);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   observer.observe(court);
   $('pause').disabled = $('exit').disabled = false;
   home();
   invitation();
+  $('loading').remove();
   window.addEventListener('hashchange', invitation);
   requestAnimationFrame((now) => {
     last = now;
@@ -1686,5 +1693,6 @@ try {
   });
 } catch (error) {
   console.error(error);
-  say('No se pudo abrir el juego. Este navegador necesita WebGL 2.');
+  $('loading').className = 'failed';
+  $('loading-text').textContent = 'No se pudo abrir el juego. Este navegador necesita WebGL 2.';
 }

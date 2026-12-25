@@ -29,7 +29,7 @@ test('spending below the unlock threshold keeps earned coins', () => {
 });
 
 test('all items fit the challenge and award budget', () => {
-  expect(new Set(SHOP.map(i => i.id)).size).toBe(30);
+  expect(new Set(SHOP.map(i => i.id)).size).toBe(73);
   expect(SHOP.reduce((sum, i) => sum + i.price, 0)).toBeLessThanOrEqual(LEVELS.length * 3 + AWARDS.length * 2);
 });
 

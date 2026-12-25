@@ -473,6 +473,10 @@ export function roundMap(shape) {
       g.fillRect(0, y, 256, height);
     };
     if (shape === 'pot') {
+      // Pack the planting above the side strip, on the cylinder's top cap.
+      g.save();
+      g.translate(0, 128);
+      g.scale(1, .5);
       band('#ba4d31', 0, 256);
       band('#77352c', 0, 54);
       band('#ffa468', 8, 34);
@@ -482,6 +486,19 @@ export function roundMap(shape) {
         disc(g, '#663748', x, 128, 10);
       }
       band('#77352c', 235, 21);
+      g.restore();
+      g.translate(128, 64);
+      g.scale(2, 1);
+      disc(g, '#ffa468', 0, 0, 64);
+      disc(g, '#54302b', 0, 0, 56);
+      for (let i = 0; i < 13; i++) {
+        g.rotate(2.4);
+        path(g, i % 2 ? '#4daf57' : '#23815a', 'M0 0Q-24-31 0-53Q24-25 0 0Z');
+      }
+      for (const [x,y,color] of [[-26,-13,'#fd5182'],[19,-23,paper],[14,22,'#ff7655'],[-18,23,paper]]) {
+        for (let i = 0; i < 5; i++) disc(g, color, x+10*Math.cos(i*1.257), y+10*Math.sin(i*1.257), 8);
+        disc(g, yellow, x, y, 7);
+      }
     } else if (shape === 'cone') {
       band('#e55232', 0, 256);
       band('#fff9df', 78, 34);
@@ -574,6 +591,30 @@ function paintBlock(g, kind) {
 
 // Dies on a 100-unit grid. Cutouts stay recessed in both metals.
 const dies = {
+  abeto: 'M50 9L73 39H63L81 60H69L85 77H57V89H43V77H15L31 60H19L37 39H27Z',
+  regalo: 'M15 39H44V86H20V55H15ZM56 39H85V55H80V86H56ZM50 28C28 -14 5 39 42 34H58C95 39 72 -14 50 28ZM40 28Q22 28 33 20ZM60 28Q78 28 67 20Z',
+  cascabel: 'M43 21A9 9 0 1 1 57 21Q76 26 76 51L86 69H14L24 51Q24 26 43 21ZM24 76H76V82H59Q50 98 41 82H24ZM33 51H41L45 31Q34 36 33 51Z',
+  baston: 'M24 81L51 23C63 -2 100 19 83 43L68 36Q76 22 65 24L39 89ZM48 37L54 44L51 51L45 44ZM38 58L44 65L41 72L35 65Z',
+  mando: 'M12 44Q17 17 39 27H61Q83 17 88 44L93 69Q92 87 76 77L63 63H37L24 77Q8 87 7 69ZM26 35V42H19V50H26V57H34V50H41V42H34V35ZM60 49A5 5 0 1 0 70 49A5 5 0 1 0 60 49M72 40A5 5 0 1 0 82 40A5 5 0 1 0 72 40',
+  espada: 'M14 78L30 62L18 50L26 42L58 74L50 82L38 70L22 86ZM35 43L62 16L87 13L84 38L57 65ZM49 47L54 52L77 23Z',
+  gema: 'M8 39L25 19H75L92 39L50 84ZM38 44H62L50 70ZM26 30L18 38H30ZM74 30L82 38H70ZM50 25L40 37H60Z',
+  invasor: 'M21 16H31V26H21ZM69 16H79V26H69ZM31 26H69V35H80V45H90V67H80V55H71V68H29V55H20V67H10V45H20V35H31ZM30 43V53H41V43ZM59 43V53H70V43ZM17 69H29V79H17ZM71 69H83V79H71Z',
+  ninja: 'M17 50C17 7 83 7 83 50C83 94 17 94 17 50ZM23 38L50 44L77 38Q77 63 50 58Q23 63 23 38ZM32 46L43 49Q34 59 32 46ZM68 46L57 49Q66 59 68 46ZM75 25L90 13L89 30L80 33ZM82 34L97 39L86 48Z',
+  mecha: 'M17 15L41 35L50 11L59 35L83 15L76 45V73L57 87V64H43V87L24 73V45ZM31 44V55L47 58V51ZM69 44V55L53 58V51ZM44 71H56V89H44Z',
+  varita: 'M57 8L66 28L88 31L72 47L76 69L56 58L37 68L40 46L25 30L48 28ZM17 81L32 62L41 71L26 90ZM16 34L21 44L31 48L21 52L16 62L12 52L2 48L12 44Z',
+  shuriken: 'M50 7Q52 25 67 33L93 50Q75 52 67 67L50 93Q48 75 33 67L7 50Q25 48 33 33ZM40 50A10 10 0 1 0 60 50A10 10 0 1 0 40 50',
+  bigote: 'M50 52C31 29 22 73 7 50Q11 91 50 68Q89 91 93 50C78 73 69 29 50 52ZM28 23H40V39H28ZM60 23H72V39H60Z',
+  lengua: 'M12 50A38 38 0 1 0 88 50A38 38 0 1 0 12 50M26 42L34 28L45 42H37L34 38L32 42ZM55 42L66 28L74 42H68L66 38L63 42ZM23 49Q50 56 77 49Q75 61 66 66V72Q50 91 34 72V66Q25 61 23 49ZM39 60H47V69H53V60H61V71Q50 82 39 71Z',
+  ovni: 'M25 40Q50 -5 75 40ZM8 53L25 46H75L92 53L72 65H28ZM28 52V59H37V52ZM46 52V59H54V52ZM63 52V59H72V52ZM37 70H63L73 84H27Z',
+  torre: 'M19 17H34V30H43V17H57V30H66V17H81V41L73 49L79 79H85V87H15V79H21L27 49L19 41ZM41 80H59V65A9 9 0 0 0 41 65Z',
+  pluma: 'M12 88L26 43L72 16L84 28L57 74ZM24 81L46 59A9 9 0 1 0 41 54L19 76ZM72 9L79 2L98 21L91 28Z',
+  brujula: 'M9 50L39 39L50 9L61 39L91 50L61 61L50 91L39 61ZM50 37L37 50L50 63L63 50ZM17 17L37 26L26 37ZM83 17L74 37L63 26ZM17 83L26 63L37 74ZM83 83L63 74L74 63Z',
+  orbita: 'M11 66C0 40 81 8 89 34C100 60 19 92 11 66ZM20 63C25 74 86 48 80 37C75 26 14 52 20 63ZM40 50A10 10 0 1 0 60 50A10 10 0 1 0 40 50',
+  gota: 'M50 8C47 22 19 44 20 60A30 30 0 0 0 80 60C81 44 53 22 50 8ZM30 57H39Q39 70 51 71V80Q31 80 30 57Z',
+  cubo: 'M50 10L84 29L50 48L16 29ZM14 37L46 55V91L14 73ZM86 37L54 55V91L86 73Z',
+  audifonos: 'M13 52A37 37 0 0 1 87 52V69Q87 82 62 82V46H76C71 17 29 17 24 46H38V82Q13 82 13 69Z',
+  senal: 'M7 35Q50 -4 93 35L85 44Q50 13 15 44ZM21 51Q50 23 79 51L71 60Q50 41 29 60ZM35 67Q50 51 65 67L50 84Z',
+  camara: 'M13 30H32L39 18H61L68 30H87V80H13ZM30 55A20 20 0 1 0 70 55A20 20 0 1 0 30 55M40 55A10 10 0 1 0 60 55A10 10 0 1 0 40 55M72 36V43H81V36Z',
   estrella: 'M50 16L59 39L84 40L65 56L71 81L50 67L29 81L35 56L16 40L41 39ZM50 35L44 49L50 60L56 49Z',
   ancla: 'M46 37A11 11 0 1 1 54 37V42H67V49H54V73Q66 70 70 60L64 58L81 50L79 68L75 65Q68 79 50 85Q32 79 25 65L21 68L19 50L36 58L30 60Q34 70 46 73V49H33V42H46ZM50 21a5 5 0 1 0 .1 0',
   luna: 'M48 13A37 37 0 1 0 86 69A38 38 0 0 1 48 13 M66 25L70 37L82 41L70 45L66 57L62 45L50 41L62 37Z',
@@ -594,11 +635,62 @@ const dies = {
 
 // Where the eye sees the middle of a drawing, and its size when it would touch the rim.
 const middles = {
+  abeto: [50,51,.87], regalo: [50,51,.82], cascabel: [50,48,.9], baston: [54,50,.86],
+  mando: [50,56,.8], espada: [52,48,.77], gema: [50,47,.82], invasor: [50,48,.84],
+  ninja: [56,46,.82], mecha: [50,47,.83], varita: [46,50,.83], shuriken: [50,50,.88],
+  bigote: [50,51,.88], lengua: [50,50], ovni: [50,52,.91], torre: [50,53,.78],
+  pluma: [51,49,.69], brujula: [50,50,.81], orbita: [50,50,.89], gota: [50,49,.93],
+  cubo: [50,51,.89], audifonos: [50,52,.87], senal: [50,46,.8], camara: [50,52,.81],
   luna: [53, 49.4], pez: [50.6, 46.5], rayo: [51.2, 49.6, 0.88], gato: [49.8, 43.6], colibri: [51.6, 49.6],
   cafe: [49.8, 48.8], tucan: [54, 54.2], marimba: [49.7, 47.2], tren: [49.9, 47.8], orquidea: [49.9, 46.9], volcan: [50, 49.2],
 };
 
-export const trailColors = { hielo: '#79ddff', brasa: '#ff8149', menta: '#70ffb5', violeta: '#bd91ff', rosa: '#ff599e' };
+export const trailColors = {
+  hielo: '#79ddff', brasa: '#ff8149', menta: '#70ffb5', violeta: '#bd91ff', rosa: '#ff599e',
+  centellas: '#ffd447', burbujas: '#61edff', astros: '#ffee82', pixeles: '#83ff6e', nieve: '#faffff', latidos: '#ff487d',
+  duo: '#ff8859', arcoiris: '#ff618a', cometa: '#76cbff',
+};
+export const motes = {
+  centellas: 'M50 0L60 39L96 50L60 61L50 100L40 61L4 50L40 39Z',
+  burbujas: 'M4 50A46 46 0 1 0 96 50A46 46 0 1 0 4 50M15 50A35 35 0 1 0 85 50A35 35 0 1 0 15 50M25 42Q28 25 45 24L45 34Q37 34 35 42Z',
+  astros: 'M50 1L65 32L99 37L74 61L80 96L50 79L20 96L26 61L1 37L35 32Z',
+  pixeles: 'M5 5H61V61H5ZM65 65H95V95H65Z',
+  nieve: 'M42 1H58V36L88 18L96 32L66 50L96 68L88 82L58 64V99H42V64L12 82L4 68L34 50L4 32L12 18L42 36Z',
+  latidos: 'M50 94C-43 31 28 -14 50 26C72 -14 143 31 50 94Z',
+};
+const stripes = {
+  duo: ['#ff8058','#fffbb1'], arcoiris: ['#ff4260','#ffac36','#fffb56','#55ff90','#42dbff','#a480ff'],
+  cometa: ['#338bff66','#63daff','#ffffff','#63daff','#338bff66'],
+};
+
+// Same stamp on the card and on a camera-facing quad in flight.
+export function trailStamp(g, id) {
+  const size = g.canvas.width;
+  if (motes[id]) {
+    g.translate(size * .06, size * .06);
+    g.scale(size * .0088, size * .0088);
+    const shape = new Path2D(motes[id]);
+    g.strokeStyle = '#102e50aa';
+    g.lineWidth = 10;
+    g.lineJoin = 'round';
+    g.stroke(shape);
+    g.fillStyle = trailColors[id];
+    g.fill(shape, 'evenodd');
+  } else if (stripes[id]) {
+    const step = size / stripes[id].length;
+    stripes[id].forEach((color, i) => {
+      g.fillStyle = color;
+      g.fillRect(0, i * step, size, step + 1);
+    });
+  } else {
+    const fade = g.createLinearGradient(0, 0, 0, size);
+    fade.addColorStop(0, trailColors[id] + '00');
+    fade.addColorStop(.5, trailColors[id]);
+    fade.addColorStop(1, trailColors[id] + '00');
+    g.fillStyle = fade;
+    g.fillRect(0, 0, size, size);
+  }
+}
 
 // The editor, cards and wall share a 100-unit drawing.
 const murals = {
@@ -727,17 +819,35 @@ function signature(g) {
   return lines.map((text, i) => [text, sizes[i], i ? top + sizes[1] * 0.72 + 7 : top, i ? '#ff83a2' : '#ffce38']);
 }
 
+// Sole, trim, tread. Dark outlines keep the chalk legible on light tiles.
+export const soles = {
+  botas: ['#e68c41','M-15 3V-22Q-14-37 6-31L15-22V4L9 10H-10ZM-12 15H12V29H-12Z','M-11-21H10V-15H-11ZM-11-9H11V-3H-11ZM-7 19H7V24H-7Z'],
+  tacos: ['#82dc49','M-9 9C-12-2-22-32-2-32Q19-32 12-3L10 20Q0 39-11 21Z','M-10-23H-3V-16H-10ZM3-20H10V-13H3ZM-9-7H-2V0H-9ZM2-5H9V2H2ZM-5 15H4V24H-5Z'],
+  tacones: ['#ff648a','M-6-34Q24-14 6 1Q-19 9-15-15ZM-6 19H6V31H-6Z','M-9-12Q-3-6 7-12L5-6Q-4 1-9-6Z'],
+  altas: ['#5cbdfa','M-12 24L-16-16Q-15-33-2-33Q14-32 15-14L12 25Q0 35-12 24Z','M-12-17Q-4-39 11-17ZM-10-10L-6-13L0-7L6-13L10-10L4-3L10 4L6 8L0 1L-6 8L-10 4L-4-3ZM-9 15H9V23H-9Z'],
+  zuecos: ['#ffe459','M-12 16L-18-15Q-18-31-3-31Q18-31 17-11L12 18Q-1 41-12 16Z','M-13-21H-7V-15H-13ZM-4-23H2V-17H-4ZM5-20H11V-14H5ZM-9-11H-3V-5H-9ZM1-11H7V-5H1ZM-12 3Q0 11 12 3V10Q0 18-12 10Z'],
+  patitas: ['#ff9884','M-18 15Q-3-19 16 10Q24 31 2 24Q-21 33-18 15ZM-20-8A4 7 0 1 0-12-8A4 7 0 1 0-20-8M-11-20A5 8 0 1 0-1-20A5 8 0 1 0-11-20M1-19A5 8 0 1 0 11-19A5 8 0 1 0 1-19M12-6A4 7 0 1 0 20-6A4 7 0 1 0 12-6'],
+  dino: ['#6bdf89','M-10 25L-21-17L-8-5L-3-34L5-6L20-20L10 24L0 31Z','M-5 14L0 4L5 14L0 22Z'],
+  robot: ['#b8aeff','M-16-27H15V-14H-16ZM-18-9H18V14H-18ZM-13 19H13V31H-13Z','M-11-4H-4V9H-11ZM4-4H11V9H4Z'],
+  pato: ['#ffae35','M-18-23Q-9-12-4-33Q6-10 18-20L7 18Q-1 38-10 16Z','M-4-12L2 9L-3 11Z'],
+  fantasma: ['#f7f1ff','M-18 25V-11C-18-37 18-37 18-11V27L7 18L0 28L-8 18Z','M-12-13H-5V-2H-12ZM2-13H9V-2H2Z'],
+};
+
 export function decorate(g, id) {
   g.save();
   g.scale(g.canvas.width / 100, g.canvas.height / 100);
   g.lineJoin = 'round';
-  if (id === 'arena' || id === 'sandalias') {
+  if (id === 'arena' || id === 'sandalias' || soles[id]) {
     for (const side of [-1, 1]) {
       g.save();
       g.translate(50 + side * 24, 50);
       g.scale(side, 1);
       g.rotate(0.13);
-      if (id === 'arena') {
+      if (soles[id]) {
+        const [color, sole, tread] = soles[id];
+        path(g, color, sole, 2.4);
+        if (tread) path(g, ink, tread);
+      } else if (id === 'arena') {
         path(g, '#ffcd89', 'M-10 8C-10-2-22-17-6-19C13-22 14-9 10 5C9 14 16 27 1 28Q-12 28-10 8Z', 2);
         for (let i = 0; i < 5; i++) {
           const x = -11 + i * 6.8, y = -27 + i * i * .6;
@@ -759,8 +869,25 @@ export function decorate(g, id) {
     const fade = g.createLinearGradient(10, 76, 80, 26);
     fade.addColorStop(0, trailColors[id] + '00');
     fade.addColorStop(1, trailColors[id]);
-    path(g, fade, 'M10 76Q43 72 73 21L87 31Q55 77 10 76Z');
-    path(g, fade, 'M25 71Q56 59 78 24L81 27Q54 62 25 71Z');
+    if (motes[id]) {
+      for (const [x,y,s] of [[21,66,13],[43,72,17],[45,48,24],[68,47,15]]) {
+        g.save();
+        g.translate(x-s/2,y-s/2);
+        g.scale(s/100,s/100);
+        g.fillStyle = trailColors[id];
+        g.fill(new Path2D(motes[id]), 'evenodd');
+        g.restore();
+      }
+    } else if (stripes[id]) {
+      const step = 18 / stripes[id].length;
+      stripes[id].forEach((color, i) => {
+        const d = i * step - 9;
+        path(g, color, `M15 73Q47 ${65+d} 80 ${26+d}V${26+d+step}Q47 ${65+d+step} 15 73Z`);
+      });
+    } else {
+      path(g, fade, 'M10 76Q43 72 73 21L87 31Q55 77 10 76Z');
+      path(g, fade, 'M25 71Q56 59 78 24L81 27Q54 62 25 71Z');
+    }
     disc(g, paper, 80, 26, 10);
     disc(g, '#ed853a', 80, 26, 7.5);
   }

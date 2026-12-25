@@ -1,7 +1,11 @@
 import { AWARDS } from './awards.js';
 import { totalStars } from './levels.js';
 
-export const SHOP = [
+function series(type, group, items) {
+  return items.map(([id, name, price]) => ({ id, name, price, type, group }));
+}
+
+const classic = [
   { id: 'luna', type: 'coin', name: 'Media luna', price: 4 },
   { id: 'pez', type: 'coin', name: 'Pez', price: 7 },
   { id: 'rayo', type: 'coin', name: 'Relámpago', price: 9 },
@@ -32,6 +36,21 @@ export const SHOP = [
   { id: 'hongo', type: 'graffiti', name: 'Honguito', price: 2 },
   { id: 'puravida', type: 'graffiti', name: '¡Pura vida!', price: 3 },
   { id: 'tuanis', type: 'graffiti', name: '¡Tuanis!', price: 3 },
+];
+
+export const SHOP = [
+  ...classic.map(item => ({ ...item, group: { coin: 'Clásicas', trail: 'Colores', footprint: 'Playa', graffiti: 'Pared' }[item.type] })),
+  ...series('coin', 'Navidad', [['abeto','Pino',1], ['regalo','Regalo',2], ['cascabel','Cascabel',2], ['baston','Bastón',1]]),
+  ...series('coin', 'Juegos', [['mando','Control',2], ['espada','Espada',2], ['gema','Gema',1], ['invasor','Invasor',3]]),
+  ...series('coin', 'Anime', [['ninja','Ninja',2], ['mecha','Mecha solar',3], ['varita','Varita',2], ['shuriken','Estrella ninja',1]]),
+  ...series('coin', 'Chistosas', [['bigote','Bigotón',1], ['lengua','¡Bua!',2], ['ovni','Platillo',2]]),
+  ...series('coin', 'Serias', [['torre','Fortaleza',2], ['pluma','Plumilla',2], ['brujula','Brújula',2]]),
+  ...series('coin', 'Limpias', [['orbita','Órbita',1], ['gota','Gota',1], ['cubo','Cubo',1]]),
+  ...series('coin', 'De hoy', [['audifonos','Audífonos',2], ['senal','En línea',2], ['camara','Cámara',2]]),
+  ...series('trail', 'Destellos', [['centellas','Centellas',2], ['burbujas','Burbujas',2], ['astros','Estrellitas',3], ['pixeles','Píxeles',2], ['nieve','Nevada',3], ['latidos','Latidos',3]]),
+  ...series('trail', 'Cintas', [['duo','Amanecer',2], ['arcoiris','Arcoíris',4], ['cometa','Cometa',3]]),
+  ...series('footprint', 'Calzado', [['botas','Botas',1], ['tacos','Tacos',2], ['tacones','Tacones',2], ['altas','Tenis altas',2], ['zuecos','Zuecos',1]]),
+  ...series('footprint', 'Criaturas', [['patitas','Gatito',2], ['dino','Dinosaurio',2], ['robot','Robot',2], ['pato','Pato',2], ['fantasma','Fantasma',2]]),
 ];
 
 export function balance(prefs) {

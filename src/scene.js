@@ -106,7 +106,13 @@ function setPieces(obstacles) {
       : o.shape === 'ball' ? new THREE.SphereGeometry(r, 32, 24)
       : new THREE.CylinderGeometry(o.shape === 'cone' ? 0 : r, r, o.h, 40);
     // Keep the side painting off the flat caps.
-    if (o.shape) for (const group of geometry.groups.slice(1)) {
+    if (o.shape === 'pot') {
+      const uv = geometry.attributes.uv;
+      for (let i = 0; i < uv.count; i++) {
+        const top = geometry.attributes.normal.getY(i) > 0;
+        uv.setY(i, (top ? .5 : 0) + uv.getY(i) * .5);
+      }
+    } else if (o.shape) for (const group of geometry.groups.slice(1)) {
       for (let i = group.start; i < group.start + group.count; i++) {
         geometry.attributes.uv.setXY(geometry.index.getX(i), 0.5, 0.8);
       }

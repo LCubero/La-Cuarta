@@ -85,6 +85,8 @@ export function createTable(rivalPose, { yard = 'barrio', obstacles = [] } = {})
     },
     throwCoin(vel, from = FROM, tilt = TILT, spin = { x: 0, y: 0, z: 0 }, start = 0) {
       clock = start;
+      shot.speed = Math.hypot(vel.x, vel.z);
+      shot.peak = from.y;
       for (const { o, body } of movers) body.setTranslation(obstacleAt(o, clock), true);
       coin = addCoin({ p: from, q: { x: Math.sin(tilt / 2), y: 0, z: 0, w: Math.cos(tilt / 2) } });
       coin.body.setLinvel(vel, true);
@@ -124,6 +126,7 @@ export function createTable(rivalPose, { yard = 'barrio', obstacles = [] } = {})
         c.now = pose(c.body);
       }
       const { p } = coin.now;
+      shot.peak = Math.max(shot.peak, p.y);
       if (rival) {
         const r = rival.now.p;
         shot.gap = Math.max(0, Math.hypot(p.x - r.x, p.z - r.z) - 2 * COIN.radius);
