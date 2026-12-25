@@ -12,6 +12,8 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0005, RH-W-0007 y RH-W-0011, avance: séptima publicación el 25 de diciembre de 2026 a las 00:12 (Costa Rica), commit `9841a40`, con permiso de Luis Diego: vista previa al compartir el enlace y botón «Menú» con reiniciar, elegir y salir, que también abre Escape. Los archivos publicados son idénticos a los probados. En vivo se tiró en los tres motores y tres tamaños, sin errores, y la página entrega etiquetas e imagen a los lectores de WhatsApp, Facebook, X, Telegram, Discord y LinkedIn; falta verla en un chat real. Si la imagen cambia, necesita otro nombre de archivo.
+- RH-W-0007, avisos de la revisión, sin corregir: en pantalla completa, Escape a medio tiro abre el menú en vez de solo cancelar el tiro (`src/main.js`, `onFill`); y el menú no tiene pruebas automáticas en el repositorio.
 - RH-W-0005, RH-W-0010 y RH-W-0011, avance: sexta publicación el 24 de diciembre de 2026 a las 22:54 (Costa Rica), commit `9780228`, con permiso de Luis Diego. Los archivos publicados son idénticos a los probados. En vivo se completaron tiros, el menú al terminar y el enlace de reto en Chromium, Firefox y WebKit, sin errores.
 - RH-W-0009, avance, publicado: un solo círculo rojo y blanco que palpita señala la moneda, y al terminar un tiro de Práctica o un duelo un toque abre un menú. Ambos a pedido de Luis Diego.
 - RH-W-0010: un jugador automático ganó todas las partidas de El malecón y La concha, y ninguna de las últimas siete de Bola de playa ni de Atardecer; no espera a lo que se mueve. Una pestaña de prueba se cerró sola una vez, con cuatro partidas a la vez; no se repitió y no se conoce la causa.
@@ -44,7 +46,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 - RH-W-0002 a RH-W-0011 están activos. RH-W-0010 (la playa) y RH-W-0011 (reto a un amigo) están publicados y esperan la prueba de Luis Diego. RH-W-0012 (ranking) espera la decisión de tener servidor. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: aceptar el estilo, años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
-- De la sexta publicación faltan por probar: celular y iPad reales, texto al 200 %, lector de pantalla y 60 fps. En iPhone y iPad la pantalla completa solo se simuló.
+- De lo publicado faltan por probar: celular y iPad reales, texto al 200 %, lector de pantalla y 60 fps. En iPhone y iPad la pantalla completa solo se simuló.
 - Las comprobaciones de pantalla son locales e ignoradas por Git: `.repo-harness/tmp/t11/` (pruebas) y `.repo-harness/tmp/t12/` (`all.sh` las corre todas; `tour.mjs` captura cada pantalla). El repositorio solo guarda las pruebas de reglas y física.
 
 ## Siguiente paso

@@ -68,3 +68,9 @@ Este archivo registra los cambios completados en orden cronológico.
 - El círculo del piso que señala la moneda que se busca ahora es rojo y blanco y palpita, para que se note más.
 - En Práctica, al terminar el tiro, un toque, un clic o la barra espaciadora abren un menú: nueva moneda, repetir, más opciones o salir. También al terminar un duelo.
 - Sexta publicación en `l4.ld9.dev`, commit `9780228`.
+
+## 2026-12-25
+
+- Al compartir el enlace del juego se ve una imagen con el logo, el patio y dos monedas, con título y descripción.
+- El botón de pausa ahora dice «Menú» y permite seguir, reiniciar, elegir otro reto, lugar o duelo sin perder la partida mientras se elige, y salir al inicio. Escape lo abre y lo cierra; a medio tiro, cancela el tiro.
+- Séptima publicación en `l4.ld9.dev`, commit `9841a40`.
