@@ -14,7 +14,7 @@ Load when: changing physics, rendering, interface, controls, art, audio, or save
 ## Rendering And Performance
 
 - First load budget: 3 MB transferred. Target 60 fps on the reference phone; headless browsers never measure it.
-- The coin must stay distinguishable from the floor in every view. Move the camera before scaling the coin.
+- The coin must stay distinguishable from the floor in every view. Move the camera before scaling the coin. Only the coin to reach is drawn larger, and only while aiming; its circle always shows the true cuarta.
 - Pause stops physics, animation, and sound; elapsed time is discarded on resume.
 
 ## Art And Content

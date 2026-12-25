@@ -108,7 +108,7 @@ const palette = {
   escuela: ['#f7efd4', '#267f82', '#c04d32'],
   pulperia: ['#ffcc86', '#247571', '#b64945'],
   estacion: ['#a1c7da', '#224f67', '#8598a3'],
-  playa: ['#fbe3bd', '#1f8f9c', '#d9a552'],
+  playa: ['#f7a596', '#1f8f9c', '#d9a552'],
 };
 
 function hills(g) {
@@ -365,7 +365,7 @@ export function yardWall(id) {
     rect(g, wall, 0, 400, 2048, 624);
     rect(g, paper, 0, 400, 2048, 10);
     rect(g, '#102e5022', 0, 410, 2048, 13);
-    if (id === 'pulperia' || id === 'estacion') {
+    if (id === 'pulperia' || id === 'estacion' || id === 'playa') {
       for (let i = 0; i < 2048; i += 80) {
         if (id === 'pulperia') rect(g, '#793c2418', i, 425, 3, 500);
         else rect(g, '#102e501a', 0, 425 + i, 2048, 3);
@@ -545,11 +545,19 @@ export function decorate(g, id) {
   if (Object.hasOwn(murals, id)) {
     for (const [color, shape] of murals[id]) path(g, color, shape, 2.5);
   } else {
-    for (let i = 1; i <= 9; i++) {
-      const x = 10 + i * 8, y = 75 - i * i * .62;
-      disc(g, ink, x, y, i * .8 + 1);
-      disc(g, trailColors[id], x, y, i * .8);
+    const at = t => [10 + t * 74, 76 - t * t * 50];
+    g.strokeStyle = trailColors[id];
+    for (let i = 0; i < 40; i++) {
+      g.globalAlpha = i / 40;
+      g.lineWidth = 2 + i * .35;
+      g.beginPath();
+      g.moveTo(...at(i / 40));
+      g.lineTo(...at((i + 1.1) / 40));
+      g.stroke();
     }
+    g.globalAlpha = 1;
+    disc(g, ink, ...at(1), 10);
+    disc(g, '#ed853a', ...at(1), 7.5);
   }
   g.restore();
 }

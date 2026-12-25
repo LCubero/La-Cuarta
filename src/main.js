@@ -16,7 +16,7 @@ import { ICONS } from './art.js';
 import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
-import { showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
+import { magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, play, practice } from './match.js';
 import { load, save } from './store.js';
 import { canFill, filled, onFill, toggleFill } from './fullscreen.js';
@@ -1491,6 +1491,7 @@ function frame(now) {
   const player = table.coin ? state.shooter : game.turn;
   const [moving, target] = player === 1 ? [mine, theirs] : [theirs, mine];
   moving.visible = true;
+  moving.scale.setScalar(1);
   if (table.coin) {
     place(moving, table.coin, k);
     const t = clamp(table.shot.time / RELEASE_S, 0, 1);
@@ -1501,6 +1502,7 @@ function frame(now) {
   target.visible = cuartaRing.visible = Boolean(table.rival);
   if (table.rival) {
     place(target, table.rival, k);
+    magnify(target, state.phase === 'aim', court.clientHeight, calm.matches ? 1 : 1 - Math.exp(-dt * 9));
     cuartaRing.position.set(target.position.x, 0.0015, target.position.z);
   }
 
@@ -1544,7 +1546,7 @@ function frame(now) {
   camera.lookAt(look);
   if (aiming) holdCoin(moving, camera, state.power);
   if (lesson && aiming) pointHint();
-  showTrail(tracing && prefs.trail);
+  showTrail(tracing && prefs.trail, dt, court.clientHeight);
   updateEffects(dt, calm.matches);
   paintCourt();
 

@@ -75,3 +75,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - El botón de pausa ahora dice «Menú» y permite seguir, reiniciar, elegir otro reto, lugar o duelo sin perder la partida mientras se elige, y salir al inicio. Escape lo abre y lo cierra; a medio tiro, cancela el tiro.
 - Séptima publicación en `l4.ld9.dev`, commit `9841a40`.
 - En pantalla completa, Escape a medio tiro cancela el tiro y ya no abre el menú. Todavía sin publicar.
+- La moneda que hay que alcanzar se dibuja más grande mientras se apunta, las estelas son una cinta fina y transparente, y la pared de la playa es de tablas color coral. Todavía sin publicar.

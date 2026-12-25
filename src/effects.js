@@ -5,58 +5,73 @@ import { drift, camera, mine, theirs, scene } from './scene.js';
 import { COIN, CUARTA, MARK } from './shot.js';
 import { paint, trailColors } from './textures.js';
 
-// Reuse the last few visible coin positions. Depth testing keeps the dots behind solid surfaces.
-const wake = new THREE.Group();
-const trailMap = paint(32, g => {
-  g.fillStyle = 'white';
-  g.beginPath();
-  g.arc(16, 16, 14, 0, 7);
-  g.strokeStyle = '#102e50';
-  g.lineWidth = 4;
-  g.stroke();
-  g.fill();
-});
-for (let i = 0; i < 10; i++) {
-  const fade = 1 - i / 10;
-  const dot = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: trailMap, opacity: 0.85 * fade, depthWrite: false, sizeAttenuation: false,
-  }));
-  dot.scale.setScalar(0.015 * fade);
-  wake.add(dot);
+// A soft ribbon behind the coin: as wide as the coin where it starts, thin and clear where it ends.
+const TRAIL = { life: 0.26, points: 40, alpha: 0.7 };
+const ribbon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
+  vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+}));
+{
+  // Three points across: the middle has the color and both edges are clear.
+  const index = [];
+  for (let i = 0; i < TRAIL.points - 1; i++) {
+    for (const a of [i * 3, i * 3 + 1]) index.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
+  }
+  ribbon.geometry.setIndex(index);
+  ribbon.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL.points * 9), 3));
+  ribbon.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL.points * 12), 4));
+  ribbon.frustumCulled = false;
+  ribbon.visible = false;
 }
-scene.add(wake);
-const projectedDot = new THREE.Vector3();
-let samples = 0;
+scene.add(ribbon);
+let path = []; // newest first: { p, age }
+const along = new THREE.Vector3();
+const across = new THREE.Vector3();
+const tint = new THREE.Color();
 
-export function showTrail(id) {
-  wake.visible = Boolean(id);
+/** Called once per frame; without an id the trail is forgotten. */
+export function showTrail(id, dt = 0, height = 1) {
+  ribbon.visible = false;
   if (!id) {
-    samples = 0;
+    path = [];
     return;
   }
-  camera.updateMatrixWorld();
-  const scale = camera.projectionMatrix.elements[5];
-  for (let i = 0; i < coins.length; i++) {
-    const item = coins[i];
-    item.pos.copy(item.coin.position).applyMatrix4(camera.matrixWorldInverse);
-    item.radius = COIN.radius * scale / -item.pos.z;
-    item.pos.applyMatrix4(camera.projectionMatrix);
-  }
-  const dots = wake.children;
-  for (let i = dots.length - 1; i >= 0; i--) {
-    const dot = dots[i];
-    dot.visible = i > 0 && i <= samples;
-    dot.position.copy(i ? dots[i - 1].position : mine.position);
-    if (!dot.visible) continue;
-    projectedDot.copy(dot.position).project(camera);
-    for (let j = 0; j < coins.length; j++) {
-      const { coin, pos, radius } = coins[j];
-      if (coin.visible && Math.hypot((pos.x - projectedDot.x) * camera.aspect, pos.y - projectedDot.y)
-        < radius + dot.scale.x * scale) dot.visible = false;
+  for (const step of path) step.age += dt;
+  path = [{ p: mine.position.clone(), age: 0 }, ...path.filter(step => step.age < TRAIL.life)].slice(0, TRAIL.points);
+  if (path.length < 3) return;
+  const { position, color } = ribbon.geometry.attributes;
+  tint.set(trailColors[id]);
+  // Never thinner than a few pixels, or it would vanish from afar.
+  const pixel = 2 / (camera.projectionMatrix.elements[5] * height);
+  let gone = 0;
+  for (let i = 0; i < path.length; i++) {
+    const { p, age } = path[i];
+    if (i) gone += p.distanceTo(path[i - 1].p);
+    along.subVectors(path[Math.max(i - 1, 0)].p, path[Math.min(i + 1, path.length - 1)].p);
+    across.subVectors(camera.position, p).cross(along).normalize();
+    const left = 1 - age / TRAIL.life;
+    const half = Math.max(COIN.radius, 4 * pixel * camera.position.distanceTo(p));
+    // It starts at the rim, so the coin itself stays clean.
+    const alpha = TRAIL.alpha * left * Math.min(1, Math.max(0, gone / COIN.radius - 0.8));
+    for (let side = -1; side <= 1; side++) {
+      const at = i * 3 + side + 1;
+      const wide = side * half * (0.25 + 0.75 * left);
+      position.setXYZ(at, p.x + across.x * wide, p.y + across.y * wide, p.z + across.z * wide);
+      color.setXYZW(at, tint.r, tint.g, tint.b, side ? 0 : alpha);
     }
-    dot.material.color.set(trailColors[id]);
   }
-  if (samples < dots.length) samples++;
+  position.needsUpdate = color.needsUpdate = true;
+  ribbon.geometry.setDrawRange(0, (path.length - 1) * 12);
+  ribbon.visible = true;
+}
+
+/** From afar a coin is a few pixels wide: the one to reach is drawn larger while aiming. The physics never knows. */
+export function magnify(mesh, on, height, blend) {
+  const depth = -along.copy(mesh.position).applyMatrix4(camera.matrixWorldInverse).z;
+  const pixels = COIN.radius * camera.projectionMatrix.elements[5] * height / depth;
+  const goal = on ? Math.min(Math.max(20 / pixels, 1), 6) : 1;
+  const size = mesh.scale.x + (goal - mesh.scale.x) * blend;
+  mesh.scale.setScalar(size);
+  mesh.position.y *= size; // still resting on the floor
 }
 
 function chalk(size, draw) {
