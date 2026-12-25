@@ -611,18 +611,28 @@ function editMural(item, finish) {
   const frame = $('stencil');
   let current = prefs.murals[id];
   let grab;
+  const points = new Map();
   let scale;
   function update() {
     const { x, y, size } = current;
     setGraffiti({ ...prefs.murals, [id]: current }, id);
     const side = size * scale;
+    const left = wall.clientWidth / 2 + x * scale;
+    const top = wall.clientHeight / 2 + (MARK.maxY / 2 - y) * scale;
+    const turn = current.turn ?? 0;
     Object.assign(frame.style, {
-      width: side + 'px', height: side + 'px',
-      left: wall.clientWidth / 2 + x * scale + 'px',
-      top: wall.clientHeight / 2 + (MARK.maxY / 2 - y) * scale + 'px',
+      width: side + 'px', height: side + 'px', rotate: turn + 'deg',
+      left: left + 'px', top: top + 'px',
     });
+    const angle = (turn + 45) * Math.PI / 180;
+    const reach = Math.max(50, side / Math.SQRT2 + 19);
+    for (const [handle, direction] of [[$('resize-mark'), 1], [$('turn-mark'), -1]]) {
+      handle.style.left = clamp(left + direction * reach * Math.cos(angle), 24, wall.clientWidth - 24) + 'px';
+      handle.style.top = clamp(top + direction * reach * Math.sin(angle), 24, wall.clientHeight - 28) + 'px';
+    }
+    $('resize-mark').firstElementChild.style.rotate = turn + 'deg';
     $('smaller').disabled = size === sizes[0];
-    $('larger').disabled = size === sizes.at(-1);
+    $('larger').disabled = positionMural(0, 1, 9, current.turn).size <= size;
     if (document.activeElement === document.body) wall.focus();
   }
   function selectCopy(key) {
@@ -641,7 +651,7 @@ function editMural(item, finish) {
     $('duplicate').textContent = list.length === 5 ? 'Máx. 5 copias' : $('duplicate').disabled ? 'Pared llena (12)' : 'Añadir copia';
   }
   function layout() {
-    scale = Math.min(wall.clientWidth / 4.3, wall.clientHeight / (MARK.maxY + 0.3));
+    scale = Math.min((wall.clientWidth - 68) / (2 * MARK.x), (wall.clientHeight - 68) / MARK.maxY);
     const margin = (wall.clientHeight - MARK.maxY * scale) / 2;
     canvas.style.clipPath = 'inset(' + Math.max(0, margin - 0.45 * scale) + 'px 0 ' +
       (canvas.clientHeight - wall.clientHeight + margin) + 'px 0)';
@@ -657,7 +667,7 @@ function editMural(item, finish) {
     prefs.murals[id] = current;
     save(prefs);
     $('position').textContent = name + ': ' + Math.round((x + MARK.x) * 100) +
-      ' cm desde la izquierda, altura ' + Math.round(y * 100) + ' cm, tamaño ' + Math.round(size * 100) + ' cm.';
+      ' cm desde la izquierda, altura ' + Math.round(y * 100) + ' cm, tamaño ' + Math.round(size * 100) + ' cm, giro ' + (current.turn ?? 0) + '°.';
   }
   function close(remove) {
     if (remove) {
@@ -666,6 +676,7 @@ function editMural(item, finish) {
       if (keys().length) return selectCopy(keys()[0]);
       save(prefs);
     } else if (grab) commit();
+    wall.classList.remove('touching');
     observer.disconnect();
     canvas.style.clipPath = '';
     editing = null;
@@ -674,25 +685,54 @@ function editMural(item, finish) {
     renderer.render(scene, camera);
     finish();
   }
-  function grow(step) {
-    const size = sizes[clamp(sizes.indexOf(current.size) + step, 0, sizes.length - 1)];
-    current = positionMural(current.x, current.y, size);
+  function adjust(step, degrees = 0) {
+    const size = step ? Math.round((current.size + step * 0.05) * 100) / 100 : current.size;
+    current = positionMural(current.x, current.y, size, (current.turn ?? 0) + degrees);
     update();
     commit();
   }
-  frame.onpointerdown = e => {
-    if (grab || e.button !== 0) return;
-    frame.setPointerCapture(e.pointerId);
-    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, start: current };
+  function measure() {
+    const [a, b] = points.values();
+    const dx = a.clientX - (b?.clientX ?? grab.cx);
+    const dy = a.clientY - (b?.clientY ?? grab.cy);
+    return { dx, dy, distance: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) };
+  }
+  function begin(mode) {
+    const box = frame.getBoundingClientRect();
+    grab = { mode, start: current, cx: box.left + box.width / 2, cy: box.top + box.height / 2 };
+    grab.origin = measure();
+  }
+  wall.onpointerdown = e => {
+    if (e.button !== 0 || points.size >= 2) return;
+    const handle = e.target.closest('.handle');
+    if (!handle && e.target !== frame && e.pointerType !== 'touch') return;
+    wall.setPointerCapture(e.pointerId);
+    points.set(e.pointerId, e);
+    wall.classList.toggle('touching', e.pointerType === 'touch');
+    begin(points.size === 2 ? 'pinch' : handle?.id ?? (e.target === frame ? 'move' : 'wait'));
   };
-  frame.onpointermove = e => {
-    if (grab?.id !== e.pointerId) return;
-    current = positionMural(grab.start.x + (e.clientX - grab.x) / scale,
-      grab.start.y - (e.clientY - grab.y) / scale, current.size);
+  wall.onpointermove = e => {
+    if (!grab || !points.has(e.pointerId)) return;
+    points.set(e.pointerId, e);
+    const { start, mode, origin } = grab;
+    if (mode === 'wait') return;
+    const now = measure();
+    let { x, y, size, turn = 0 } = start;
+    if (mode === 'move') {
+      x += (now.dx - origin.dx) / scale;
+      y -= (now.dy - origin.dy) / scale;
+    } else {
+      if (mode === 'pinch') size *= now.distance / Math.max(1, origin.distance);
+      if (mode === 'resize-mark') size += (now.distance - origin.distance) * Math.SQRT2 / scale;
+      if (mode !== 'resize-mark') turn += (now.angle - origin.angle) * 180 / Math.PI;
+    }
+    current = positionMural(x, y, size, turn);
     update();
   };
-  frame.onlostpointercapture = e => {
-    if (grab?.id !== e.pointerId || !editing) return;
+  wall.onpointerup = wall.onpointercancel = wall.onlostpointercapture = e => {
+    if (!points.delete(e.pointerId) || !editing) return;
+    if (points.size) return begin('move');
+    wall.classList.remove('touching');
     grab = null;
     commit();
   };
@@ -700,18 +740,22 @@ function editMural(item, finish) {
     const moves = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] };
     if (moves[e.key]) {
       const [dx, dy] = moves[e.key];
-      current = positionMural(current.x + dx * 0.05, current.y + dy * 0.05, current.size);
+      current = positionMural(current.x + dx * 0.05, current.y + dy * 0.05, current.size, current.turn);
       update();
       commit();
-    } else if (e.key === '+' || e.key === '=') grow(1);
-    else if (e.key === '-') grow(-1);
+    } else if (e.key === '+' || e.key === '=') adjust(1);
+    else if (e.key === '-') adjust(-1);
+    else if (e.key.toLowerCase() === 'q') adjust(0, -15);
+    else if (e.key.toLowerCase() === 'e') adjust(0, 15);
     else if (e.key === 'Escape') close(false);
     else return;
     e.preventDefault();
     e.stopPropagation();
   };
-  $('smaller').onclick = () => grow(-1);
-  $('larger').onclick = () => grow(1);
+  $('smaller').onclick = () => adjust(-1);
+  $('larger').onclick = () => adjust(1);
+  $('left-turn').onclick = () => adjust(0, -15);
+  $('right-turn').onclick = () => adjust(0, 15);
   $('choose').onclick = () => {
     const list = keys();
     selectCopy(list[(list.indexOf(id) + 1) % list.length]);

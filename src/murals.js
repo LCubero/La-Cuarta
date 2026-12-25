@@ -1,13 +1,20 @@
 import { MARK } from './shot.js';
 
-export const sizes = [0.6, 0.85, 1.2];
+export const sizes = [0.4, 2]; // metres: the smallest and the largest
 
-export function place(x, y, size) {
-  const r = size / 2;
+export function place(x, y, size, degrees = 0) {
+  const angle = (Math.round(degrees) % 360 + 360) % 360;
+  const turn = Math.min(angle, 360 - angle) <= 4 ? 0 : angle;
+  // Keep the rotated square's bounding box inside the wall by insetting each edge by its half-width.
+  const a = (turn % 90) * Math.PI / 180;
+  const span = Math.cos(a) + Math.sin(a);
+  size = Math.max(sizes[0], Math.min(sizes[1], Math.floor(100 * MARK.maxY / span) / 100, size));
+  const r = size / 2 * span;
   return {
     x: Math.max(-MARK.x + r, Math.min(MARK.x - r, x)),
     y: Math.max(r, Math.min(MARK.maxY - r, y)),
     size,
+    ...(turn && { turn }),
   };
 }
 
@@ -58,9 +65,10 @@ export function readMurals(value, owned) {
     if (value.murals === undefined && value.graffiti === id) result[id] = initial(id);
     for (const key of slots(id)) {
       if (Object.keys(result).length >= 12) return result;
-      const { x, y, size } = value.murals?.[key] ?? {};
-      if (!sizes.includes(size) || !Number.isFinite(x) || !Number.isFinite(y)) continue;
-      const bounded = place(x, y, size);
+      const { x, y, size, turn = 0 } = value.murals?.[key] ?? {};
+      if (![x, y, size].every(Number.isFinite) || size < sizes[0] || size > sizes.at(-1)) continue;
+      if (!Number.isInteger(turn) || turn < 0 || turn >= 360) continue;
+      const bounded = place(x, y, size, turn);
       if (bounded.x === x && bounded.y === y) result[key] = bounded;
     }
   }

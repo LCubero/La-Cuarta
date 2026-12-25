@@ -38,7 +38,7 @@ export function setGraffiti(placements, editing) {
   }
   if (name) signed = name;
   for (const mesh of murals.values()) mesh.visible = false;
-  for (const [id, { x, y, size }] of Object.entries(placements || {})) {
+  for (const [id, { x, y, size, turn = 0 }] of Object.entries(placements || {})) {
     const [design] = id.split(':');
     if (design === 'apodo' && !name) continue;
     if (!murals.has(id)) {
@@ -53,6 +53,7 @@ export function setGraffiti(placements, editing) {
     mesh.visible = true;
     mesh.position.set(x, y, 0.001);
     mesh.scale.setScalar(size);
+    mesh.rotation.z = -turn * Math.PI / 180;
     mesh.material.opacity = editing === id ? 1 : 0.52;
     mesh.renderOrder = editing === id ? -1 : -2;
   }

@@ -98,16 +98,22 @@
       <div id="wall" tabindex="0" role="application" aria-describedby="wall-tip">
         <h2 id="wall-name"></h2>
         <div id="stencil"></div>
+        <div class="handle" id="resize-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M4 4L22 22M4 13V4H13M13 22H22V13"/>
+        </svg></div>
+        <div class="handle" id="turn-mark" aria-hidden="true">↻</div>
       </div>
       <div id="tools">
         <div class="copies">
           <button id="choose"></button>
           <button id="duplicate">Añadir copia</button>
         </div>
-        <p id="wall-tip">Arrastra el grafiti o usa las flechas.</p>
+        <p id="wall-tip"><span class="by-touch">Arrastra. Con dos dedos lo giras y agrandas.</span><span class="by-keys">Arrastra las marcas o usa el teclado. Flechas: mover · + y −: tamaño · Q y E: girar · Esc: listo.</span></p>
         <div class="row">
           <button id="smaller" aria-label="Más pequeño">−</button>
           <button id="larger" aria-label="Más grande">+</button>
+          <button id="left-turn" aria-label="Girar a la izquierda">↶</button>
+          <button id="right-turn" aria-label="Girar a la derecha">↷</button>
           <button id="remove">Quitar</button>
           <button id="done" class="primary">Listo</button>
         </div>
