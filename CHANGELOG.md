@@ -81,3 +81,4 @@ Este archivo registra los cambios completados en orden cronológico.
 - Personalizar: dos monedas y dos estelas más, y huellas para elegir (pies descalzos o chancletas). Todavía sin publicar.
 - Logros: 14 más, 28 en total. Cada logro da 2 estrellas para gastar, también los que ya se tenían. Todavía sin publicar.
 - Ranking de Racha, semanal e histórico, con apodo y sin cuentas. El servidor y su base de datos están en `server/`. Todavía sin publicar ni instalar.
+- El apodo del ranking también es un grafiti, gratis, y cambia solo si cambia el apodo. Monedas, aro del reto y títulos quedaron centrados. Todavía sin publicar.

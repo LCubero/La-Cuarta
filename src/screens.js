@@ -295,6 +295,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const cards = [];
     let pending = null;
     let tabType = 'coin';
+    const has = item => !item.price || prefs.owned.includes(item.id);
     /** What is being bought, or else what is in use, at a size worth looking at. */
     function feature() {
       const mine = cards.filter(c => c.type === tabType);
@@ -312,7 +313,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       }
       add(showcase, 'b', item.name);
       add(showcase, 'span', pending ? '¿La compras por ' + item.price + ' estrellas?'
-        : tabType === 'graffiti' ? copies(prefs.murals, item.id).length ? 'En tu pared' : prefs.owned.includes(item.id) ? 'Listo para colocar' : item.price + ' estrellas'
+        : tabType === 'graffiti' ? copies(prefs.murals, item.id).length ? 'En tu pared' : has(item) ? 'Listo para colocar' : item.price + ' estrellas'
         : prefs[tabType] === item.id ? 'En uso' : item.price + ' estrellas');
     }
     function refresh() {
@@ -324,7 +325,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         if (type === 'trail') card.querySelector('img').src = coinImage(prefs.coin);
         if (item.price) card.querySelector('small').textContent = prefs.owned.includes(item.id) ? 'Comprado' : item.price + ' estrellas';
         const missing = item.price - available;
-        const owned = item.need || prefs.owned.includes(item.id);
+        const owned = has(item);
         if (item.need) {
           const { now, goal } = progressOf(item, prefs);
           card.disabled = now < goal;
@@ -349,7 +350,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     }
     function select(item, type) {
       let message;
-      if (!item.need && !prefs.owned.includes(item.id)) {
+      if (!has(item)) {
         if (pending !== item.id) {
           pending = item.id;
           refresh();
@@ -365,7 +366,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       pending = null;
       save(prefs);
       refresh();
-      if (type === 'graffiti' && prefs.owned.includes(item.id)) {
+      if (type === 'graffiti' && has(item)) {
         return editMural(item, () => {
           refresh();
           $(item.id).focus();
@@ -387,14 +388,14 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           coin: 'La moneda que tiras. Los diseños no cambian el tiro.',
           trail: 'El rastro que deja en el aire. Gana estrellas en Retos y con logros.',
           footprint: 'Elige las huellas que marcan desde dónde tiras.',
-          graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.',
+          graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.' + (ranking.name() ? '' : ' Si te pones un apodo en Ranking, también podrás pintarlo.'),
         }[type];
         refresh();
       }, 'show-' + type);
       groups.push({ group, tab });
       if (type === 'coin') add(group, 'h2', 'Se ganan jugando');
       let shop = false;
-      for (const item of type === 'coin' ? COINS : SHOP.filter(i => i.type === type)) {
+      for (const item of type === 'coin' ? COINS : SHOP.filter(i => i.type === type && (i.id !== 'apodo' || ranking.name()))) {
         if (type === 'coin' && item.price && !shop) {
           add(group, 'h2', 'Con estrellas');
           shop = true;
@@ -551,8 +552,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     add(form, 'p', 'De 2 a 16 letras o números. Puedes usar espacios, puntos y guiones. Sin insultos ni enlaces.');
     const actions = add(form, 'div');
     actions.className = 'categories';
-    const save = add(actions, 'button', 'Guardar');
-    save.className = 'primary';
+    const accept = add(actions, 'button', 'Guardar');
+    accept.className = 'primary';
     button(actions, 'Cancelar', () => {
       form.hidden = true;
       profile.hidden = false;
@@ -571,6 +572,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       input.readOnly = true;
       for (const el of form.querySelectorAll('button')) el.disabled = true;
       const result = await (remove ? ranking.remove() : ranking.save(input.value));
+      if (remove && result.ok) {
+        for (const key of copies(prefs.murals, 'apodo')) delete prefs.murals[key];
+        save(prefs);
+      }
       if (!box.isConnected) return;
       if (result.ok || result.error === 401) return leaderboard(false, period);
       input.readOnly = false;

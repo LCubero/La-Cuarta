@@ -1,4 +1,5 @@
 // What the player sees: yard, light, coins and aiming marks. No rules and no input here.
+import { ranking } from './ranking.js';
 import { decorate, paint, relief, remint, yardFloor, yardWall, obstacleMap, roundMap } from './textures.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -25,11 +26,22 @@ const dotTexture = () =>
 const designs = new Map();
 const murals = new Map();
 const square = new THREE.PlaneGeometry(1, 1);
+let signed; // the nickname as last painted
 export function setGraffiti(placements, editing) {
+  const name = ranking.name();
+  const tag = designs.get('apodo');
+  if (tag && name && name !== signed) {
+    const g = tag.image.getContext('2d');
+    g.clearRect(0, 0, 256, 256);
+    decorate(g, 'apodo');
+    tag.needsUpdate = true;
+  }
+  if (name) signed = name;
   for (const mesh of murals.values()) mesh.visible = false;
   for (const [id, { x, y, size }] of Object.entries(placements || {})) {
+    const [design] = id.split(':');
+    if (design === 'apodo' && !name) continue;
     if (!murals.has(id)) {
-      const [design] = id.split(':');
       if (!designs.has(design)) designs.set(design, paint(256, g => decorate(g, design)));
       const map = designs.get(design);
       const mesh = new THREE.Mesh(square,

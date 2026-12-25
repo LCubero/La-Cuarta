@@ -15,6 +15,7 @@ export const SHOP = [
   { id: 'hielo', type: 'trail', name: 'Hielo', price: 5 },
   { id: 'brasa', type: 'trail', name: 'Brasa', price: 7 },
   { id: 'menta', type: 'trail', name: 'Menta', price: 9 },
+  { id: 'apodo', type: 'graffiti', name: 'Tu apodo', text: 'Gratis: es tu firma.', price: 0 },
   { id: 'olas', type: 'graffiti', name: 'Olas', price: 4 },
   { id: 'sierra', type: 'graffiti', name: 'Cumbres', price: 6 },
   { id: 'brote', type: 'graffiti', name: 'Brote', price: 7 },

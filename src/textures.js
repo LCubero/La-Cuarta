@@ -1,3 +1,5 @@
+import { nameLines } from './murals.js';
+import { ranking } from './ranking.js';
 import * as THREE from 'three';
 
 export function paint(size, draw) {
@@ -635,7 +637,16 @@ function letter(g, lines) {
     g.fillStyle = color;
     g.fillText(text, 50, y, 94);
   }
-  if (lines.length === 1) path(g, yellow, 'M14 73Q50 64 87 72Q52 71 18 80Z', 2.5);
+  if (lines.length === 1) path(g, yellow, 'M14 77Q50 68 87 76Q52 75 18 84Z', 2.5);
+}
+
+/** The player's own nickname, as large as it fits. */
+function signature(g) {
+  const lines = nameLines(ranking.name() ?? 'Apodo');
+  g.font = '700 100px B, sans-serif';
+  const sizes = lines.map(text => Math.min(lines.length > 1 ? 44 : 50, 8300 / g.measureText(text).width));
+  const top = lines.length > 1 ? 48 : 50 + sizes[0] * 0.36;
+  return lines.map((text, i) => [text, sizes[i], i ? top + sizes[1] * 0.72 + 7 : top, i ? '#ff83a2' : '#ffce38']);
 }
 
 export function decorate(g, id) {
@@ -661,7 +672,8 @@ export function decorate(g, id) {
       }
       g.restore();
     }
-  } else if (Object.hasOwn(words, id)) letter(g, words[id]);
+  } else if (id === 'apodo') letter(g, signature(g));
+  else if (Object.hasOwn(words, id)) letter(g, words[id]);
   else if (Object.hasOwn(murals, id)) {
     for (const [color, shape] of murals[id]) path(g, color, shape, 2.5);
   } else {

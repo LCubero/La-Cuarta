@@ -40,7 +40,18 @@ export function addCopy(wall, id) {
   return key;
 }
 
+/** A nickname as painted: one line, or two when it would be too small. */
+export function nameLines(name) {
+  const text = name.toUpperCase();
+  if (text.length <= 8) return [text];
+  const middle = text.length / 2;
+  const gaps = [...text.matchAll(/[ _-]/g)].map(m => m.index).sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
+  if (gaps.length) return [text.slice(0, gaps[0]), text.slice(gaps[0] + 1)];
+  return text.length <= 10 ? [text] : [text.slice(0, Math.ceil(middle)), text.slice(Math.ceil(middle))];
+}
+
 export function readMurals(value, owned) {
+  value ??= {};
   const result = {};
   for (const { id, type } of owned) {
     if (type !== 'graffiti') continue;

@@ -33,7 +33,7 @@ function settings(value) {
     owned: owned.map(i => i.id),
     trail: selection('trail'),
     footprint: selection('footprint'),
-    murals: readMurals(value, owned),
+    murals: readMurals(value, [...owned, ...SHOP.filter(i => !i.price)]),
     progress,
     awards: AWARDS.map(a => a.id).filter(id => awards.includes(id)),
     streak: count(value?.streak),
