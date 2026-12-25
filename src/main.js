@@ -760,7 +760,7 @@ function resize() {
   const { clientWidth: w, clientHeight: h } = court;
   if (!w || !h) return;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  arc.material.size = 9 * renderer.getPixelRatio();
+  arc.material.size = dotGap() * 0.6; // three.js already counts the pixel ratio
   const safe = court.getBoundingClientRect(), screen = canvas.getBoundingClientRect();
   topBand = safe.top - screen.top;
   leftBand = safe.left - screen.left;
@@ -1408,6 +1408,35 @@ function drawPower() {
   if ($('percent').textContent !== text) $('percent').textContent = text;
 }
 
+// The dots of the throw keep the same distance on the screen: far away, even steps in metres would pile up.
+const dotGap = () => clamp(court.clientHeight * 0.019, 12, 24);
+const dots = [];
+function dotPath(at) {
+  const { position, color } = arc.geometry.attributes;
+  const gap = dotGap();
+  const spot = t => {
+    const p = at(t);
+    point.set(p.x, p.y, p.z).project(camera);
+    return { p, x: point.x * court.clientWidth / 2, y: point.y * court.clientHeight / 2 };
+  };
+  const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) >= gap;
+  const last = spot(1); // where it hits the wall is always shown
+  dots.length = 0;
+  let previous = spot(0);
+  for (let i = 1; i < 160 && dots.length < position.count - 1; i++) {
+    const next = spot(i / 160);
+    // Going up and coming down can cross the same place: one dot is enough there.
+    if (far(next, previous) && far(next, last) && dots.every(dot => far(next, dot))) dots.push(previous = next);
+  }
+  dots.push(last);
+  dots.forEach(({ p }, i) => {
+    position.setXYZ(i, p.x, p.y, p.z);
+    color.setW(i, i === dots.length - 1 ? 1 : 0.9 - 0.45 * i / dots.length);
+  });
+  position.needsUpdate = color.needsUpdate = true;
+  arc.geometry.setDrawRange(0, dots.length);
+}
+
 function clearEffects() {
   showTrail(null);
   $('hint').hidden = true;
@@ -1572,12 +1601,7 @@ function frame(now) {
     // Without a chosen strength yet, preview a medium throw.
     const vel = velocity(state.power || 0.5);
     const end = (setup.from.z - COIN.radius) / -vel.z;
-    const pos = arc.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const p = arcPoint(vel, (end * i) / (pos.count - 1), setup.from);
-      pos.setXYZ(i, p.x, p.y, p.z);
-    }
-    pos.needsUpdate = true;
+    dotPath(t => arcPoint(vel, end * t, setup.from));
   }
   drawPower();
 

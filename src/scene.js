@@ -15,10 +15,10 @@ export const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 30);
 const dotTexture = () =>
   paint(64, (g) => {
     g.beginPath();
-    g.arc(32, 32, 24, 0, 7);
+    g.arc(32, 32, 26, 0, 7);
     g.fillStyle = '#ffffff';
     g.fill();
-    g.lineWidth = 12;
+    g.lineWidth = 9;
     g.strokeStyle = '#071f39';
     g.stroke();
   });
@@ -277,8 +277,9 @@ export const markRing = flatRing(0.025, 0.057, '#071f39');
 markRing.add(new THREE.Mesh(new THREE.RingGeometry(0.034, 0.048, 64), new THREE.MeshBasicMaterial({ color: '#ffffff' })));
 markRing.children[0].position.z = 0.0005;
 export const arc = new THREE.Points(
-  new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(28 * 3), 3)),
-  new THREE.PointsMaterial({ map: dotTexture(), size: 9, sizeAttenuation: false, transparent: true, depthTest: false }),
+  new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(48 * 3), 3))
+    .setAttribute('color', new THREE.BufferAttribute(new Float32Array(48 * 4).fill(1), 4)),
+  new THREE.PointsMaterial({ map: dotTexture(), size: 7, sizeAttenuation: false, transparent: true, depthTest: false, vertexColors: true }),
 );
 arc.frustumCulled = false;
 scene.add(arc);
