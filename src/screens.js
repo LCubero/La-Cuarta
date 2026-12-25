@@ -542,7 +542,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const input = add(label, 'input');
     Object.assign(input, { id: 'nickname', value: name ?? '', autocomplete: 'off', spellcheck: false });
     add(form, 'p', 'Guardamos tu apodo y tus rachas, sin correo. No uses tu nombre completo.');
-    add(form, 'p', 'De 2 a 16 letras o números. Puedes usar espacios y guiones. Sin insultos ni enlaces.');
+    add(form, 'p', 'De 2 a 16 letras o números. Puedes usar espacios, puntos y guiones. Sin insultos ni enlaces.');
     const actions = add(form, 'div');
     actions.className = 'categories';
     const save = add(actions, 'button', 'Guardar');
@@ -569,7 +569,12 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       if (result.ok || result.error === 401) return leaderboard(false, period);
       input.readOnly = false;
       for (const el of form.querySelectorAll('button')) el.disabled = false;
-      feedback.textContent = result.error === 400 ? 'Ese apodo no se permite. Prueba con otro.' : failure(result.error);
+      const wrong = input.value.trim();
+      const odd = wrong.match(/[^a-záéíóúüñ0-9 ._-]/iu)?.[0];
+      feedback.textContent = result.error !== 400 ? failure(result.error)
+        : wrong.length < 2 || wrong.length > 16 ? 'Tu apodo debe tener de 2 a 16 letras o números.'
+          : odd ? `Tu apodo no puede llevar «${odd}».`
+            : 'Ese apodo parece un insulto o un enlace. Prueba con otro.';
       input.focus();
     }
     form.onsubmit = e => { e.preventDefault(); submit(false); };

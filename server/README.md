@@ -17,7 +17,7 @@ Cuerpos JSON de hasta 1024 bytes con `Content-Type: application/json`.
 
 - `POST /api/player {name}` devuelve `{id,key}`. Guarde ambos en el dispositivo.
   No hay recuperación. Apodo no exclusivo de 2 a 16 caracteres: letras españolas,
-  números, espacios, guiones y guiones bajos. Hay filtro de insultos y enlaces.
+  números, espacios, puntos de iniciales, guiones y guiones bajos. Hay filtro de insultos y enlaces.
 - Envíe `Authorization: Bearer ID:KEY` en adelante (opcional para consultar).
   `PATCH /api/player {name}` cambia el apodo y `DELETE /api/player` borra
   jugador, partidas y resultados. Ambos devuelven `{ok:true}`.

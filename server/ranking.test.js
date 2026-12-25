@@ -99,11 +99,11 @@ it('breaks simultaneous ties by first attainment and includes #51 separately', (
 
 it('filters insults, links and confusables while preserving Spanish', async () => {
   const p = await call('player', { name: '  María  José ' });
-  for (const name of ['x', 'a'.repeat(17), 'p ü t 4', 'mier da', 'gran_puta', 'coño', 'm13rda', 'F_u-cK', 'аna', 'a\u200bb', 'www punto com', 'foo.es', 'https://x', 22]) {
+  for (const name of ['x', 'a'.repeat(17), 'p ü t 4', 'mier da', 'gran_puta', 'coño', 'm13rda', 'F_u-cK', 'аna', 'a\u200bb', 'www punto com', 'foo.es', 'x.com', 'mi.sitio', 'p.u.t.a', '..', 'https://x', 22]) {
     await call('player', { name }, p, 400, 'PATCH');
   }
   expect(game.list()).toEqual([{ id: p.id, name: 'María José' }]);
-  for (const name of ['Vergara', 'Pichardo', 'Computadora', 'Icono', 'Toño', 'Marco Noguera']) await call('player', { name }, p, 200, 'PATCH');
+  for (const name of ['Vergara', 'Pichardo', 'Computadora', 'Icono', 'Toño', 'Marco Noguera', 'L. Diego', 'L.Diego', 'J.D. Mora', 'Sra. Luz']) await call('player', { name }, p, 200, 'PATCH');
   await call('player', { name: 'Vergara puta' }, p, 400, 'PATCH');
 });
 
