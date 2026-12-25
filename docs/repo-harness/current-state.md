@@ -6,16 +6,16 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en `main`, y publicado en <https://l4.ld9.dev/> sin aparecer en buscadores: interfaz nueva de estilo tico, cinco lugares, 35 retos con estrellas, reto a un amigo por enlace, obstáculos, tienda y Personalizar, estadísticas, pantalla completa, Práctica, Duelo de dos personas o contra tres rivales, Racha, Reto del día, colección, 14 logros, tutorial, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio privado, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en `main`, y publicado en <https://l4.ld9.dev/> sin aparecer en buscadores: interfaz nueva de estilo tico, cinco lugares, 35 retos con estrellas, ranking de Racha con servidor propio, reto a un amigo por enlace, obstáculos, tienda y Personalizar, estadísticas, pantalla completa, Práctica, Duelo de dos personas o contra tres rivales, Racha, Reto del día, colección, 28 logros, tutorial, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 
 <!-- doc-role:recent-work -->
 
-- RH-W-0004, RH-W-0008 y RH-W-0012, avance, en local y sin publicar (rama `feat/detalles-y-ranking`, 25 de diciembre de 2026): moneda rival más visible, estelas finas, pared de la playa coral, duelo corregido, 12 grafitis nuevos con varias copias, huellas, monedas, estelas, 14 logros y ranking de Racha con servidor propio. Pasan 235 pruebas y las comprobaciones de juego en Chromium, Firefox y WebKit. Falta un celular real, probar el servidor en Docker y completar su revisión externa.
+- RH-W-0004, RH-W-0005, RH-W-0007, RH-W-0008, RH-W-0009 y RH-W-0012, avance: versión 0.8.0, octava publicación, el 25 de diciembre de 2026 a las 13:44 (Costa Rica), commit `caba24d`, con permiso de Luis Diego. Incluye el ranking de Racha en su propio contenedor y su ruta en Caddy. Los archivos publicados son idénticos a los de la compilación. En vivo, en Chromium, Firefox y WebKit, se creó un apodo, se jugó una racha que salió en el podio, se borró el apodo y se probó un duelo, sin errores; las demás páginas del servidor respondieron igual que antes. Pasan 247 pruebas. Luis Diego aceptó instalar el ranking sabiendo que su revisión externa quedó incompleta. Faltan un celular y un iPad reales, y un lector de pantalla. En el servidor quedan cuatro copias anteriores del juego.
 - RH-W-0002, RH-W-0003, RH-W-0005 y RH-W-0010, completados: Luis Diego aprobó la playa y el estilo visual el 25 de diciembre de 2026.
 - RH-W-0005, RH-W-0007 y RH-W-0011, avance: séptima publicación el 25 de diciembre de 2026 a las 00:12 (Costa Rica), commit `9841a40`, con permiso de Luis Diego: vista previa al compartir el enlace y botón «Menú» con reiniciar, elegir y salir, que también abre Escape. Los archivos publicados son idénticos a los probados. En vivo se tiró en los tres motores y tres tamaños, sin errores, y la página entrega etiquetas e imagen a los lectores de WhatsApp, Facebook, X, Telegram, Discord y LinkedIn; Luis Diego respondió «todo ok» el mismo día cuando se le pidió revisar la imagen, el menú y la playa; no detalló qué probó. En el servidor quedan tres copias anteriores. Si la imagen cambia, necesita otro nombre de archivo.
-- RH-W-0007, avance, en local y sin publicar: en pantalla completa, Escape a medio tiro cancela el tiro y ya no abre el menú (`src/main.js`, `onFill`). Comprobado el 25 de diciembre de 2026 en Chromium, Firefox y WebKit simulando la salida de pantalla completa; falta la tecla física. Pasan 201 pruebas. El menú sigue sin pruebas automáticas en el repositorio, por decisión: ver [roadmap.md](roadmap.md).
+- RH-W-0007, avance, publicado: en pantalla completa, Escape a medio tiro cancela el tiro sin abrir el menú; falta probar la tecla física. El menú sigue sin pruebas automáticas en el repositorio, por decisión: ver [roadmap.md](roadmap.md).
 - RH-W-0005, RH-W-0010 y RH-W-0011, avance: sexta publicación el 24 de diciembre de 2026 a las 22:54 (Costa Rica), commit `9780228`, con permiso de Luis Diego. Los archivos publicados son idénticos a los probados. En vivo se completaron tiros, el menú al terminar y el enlace de reto en Chromium, Firefox y WebKit, sin errores.
 - RH-W-0009, avance, publicado: un solo círculo rojo y blanco que palpita señala la moneda, y al terminar un tiro de Práctica o un duelo un toque abre un menú. Ambos a pedido de Luis Diego.
 - RH-W-0010: un jugador automático ganó todas las partidas de El malecón y La concha, y ninguna de las últimas siete de Bola de playa ni de Atardecer; no espera a lo que se mueve. Una pestaña de prueba se cerró sola una vez, con cuatro partidas a la vez; no se repitió y no se conoce la causa.
@@ -45,7 +45,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 <!-- doc-role:pending-work -->
 
-- RH-W-0004, RH-W-0006, RH-W-0007, RH-W-0008, RH-W-0009, RH-W-0011 y RH-W-0012 están activos. RH-W-0011 (reto a un amigo) está publicado y espera la prueba de Luis Diego. RH-W-0012 (ranking) funciona en local y espera el permiso para instalar el servidor. El resto está en [roadmap.md](roadmap.md).
+- RH-W-0004, RH-W-0006, RH-W-0007, RH-W-0008, RH-W-0009, RH-W-0011 y RH-W-0012 están activos. RH-W-0011 (reto a un amigo) está publicado y espera la prueba de Luis Diego. RH-W-0012 (ranking) está publicado y espera que Luis Diego lo pruebe. El resto está en [roadmap.md](roadmap.md).
 - Faltan de Luis Diego: años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
 - De lo publicado faltan por probar: celular y iPad reales, texto al 200 %, lector de pantalla y 60 fps. En iPhone y iPad la pantalla completa solo se simuló.
@@ -57,7 +57,7 @@ El repositorio privado, las skills, los perfiles de Playwright, las reglas y el 
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en `main` y publicadas en <https://l4.ld9.dev/>. Al retomar:
 
-1. Preguntarle qué quiere ahora: qué ajustar de la tanda local, y si la publica e instala el servidor del ranking (RH-W-0012).
+1. Preguntarle qué vio al probar la versión 0.8.0 y qué quiere ajustar. Los números de versión están en [versiones.md](../versiones.md).
 2. Que juegue un duelo real en su celular (RH-W-0004) y pruebe el enlace a un amigo (RH-W-0011).
 3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación (RH-W-0007).
 4. Saber cuál es el celular de referencia para medir 60 fps (RH-W-0006).

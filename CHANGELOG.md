@@ -91,3 +91,4 @@ Primera versión con número y octava publicación.
 - Los puntos de la trayectoria son más pequeños, van a la misma distancia y se ven igual en celular y computadora. Botón de la casita junto a «Menú» para volver al inicio.
 - Versiones: el número se ve en «Cómo se juega», y un juego que quedó abierto avisa cuando hay uno nuevo.
 - Guía de juego, README con capturas y guía de versiones.
+- Publicada en `l4.ld9.dev`, commit `caba24d`, con el servidor del ranking.
