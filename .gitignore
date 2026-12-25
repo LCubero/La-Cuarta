@@ -2,6 +2,7 @@
 node_modules/
 dist/
 *.local
+*.sqlite*
 
 # Local tools and private state
 .ld9/

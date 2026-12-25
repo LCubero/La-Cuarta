@@ -1,0 +1,9 @@
+services:
+  ranking:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - ranking-data:/data
+
+volumes:
+  ranking-data:
