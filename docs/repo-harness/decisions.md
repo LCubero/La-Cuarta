@@ -12,7 +12,7 @@
 - **Técnica:** JavaScript, Vite, Three.js con WebGL 2 y Rapier, sin React. El único backend es el ranking (`server/`). No se pasa a TypeScript: el código es pequeño, está probado y convertirlo no mejora el juego.
 - **Ranking:** decidido por Luis Diego el 25 de diciembre de 2026: apodo libre, sin cuentas, por Racha, semanal e histórico. El juego funciona igual sin el servidor. No impide que alguien con conocimientos invente una racha: se borra a mano.
 - **Dominio:** `l4.ld9.dev`; `dl9.dev` no resolvía el 21 de diciembre de 2026.
-- **Sin licencia abierta** (`UNLICENSED`). Antes de publicar el repositorio hay que revisar la guía de Sculta, que es GPL-3.0.
+- **Repositorio público:** decidido por Luis Diego el 26 de diciembre de 2026. Código MIT, recursos originales CC BY 4.0 y atribuciones en [CREDITS.md](../../CREDITS.md). La guía de Sculta conserva la GPL-3.0 en su carpeta y no se publica con el juego.
 - La documentación del repositorio permanece como fuente visible del estado del proyecto.
 - Gentle AI y Engram son capacidades opcionales independientes; solo bloquean fallos requeridos por la operación y nunca reemplazan la evidencia actual del repositorio.
 - Las operaciones de Git, proveedor, respaldo externo y publicación quedan fuera del núcleo del harness; el backup local nativo que se escribe al cerrar la sesión forma parte de él.
