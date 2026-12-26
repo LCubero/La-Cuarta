@@ -55,6 +55,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, es lo primero que se ve. **Estado:** `active`. **Dependencias:** RH-W-0008.
 - **Completado:** publicado el 24 de diciembre de 2026: interfaz nueva a partir del diseño elegido por Luis Diego (`02.html`, con ideas de la opción 03) y patio 3D, monedas y grafitis con el mismo estilo; pantalla completa.
+- **En la rama `feat/calle-y-mundos`, sin publicar:** Retos, Personalizar y Ranking se deslizan como una calle, sin listas desplegables; compartir en la esquina; el contador de estrellas abre Tu progreso.
 - **Restante:** que Luis Diego la juegue y opine; probarla en un celular y un iPad reales.
 - **Evidencia:** `src/style.css`, `src/screens.js`, `src/art.js`, `src/scene.js` y `src/textures.js`, rama `feat/interfaz-nueva`.
 - **Condición del siguiente avance:** Luis Diego la aprueba en su celular.
