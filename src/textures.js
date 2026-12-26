@@ -1212,38 +1212,43 @@ export function decorate(g, id) {
   else if (Object.hasOwn(murals, id)) {
     for (const [color, shape] of murals[id]) path(g, color, shape, 2.5);
   } else {
-    disc(g, ink, 50, 50, 48);
-    const fade = g.createLinearGradient(10, 76, 80, 26);
-    fade.addColorStop(0, trailColors[id] + '00');
-    fade.addColorStop(1, trailColors[id]);
+    // Outlined, so white and pale trails read on a light card.
+    const outlined = shapes => {
+      for (const [, d] of shapes) path(g, ink, d, 5);
+      for (const [color, d] of shapes) path(g, color, d);
+    };
     if (motes[id]) {
-      for (const [x,y,s] of [[22,70,19],[58,73,25],[41,38,43]]) {
+      const shape = new Path2D(motes[id]);
+      g.strokeStyle = ink;
+      g.fillStyle = trailColors[id];
+      for (const [x, y, s] of [[23, 77, 28], [62, 76, 34], [37, 35, 54]]) {
         g.save();
-        g.translate(x-s/2,y-s/2);
-        g.scale(s/100,s/100);
-        g.fillStyle = trailColors[id];
-        g.fill(new Path2D(motes[id]), 'evenodd');
+        g.translate(x - s / 2, y - s / 2);
+        g.scale(s / 100, s / 100);
+        g.lineWidth = 480 / s;
+        g.stroke(shape);
+        g.fill(shape, 'evenodd');
         g.restore();
       }
     } else if (id === 'brasa') {
-      path(g, '#ff8149', 'M10 78L43 48L38 59L71 19L86 29L46 70L55 54Z');
+      outlined([['#ff8149', 'M10 78L43 48L38 59L71 19L86 29L46 70L55 54Z']]);
     } else if (id === 'pulso') {
-      path(g, trailColors[id], 'M10 65L32 52L34 25L51 62L57 41L81 22L80 32L63 49L53 83L37 48L37 58Z');
+      outlined([[trailColors[id], 'M10 65L32 52L34 25L51 62L57 41L81 22L80 32L63 49L53 83L37 48L37 58Z']]);
     } else if (id === 'trenza') {
-      path(g, '#ff68ad', 'M11 69C37 25 57 76 80 21L87 26C65 88 34 40 11 69Z');
-      path(g, yellow, 'M11 69C44 84 44 20 79 22L83 30C50 26 52 97 11 69Z');
+      outlined([['#ff68ad', 'M11 69C37 25 57 76 80 21L87 26C65 88 34 40 11 69Z'],
+        [yellow, 'M11 69C44 84 44 20 79 22L83 30C50 26 52 97 11 69Z']]);
     } else if (stripes[id]) {
-      const step = 22 / stripes[id].length;
-      stripes[id].forEach((color, i) => {
-        const d = i * step - 9;
-        path(g, color, `M15 73Q47 ${65+d} 80 ${26+d}V${26+d+step}Q47 ${65+d+step} 15 73Z`);
-      });
+      const step = 24 / stripes[id].length;
+      outlined(stripes[id].map((color, i) => {
+        const d = i * step - 10;
+        return [color, `M12 77Q47 ${65 + d} 80 ${26 + d}V${26 + d + step}Q47 ${65 + d + step} 12 77Z`];
+      }));
     } else {
-      path(g, fade, 'M10 76Q43 72 73 21L87 31Q55 77 10 76Z');
-      path(g, fade, 'M25 71Q56 59 78 24L81 27Q54 62 25 71Z');
+      outlined([[trailColors[id], 'M10 76Q43 72 73 21L87 31Q55 77 10 76Z'], ['#ffffff66', 'M25 71Q56 59 78 24L81 27Q54 62 25 71Z']]);
     }
-    disc(g, paper, 80, 26, 10);
-    disc(g, '#ed853a', 80, 26, 7.5);
+    disc(g, ink, 80, 24, 13);
+    disc(g, paper, 80, 24, 10.5);
+    disc(g, '#ed853a', 80, 24, 7.5);
   }
   g.restore();
 }

@@ -6,7 +6,7 @@ import { COIN, CUARTA, MARK } from './shot.js';
 import { paint, decorate, motes, soles, trailColors, trailStamp } from './textures.js';
 
 // One mesh, one transparent pass. Each segment is either a strip or a stamp.
-const TRAIL = { life: 0.26, points: 40 };
+const TRAIL = { life: 0.36, points: 48 };
 const maps = new Map(Object.keys(trailColors).map(id => [id, paint(64, g => trailStamp(g, id))]));
 const ribbon = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
   map: maps.get('hielo'), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -67,9 +67,9 @@ export function showTrail(id, dt = 0, height = 1) {
     const unit = pixel * camera.position.distanceTo(p);
     const half = Math.max(COIN.radius, 4 * unit);
     if (motes[id]) {
-      if (gone - last < half * 3) continue;
+      const radius = Math.max(half, 12 * unit) * (.6 + left * .4);
+      if (gone - last < radius * 2.1) continue;
       last = gone;
-      const radius = Math.max(half, 9 * unit) * (.55 + left * .45);
       across.setFromMatrixColumn(camera.matrixWorld, 0);
       along.setFromMatrixColumn(camera.matrixWorld, 1);
       for (let j = 0; j < 4; j++) {
@@ -77,7 +77,7 @@ export function showTrail(id, dt = 0, height = 1) {
         corner.copy(p).addScaledVector(across, (j < 2 ? -1 : 1) * radius)
           .addScaledVector(along, ((j % 2 ? 1 : -1) + (quads % 2 ? .38 : -.38)) * radius);
         position.setXYZ(at, corner.x, corner.y, corner.z);
-        color.setXYZW(at, 1, 1, 1, .84 * left);
+        color.setXYZW(at, 1, 1, 1, .95 * Math.sqrt(left));
       }
       quads++;
     } else {

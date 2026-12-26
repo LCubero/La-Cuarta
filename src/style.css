@@ -42,6 +42,7 @@ body {
 #loading { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; background: linear-gradient(#0b3d66, #0f5c6f); color: var(--paper); text-align: center; }
 #loading b { margin-top: 8px; font: 700 2.6rem/1 var(--title); text-transform: uppercase; text-shadow: 0 3px var(--deep); }
 #loading small { max-width: 22em; min-height: 2.8em; opacity: 0; animation: late 0s 12s forwards; }
+#loading .byline { position: absolute; inset: auto 0 max(20px, env(safe-area-inset-bottom)); font-size: .95rem; }
 #loading.failed small { visibility: hidden; }
 #loading.failed img { animation: none; }
 body:has(#loading) > :not(#loading) { visibility: hidden; }

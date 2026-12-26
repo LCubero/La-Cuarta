@@ -118,4 +118,6 @@ Primera versión con número y octava publicación.
 - El contador de estrellas de Inicio abre Tu progreso, y tocar un lugar ahí abre sus retos.
 - El marcador queda en el centro de la ventana, y los nombres de los retos ya no se cortan en ventanas bajas.
 - Los cuadros de Tu progreso miden lo mismo en cada pestaña.
+- «Acerca de» en «Cómo se juega» y la pantalla de carga dicen quién creó el juego.
+- Las estelas se dibujan sin círculo oscuro, y en el tiro sus figuras van más separadas y duran un poco más.
 - Al terminar un reto se ve el tramo del camino y cuál sigue.

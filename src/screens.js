@@ -274,8 +274,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     tools.className = 'utilities';
     const total = button(tools, totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, awards, 'star-count');
     total.insertAdjacentHTML('afterbegin', ICONS.estrella);
-    total.setAttribute('aria-label', 'Tu progreso: ' + total.textContent.replace(' / ', ' de ') + ' estrellas');
-    add(total, 'span', '›');
+    total.setAttribute('aria-label', total.textContent + ' estrellas. Tu progreso');
+    add(total, 'span', '›').setAttribute('aria-hidden', 'true');
     tools.append(sound, $('menu-fill'), $('guide-link'));
     const modes = add(choices, 'div');
     modes.className = 'games';
@@ -343,7 +343,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       if (item.type === 'coin') drawing.dataset.coin = item.id;
       else {
         drawing.dataset.design = item.id;
-        if (item.type !== 'trail') drawing.className = 'plaster';
+        drawing.className = 'plaster';
       }
       thumbnails.observe(drawing);
     }

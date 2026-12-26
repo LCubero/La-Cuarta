@@ -148,10 +148,8 @@ export function street(parent, groups, { initial, title, label, corner, preview,
   track.addEventListener('scrollend', () => {
     if (Math.abs(track.scrollLeft - current * stride()) < 2) settled();
   });
-  track.addEventListener('pointerdown', () => {
-    clearTimeout(idle);
-    gliding = false;
-  });
+  // A touch during a glide lands on the destination, never on a passing group.
+  track.addEventListener('pointerdown', settled, true);
   drag(track, () => go(nearest()));
   drag(cable);
   parent.onkeydown = e => {
