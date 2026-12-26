@@ -63,3 +63,10 @@ test('won first, then nearest by fraction, then unmeasured', () => {
   expect(list.map(a => a.id)).toEqual(['d', 'c', 'b', 'a']);
   expect(list[1].now).toBe(7);
 });
+
+test('the historical note accompanies every price and ownership state', () => {
+  const coin = { type: 'coin', price: 1, text: 'Año de ejemplo' };
+  for (const state of [{ available: 0 }, { available: 1 }, { available: 1, pending: true }, { owned: true }, { owned: true, active: true }]) {
+    expect(designState(coin, state).detail).toContain(coin.text);
+  }
+});

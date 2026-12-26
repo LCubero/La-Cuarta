@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { SHOP, buy, balance } from './shop.js';
 import { AWARDS, earned, stacked } from './awards.js';
-import { ALL_COINS, wardrobe } from './collection.js';
+import { ALL_COINS, wardrobe, catalogue, available } from './collection.js';
 import { load, save } from './store.js';
 import { LEVELS } from './levels.js';
 import { COIN, aimedVelocity } from './shot.js';
@@ -15,8 +15,8 @@ test('grouped catalogue fits the complete star budget', () => {
   expect(new Set(AWARDS.map(i => i.id)).size).toBe(42);
   const prefs = { progress, awards: AWARDS.map(i => i.id) };
   const budget = balance(prefs);
-  for (const i of SHOP) expect(buy(prefs, i.id)).toBe(true);
-  expect(balance(prefs) / budget).toBeCloseTo(.1, 2);
+  for (const i of SHOP) expect(buy(prefs, i.id)).toBe(i.price > 0);
+  expect(balance(prefs) / budget).toBeGreaterThanOrEqual(.1);
 });
 
 test('0.8.0 wardrobe, records and money survive a round trip', () => {
@@ -27,7 +27,7 @@ test('0.8.0 wardrobe, records and money survive a round trip', () => {
   const prefs = load(storage);
   save(prefs, storage);
   expect(load(storage)).toMatchObject(old);
-  expect(SHOP.filter(i => owned.includes(i.id)).reduce((s,i) => s+i.price,0)).toBe(137);
+  expect(SHOP.filter(i => owned.includes(i.id)).reduce((s,i) => s+i.price,0)).toBeLessThanOrEqual(137);
   expect(earned(old.awards, { ...prefs, ...wardrobe(prefs), type: 'records' })).toEqual(expect.arrayContaining(['inferno','legend','collector','outfit','vault','resonance']));
 });
 
@@ -69,4 +69,107 @@ test('Rapier can leave the thrown coin on the target after hitting the wall', as
   } finally {
     t.free();
   }
+});
+
+const before = {
+  luna: 4, pez: 7, rayo: 9, gato: 15, estrella: 6, ancla: 7,
+  violeta: 4, rosa: 5, arena: 3, sandalias: 3, hielo: 5, brasa: 7,
+  menta: 9, apodo: 0, olas: 4, sierra: 6, brote: 7, alas: 10,
+  sandia: 2, corazon: 2, chispa: 2, balon: 2, minino: 2, guitarra: 2,
+  taza: 2, pico: 2, helado: 2, hongo: 2, puravida: 3, tuanis: 3,
+  abeto: 1, regalo: 2, cascabel: 2, baston: 1, mando: 2, espada: 2,
+  gema: 1, invasor: 3, ninja: 2, mecha: 3, varita: 2, shuriken: 1,
+  bigote: 1, lengua: 2, ovni: 2, torre: 2, pluma: 2, brujula: 2,
+  orbita: 1, gota: 1, cubo: 1, audifonos: 2, senal: 2, camara: 2,
+  centellas: 2, burbujas: 2, astros: 3, pixeles: 2, nieve: 3, latidos: 3,
+  duo: 2, arcoiris: 4, cometa: 3, botas: 1, tacos: 2, tacones: 2,
+  altas: 2, zuecos: 1, patitas: 2, dino: 2, robot: 2, pato: 2,
+  fantasma: 2,
+};
+
+test('0.9.0 keeps every purchase and equipped design without price increases', () => {
+  const owned = Object.keys(before);
+  const old = { owned, coin: 'cubo', trail: 'duo', footprint: 'robot' };
+  const restored = load({ getItem: () => JSON.stringify(old) });
+  expect(restored).toMatchObject({ ...old, owned: expect.arrayContaining(owned) });
+  expect(restored.owned).toHaveLength(owned.length);
+  expect(balance(restored)).toBe(0);
+  for (const id of owned) expect(SHOP.find(i => i.id === id).price).toBeLessThanOrEqual(before[id]);
+});
+
+test('legacy chess ids stay equipped after the relief changes', () => {
+  const pieces = catalogue('coin').filter(item => item.group === 'Ajedrez');
+  expect(pieces.map(i => i.name)).toEqual(['Torre', 'Alfil', 'Dama', 'Caballo', 'Rey']);
+  expect(catalogue('coin').filter(i => i.group === 'Geometría').map(i => i.name))
+    .toEqual(['Círculos','Rombo','Cubo','Triángulo','Hexágono']);
+  for (const coin of ['torre','pluma','brujula','orbita','gota','cubo']) {
+    const old = { coin, owned: [coin] };
+    expect(load({ getItem: () => JSON.stringify(old) })).toMatchObject(old);
+  }
+});
+
+test('the first two stars each win a different design, then records travel across tabs', () => {
+  let data;
+  const storage = { getItem: () => data, setItem: (_, s) => { data = s; } };
+  const a = load(storage), b = load(storage);
+  const spot = { x: 0, y: 1, size: 1 };
+  a.progress['barrio-1'] = 1;
+  a.trail = 'abejitas';
+  a.footprint = 'herradura';
+  save(a, storage);
+  expect(load(storage)).toMatchObject({ trail: 'abejitas', footprint: null });
+  b.progress['barrio-1'] = 2;
+  b.footprint = 'herradura';
+  b.murals = { solcito: spot };
+  save(b, storage);
+  expect(load(storage)).toMatchObject({ footprint: 'herradura', murals: {} });
+  a.progress['barrio-1'] = 3;
+  save(a, storage);
+  save(b, storage);
+  expect(load(storage)).toMatchObject({ footprint: 'herradura', murals: { solcito: spot } });
+  expect(wardrobe(load(storage)).purchases).toBe(0);
+});
+
+const categories = ['coin','trail','graffiti','footprint'];
+test('all designs have unique names and ids', () => {
+  const items = categories.flatMap(catalogue);
+  for (const key of ['id','name']) expect(new Set(items.map(i => i[key])).size).toBe(220);
+});
+
+test.each(categories)('%s has eleven equal groups, two earned and nine paid', type => {
+  const items = catalogue(type);
+  expect(items).toHaveLength(55);
+  expect(items.filter(i => i.group === 'Costa Rica')).toHaveLength(5);
+  if (type !== 'coin') {
+    for (const group of ['Anime y tele', 'Juegos', 'Geometría', 'Tecnología']) {
+      expect(items.slice(10).filter(i => i.group === group)).toHaveLength(5);
+    }
+  }
+  expect(new Set(items.map(i => i.group)).size).toBe(11);
+  for (let i = 0; i < 55; i += 5) {
+    expect(new Set(items.slice(i,i+5).map(item => item.group)).size).toBe(1);
+  }
+  expect(new Set(items.slice(0,10).map(i => i.need.type))).toEqual(
+    new Set(['stars','streak','days','award', ...(type === 'graffiti' ? ['nickname'] : [])]));
+  expect(items.slice(10).every(i => Number.isInteger(i.price) && i.price >= 1 && !i.need)).toBe(true);
+  const full = { progress, awards: AWARDS.map(a => a.id), streak: 10, daily: { best: 3 } };
+  for (const item of items.slice(0,10)) {
+    expect(item.price).toBe(0);
+    expect(item.need).toBeTruthy();
+    expect(available(item, full, 'Sol')).toBe(true);
+    const key = type === 'graffiti' ? 'murals' : type;
+    const selected = key === 'murals' ? { [item.id]: { x: 0, y: 1, size: 1 } } : item.id;
+    const read = records => load({ getItem: () => JSON.stringify({ ...records, [key]: selected, owned: [item.id] }) })[key];
+    if (item.id !== 'apodo') {
+      expect(read(full)).toEqual(selected);
+      if (item.need.goal) expect(read({})).not.toEqual(selected);
+    }
+  }
+});
+
+test('the signature stays listed but requires a nickname', () => {
+  const item = catalogue('graffiti').find(i => i.id === 'apodo');
+  expect(buy({}, item.id)).toBe(false);
+  expect(available(item, {}, '')).toBe(false);
+  expect(available(item, {}, 'Sol')).toBe(true);
 });

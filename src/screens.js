@@ -8,9 +8,9 @@ import { RIVALS } from './rival.js';
 import { AWARDS, earned } from './awards.js';
 
 import { logo, ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
-import { SHOP, balance, buy } from './shop.js';
-import { coinImage, decorate } from './textures.js';
-import { ALL_COINS as COINS, progressOf, unlocked, wardrobe } from './collection.js';
+import { balance, buy } from './shop.js';
+import { coinImage, decorate, mint } from './textures.js';
+import { ALL_COINS as COINS, available as canUse, catalogue, progressOf, unlocked, wardrobe } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
 import { save } from './store.js';
 import { updates } from './update.js';
@@ -156,7 +156,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   const updated = updates(__VERSION__);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) offerUpdate?.(); });
   $('version').textContent = 'Versión ' + __VERSION__;
-  let refreshCollection;
+  let refreshCollection, thumbnails;
   /** The way out, always first in the page and always saying where it leads. */
   function backTo(label, action) {
     const back = $('back');
@@ -195,6 +195,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     $('back').hidden = title === 'La Cuarta';
     $('title').textContent = title;
     backTo('Inicio', home);
+    thumbnails?.disconnect();
     refreshCollection = null;
     choices.onkeydown = null;
     choices.className = '';
@@ -322,14 +323,29 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     status.setAttribute('role', 'status');
     let type, selected, pending, cards, headers;
     const active = item => type === 'graffiti' ? copies(prefs.murals, item.id).length > 0 : prefs[type] === item.id;
-    const has = item => !item.price || prefs.owned.includes(item.id);
+    const has = item => canUse(item, prefs, item.id === 'apodo' && ranking.name());
 
+    // Hidden stalls and the closed directory need no canvas backing store.
+    thumbnails = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        thumbnails.unobserve(target);
+        const g = target.getContext('2d');
+        if (target.dataset.coin) {
+          g.scale(target.width / 512, target.height / 512);
+          mint(g, target.dataset.coin);
+        } else decorate(g, target.dataset.design);
+      }
+    });
     function picture(parent, item) {
-      if (!item.type || item.type === 'coin') return image(parent, coinImage(item.id));
       const drawing = add(parent, 'canvas');
-      drawing.width = drawing.height = 200;
-      decorate(drawing.getContext('2d'), item.id);
-      if (item.type !== 'trail') drawing.className = 'plaster';
+      drawing.width = drawing.height = 240;
+      if (item.type === 'coin') drawing.dataset.coin = item.id;
+      else {
+        drawing.dataset.design = item.id;
+        if (item.type !== 'trail') drawing.className = 'plaster';
+      }
+      thumbnails.observe(drawing);
     }
     function choose(item) {
       pending = false;
@@ -349,7 +365,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       }
       for (const { card, item, label } of cards) {
         const progress = item.need && progressOf(item, prefs);
-        const locked = progress && progress.now < progress.goal;
+        const locked = item.need && !has(item);
         const state = designState(item, {
           active: active(item), owned: has(item), available, pending, locked, progress,
           full: type === 'graffiti' && !canAdd(prefs.murals, item.id),
@@ -358,9 +374,11 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         if (locked) label.insertAdjacentHTML('afterbegin', LOCK);
         card.setAttribute('aria-pressed', item === selected);
         if (item !== selected) continue;
+        if (art.firstChild) thumbnails.unobserve(art.firstChild);
         art.replaceChildren();
         picture(art, item);
         name.textContent = item.name + ' · ' + state.badge;
+        bar.classList.toggle('historical', type === 'coin' && item.group === 'Costa Rica');
         detail.textContent = state.detail;
         use.textContent = state.action;
         use.hidden = !state.action;
@@ -369,6 +387,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     }
     function act() {
       const item = selected;
+      if (item.need && !has(item)) return;
       let message;
       if (!has(item)) {
         if (!pending) {
@@ -379,7 +398,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         }
         message = buy(prefs, item.id) ? 'Compra realizada' : 'No se pudo comprar';
       } else if (type === 'graffiti') {
-        const stall = market.querySelector('.street-group');
+        const stall = market.querySelector('.street-group:not([inert])');
         const offset = stall.scrollTop;
         return editMural(item, () => {
           refresh();
@@ -401,6 +420,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     function openCategory(category, items, tab) {
       type = category;
       for (const button of tabs.children) button.setAttribute('aria-pressed', button === tab);
+      for (const canvas of market.querySelectorAll('canvas')) thumbnails.unobserve(canvas);
       market.replaceChildren();
       market.onkeydown = null;
       corner.replaceChildren();
@@ -409,14 +429,21 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       const { groups, initial } = stalls(items, active);
       function change(index) {
         visited[type] = index;
-        const list = groups[index].items;
-        choose(list.find(active) ?? list[0]);
+        hint.textContent = groups[index].hint;
+        const group = groups[index];
+        cards = group.cards ??= group.items.map(item => {
+          const card = button(group.grid, '', () => choose(item), item.id);
+          picture(card, item);
+          add(card, 'b', item.name);
+          return { card, item, label: add(card, 'strong') };
+        });
+        choose(group.items.find(active) ?? group.items[0]);
       }
       function render(section, group, index) {
         const head = add(section, 'div');
         head.className = 'awning';
         add(head, 'h2', group.name);
-        add(head, 'span', groups.length === 1 ? group.items.length + ' dibujos' : `Grupo ${index + 1} de ${groups.length}`);
+        add(head, 'span', `Grupo ${index + 1} de ${groups.length}`);
         headers.push({ group, badge: add(head, 'strong', 'Nuevo') });
         const grid = add(section, 'div');
         grid.className = 'designs';
@@ -426,21 +453,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           footprint: 'Elige las huellas que marcan desde dónde tiras.',
           graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.' + (ranking.name() ? '' : ' Si te pones un apodo en Ranking, también podrás pintarlo.'),
         };
-        hint.textContent = intro[type];
-        add(section, 'p', intro[type]);
-        for (const item of group.items) {
-          const card = button(grid, '', () => choose(item), item.id);
-          picture(card, item);
-          add(card, 'b', item.name);
-          cards.push({ card, item, label: add(card, 'strong') });
-        }
-      }
-      if (groups.length === 1) {
-        const stall = add(market, 'section');
-        stall.className = 'street-group';
-        render(stall, groups[0], 0);
-        change(0);
-        return;
+        group.hint = type === 'coin' && group.name === 'Costa Rica'
+          ? 'Los dibujos son nuestros; los años son reales.' : intro[type];
+        add(section, 'p', group.hint);
+        group.grid = grid;
       }
       street(market, groups, {
         corner, initial: visited[type] ?? initial, title: 'Todos los grupos', label: 'Grupo', change, render,
@@ -448,12 +464,13 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           const album = add(sign, 'div');
           for (const item of group.items.slice(0, full ? 3 : 1)) picture(album, item);
           if (full) group.summary = add(sign, 'small');
-          add(sign, 'span', full ? group.name : group.name.replace('Se ganan jugando', 'Jugando'));
+          const short = { 'Se ganan jugando': 'Jugando', 'Grandes hazañas': 'Hazañas', 'Anime y tele': 'Anime' };
+          add(sign, 'span', full ? group.name : short[group.name] ?? group.name);
         },
       });
     }
     for (const [category, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis'], ['footprint', 'Huellas']]) {
-      const items = category === 'coin' ? COINS : SHOP.filter(i => i.type === category && (i.id !== 'apodo' || ranking.name()));
+      const items = catalogue(category);
       const tab = button(tabs, '', () => openCategory(category, items, tab), 'show-' + category);
       picture(tab, items[0]);
       add(tab, 'span', title);

@@ -2,8 +2,8 @@ import { readMurals } from './murals.js';
 import { LEVELS } from './levels.js';
 import { AWARDS } from './awards.js';
 import { RIVALS } from './rival.js';
-import { unlocked } from './collection.js';
-import { SHOP } from './shop.js';
+import { available, catalogue, unlocked } from './collection.js';
+import { saveOrder } from './shop.js';
 
 const count = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 const key = 'la-cuarta';
@@ -27,20 +27,21 @@ function settings(value) {
   const wins = Math.min(throws, count(value?.counts?.wins));
   const touches = Math.min(wins, count(value?.counts?.touches));
   const duels = count(value?.counts?.duels);
-  const owned = SHOP.filter(i => Array.isArray(value?.owned) && value.owned.includes(i.id));
-  const selection = type => owned.find(i => i.type === type && i.id === value[type])?.id ?? null;
+  const owned = saveOrder.filter(i => Array.isArray(value?.owned) && value.owned.includes(i.id));
   const records = {
     owned: owned.map(i => i.id),
-    trail: selection('trail'),
-    footprint: selection('footprint'),
-    murals: readMurals(value, [...owned, ...SHOP.filter(i => !i.price)]),
     progress,
     awards: AWARDS.map(a => a.id).filter(id => awards.includes(id)),
     streak: count(value?.streak),
     daily: days(value?.daily),
   };
+  const selection = type => catalogue(type).find(i => i.id === value?.[type] && available(i, records))?.id ?? null;
   return {
     ...records,
+    trail: selection('trail'),
+    footprint: selection('footprint'),
+    // Nicknames live in Ranking, independently of the saved wall.
+    murals: readMurals(value, catalogue('graffiti').filter(i => i.id === 'apodo' || available(i, records))),
     coin: unlocked(records).includes(value?.coin) ? value.coin : 'cuarta',
     tutorial: value?.tutorial === true || wins > 0, // who has won already knows how
     counts: { throws, wins, touches, duels },

@@ -69,7 +69,7 @@ export function showTrail(id, dt = 0, height = 1) {
     if (motes[id]) {
       if (gone - last < half * 3) continue;
       last = gone;
-      const radius = Math.max(half, 7 * unit) * (.55 + left * .45);
+      const radius = Math.max(half, 9 * unit) * (.55 + left * .45);
       across.setFromMatrixColumn(camera.matrixWorld, 0);
       along.setFromMatrixColumn(camera.matrixWorld, 1);
       for (let j = 0; j < 4; j++) {
@@ -83,7 +83,10 @@ export function showTrail(id, dt = 0, height = 1) {
     } else {
       along.subVectors(path[Math.max(i - 1, 0)].p, path[Math.min(i + 1, pathLength - 1)].p);
       across.subVectors(camera.position, p).cross(along).normalize();
-      const width = id === 'cometa' ? 1.8 * left * left : id === 'arcoiris' ? 1.6 : 1;
+      const width = id === 'brasa' ? .7 + (gone * 9) % 1
+        : id === 'trenza' ? 1.8 * Math.cos(gone * 21)
+        : id === 'pulso' ? .5 + 2 * Math.pow(Math.cos(gone * 15), 8)
+        : id === 'cometa' ? 1.8 * left * left : id === 'arcoiris' ? 1.6 : 1;
       const alpha = .7 * left * Math.min(1, Math.max(0, gone / COIN.radius - .8));
       for (let j = 0; j < 2; j++) {
         corner.copy(p).addScaledVector(across, (j ? 1 : -1) * half * width * (.25 + .75 * left));
@@ -169,10 +172,18 @@ function showArrows(ways, open, calm) {
   });
 }
 const prints = new Map([[null, feet.children[0].material.map]]);
-for (const id of ['arena', 'sandalias', ...Object.keys(soles)]) prints.set(id, paint(512, g => decorate(g, id)));
-
 export function wearFootprint(id) {
-  feet.children[0].material.map = prints.get(id);
+  if (!prints.has(id) && (id === 'arena' || id === 'sandalias' || Object.hasOwn(soles, id))) {
+    // Only keep the selected pair and the original chalk in GPU memory.
+    for (const [key, texture] of prints) {
+      if (key) {
+        texture.dispose();
+        prints.delete(key);
+      }
+    }
+    prints.set(id, paint(512, g => decorate(g, id)));
+  }
+  feet.children[0].material.map = prints.get(id) ?? prints.get(null);
 }
 
 const ways = arrows(feet, 0.36, 0.27);

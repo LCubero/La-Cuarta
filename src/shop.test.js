@@ -29,7 +29,7 @@ test('spending below the unlock threshold keeps earned coins', () => {
 });
 
 test('all items fit the challenge and award budget', () => {
-  expect(new Set(SHOP.map(i => i.id)).size).toBe(73);
+  expect(new Set(SHOP.map(i => i.id)).size).toBe(181);
   expect(SHOP.reduce((sum, i) => sum + i.price, 0)).toBeLessThanOrEqual(LEVELS.length * 3 + AWARDS.length * 2);
 });
 
@@ -45,7 +45,7 @@ test('old and new awards pay once without changing challenge unlocks', () => {
   expect(balance({ owned, awards: ['first'] })).toBe(0);
   const full = Object.fromEntries(LEVELS.map(l => [l.id, 3]));
   const prefs = { progress: full, owned, awards: AWARDS.map(a => a.id) };
-  expect(balance(prefs)).toBe(162 + 2 * AWARDS.length - 83);
-  for (const item of SHOP) if (!owned.includes(item.id)) expect(buy(prefs, item.id)).toBe(true);
+  expect(balance(prefs)).toBe(162 + 2 * AWARDS.length - 24);
+  for (const item of SHOP) if (item.price && !owned.includes(item.id)) expect(buy(prefs, item.id)).toBe(true);
   expect(prefs.owned).toEqual(expect.arrayContaining(owned));
 });

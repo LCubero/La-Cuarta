@@ -33,6 +33,7 @@ export function stalls(items, active) {
 
 export function designState(item, { active, owned, available, pending, locked, progress, full }) {
   const mural = item.type === 'graffiti';
+  if (item.id === 'apodo' && locked) return { badge: 'Sin apodo', detail: item.text, action: '' };
   if (locked) {
     const units = { stars: 'Estrellas', days: 'Días', streak: 'Monedas' };
     const count = progress?.goal > 1 ? ` ${units[item.need.type]}: ${progress.now} de ${progress.goal}` : '';
@@ -42,15 +43,16 @@ export function designState(item, { active, owned, available, pending, locked, p
     const badge = '★ ' + item.price;
     const price = item.price === 1 ? '1 estrella' : item.price + ' estrellas';
     const missing = item.price - available;
-    if (missing > 0) return { badge, detail: missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas', action: '' };
-    return pending ? { badge, detail: '¿Comprar por ' + price + '?', action: 'Sí, comprar' }
-      : { badge, detail: price, action: 'Comprar' };
+    const note = item.text ? item.text + ' ' : '';
+    if (missing > 0) return { badge, detail: note + (missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas'), action: '' };
+    return pending ? { badge, detail: note + '¿Comprar por ' + price + '?', action: 'Sí, comprar' }
+      : { badge, detail: note + price, action: 'Comprar' };
   }
   const badge = active ? 'En uso' : mural ? 'Tuyo' : 'Tuya';
   if (mural && !active && full) return { badge, detail: 'Pared llena (12)', action: '' };
   const action = mural ? active ? 'Editar o copiar' : 'Colocar'
     : !active ? 'Usar' : item.type && item.type !== 'coin' ? 'Quitar' : '';
-  return { badge, detail: item.text || '', action };
+  return { badge, detail: item.id === 'apodo' ? 'Tu firma.' : item.text || '', action };
 }
 
 export function nearest(awards, won, totals) {
