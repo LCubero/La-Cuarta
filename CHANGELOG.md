@@ -108,9 +108,14 @@ Primera versión con número y octava publicación.
 ## Sin publicar
 
 - Retos es una calle que se desliza: los lugares cuelgan de un cable, el yigüirro salta al que eliges y un camino une los nueve retos. También se mueve con flechas, teclado, rueda y arrastrando con el ratón. El mapa numera los retos del 1 al 54, igual que el resto del juego.
+- 137 diseños nuevos: 55 monedas, 55 estelas, 55 grafitis y 55 huellas, en once grupos de cinco. Hay grupos de Costa Rica, juegos, anime y tele, geometría, tecnología, ajedrez y más. Diez de cada tipo se ganan jugando. Ningún precio subió y casi todo cuesta 1 o 2 estrellas.
+- Las monedas del grupo Costa Rica cuentan la historia del dinero del país, de 1825 a hoy.
+- Los seis lugares tienen dibujos nuevos.
 - Personalizar muestra un puesto con toldo por grupo. Tocar un diseño solo lo elige; se usa o se compra desde una barra fija, que también dice cómo ganar los bloqueados y cuánto llevas.
 - Ranking: el podio y los puestos van juntos, con «Ver mi puesto».
 - Ya no quedan listas desplegables. «Ver todo» enseña todos los lugares, grupos o puestos de una vez.
 - Compartir es un icono en la esquina al terminar.
 - El contador de estrellas de Inicio abre Tu progreso, y tocar un lugar ahí abre sus retos.
+- El marcador queda en el centro de la ventana, y los nombres de los retos ya no se cortan en ventanas bajas.
+- Los cuadros de Tu progreso miden lo mismo en cada pestaña.
 - Al terminar un reto se ve el tramo del camino y cuál sigue.

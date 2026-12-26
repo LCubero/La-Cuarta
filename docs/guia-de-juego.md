@@ -52,7 +52,9 @@ Guardamos tu apodo, tus rachas con su fecha y un código que reconoce tu navegad
 ![Tienda de grafitis con el apodo pintado](img/personalizar.jpg)
 
 - Ganas estrellas en Retos, y **dos por cada logro**.
-- Se gastan en monedas, estelas, huellas y grafitis.
+- Se gastan en monedas, estelas, huellas y grafitis: 55 de cada uno, en grupos de cinco.
+- Diez de cada uno **se ganan jugando** y no cuestan estrellas.
+- Las monedas del grupo **Costa Rica** cuentan la historia del dinero del país. El dibujo es nuestro; los años son reales.
 - Desliza para pasar de un grupo a otro, o toca **Ver todo**. Toca un diseño para elegirlo y úsalo o cómpralo desde la barra.
 - Cada grafiti se puede repetir hasta cinco veces, con doce en la pared.
 - Para agrandar o girar un grafiti, usa las dos marcas de sus esquinas o **dos dedos**.
