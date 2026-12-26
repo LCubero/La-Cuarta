@@ -94,14 +94,14 @@ function portrait(id, happy) {
 const portraits = happy => Object.fromEntries(['beto', 'memo', 'luz'].map(id => [id, portrait(id, happy)]));
 export const PORTRAITS = portraits(false);
 export const HAPPY_PORTRAITS = portraits(true);
-// Keep the landmarks in the middle 200 × 88; the edges are scenery.
+// Keep the landmarks in the middle 200 × 88; the scenery goes on beyond the four edges.
 function postcard(id, paint, roof) {
   const at = (x,y,body) => group(`translate(${x} ${y})`,body);
   const box = (x,y,w,h,c,s) => path(`M${x} ${y}h${w}v${h}h-${w}Z`,c,s,2);
   const line = (d,c=ink,w=2) => path(d,'none',c,w);
   const pair = (dx,draw) => repeat(2,i => at(160+(i?dx:-dx),0,draw(i)));
   const wood = '#a8683c', shade = '#102e5033', glass = '#54a7ad';
-  const sky = box(-640,0,1600,120,'#74cfee') + circ(49,30,16,'#fff4af') +
+  const sky = box(-640,-480,1600,600,'#74cfee') + circ(49,30,16,'#fff4af') +
     pair(116,i => at(0,i?29:47,path('M-34 0Q-32-10-19-8C-16-25 8-25 11-11Q25-14 29 0Z',paper)));
   const hills = box(-640,66,1600,20,'#1e785c') + path('M0 61Q51 12 91 48T174 55Q210 27 236 50Q266 15 320 55V86H0Z','#498e8d') +
     repeat(10,i => circ(i*36,81,24+i%3*5,i%2?'#479858':'#1e785c'));
@@ -119,14 +119,14 @@ function postcard(id, paint, roof) {
       line('M0 17V24M-4 20H4')+box(-19,40,38,5,paper,ink)+
       path('M-11 66V58A11 11 0 0 1 11 58V66Z',ink)+at(0,58,bell)+box(-18,67,36,5,roof,ink)+
       path('M-7 93V82A7 7 0 0 1 7 82V93Z',glass,ink,2)+line('M0 76V93M-7 85H7')+circ(0,85,2,gold)) +
-    line('M30 110H290M86 88L52 120M234 88L268 120M132 98L122 120M188 98L198 120',shade)+
+    line('M30 110H290M86 88L-84 248M234 88L404 248M132 98L62 252M188 98L258 252',shade)+
     box(95,95,130,5,'#dcecf3',ink)+box(90,100,140,5,paper,ink)+
     pair(80,() => at(0,91,flowers+path('M-12-2H12L8 11H-8Z',roof,ink,2)+line('M-10 2H10',gold)));
 
   const beach = () => path('M0 66Q36 24 86 66M236 66Q278 32 320 60V66Z','#498e8d')+
     box(-640,66,1600,26,'#1f86b4')+box(-640,76,1600,16,'#4fc0cd')+
     line('M8 72h25m12 8h16m125-9h12m42 9h26m15-10h23',paper)+
-    path('M-640 87H0Q70 75 164 86T320 85H960V125H-640',paint,paper,4)+
+    path('M-640 87H0Q70 75 164 86T320 85H960V600H-640',paint,paper,4)+
     path('M201 70H253L244 80H210Z',red,ink)+line('M206 72H248',paper)+
     path('M225 70V32L248 64H225',gold,ink)+path('M219 43V64H202Z',paper,ink,2)+
     path('M66 99Q66 68 78 46L85 48Q74 72 76 99Z',wood,ink)+
@@ -154,7 +154,7 @@ function postcard(id, paint, roof) {
       pair(88,()=>at(0,104,flowers));
   }
   const plaza = id === 'iglesia';
-  const scene = sky + (id === 'playa' ? beach() : hills + box(-640,86,1600,34,plaza?'#81799b':'#e4a772') +
+  const scene = sky + (id === 'playa' ? beach() : hills + box(-640,86,1600,514,plaza?'#81799b':'#e4a772') +
     path('M60 103L98 91H242L272 104Z',shade)+(plaza?church():facade()));
   return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120">${scene}</svg>`);
 }

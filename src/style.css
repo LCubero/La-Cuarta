@@ -373,7 +373,7 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 
 /* Challenges: a colour and a drawing for each place, and the way between them. */
 #continue { justify-self: center; width: 100%; min-height: 52px; }
-.view { display: block; width: 100%; min-width: 0; height: 96px; object-fit: cover; object-position: center; background: #74cfee; }
+.view { display: block; width: 100%; min-width: 0; height: 96px; object-fit: fill; }
 .result > .view { height: 130px; border: 3px solid var(--ink); border-radius: 18px; box-shadow: var(--lift); }
 
 /* Duelo and Práctica: chosen by their picture. */
@@ -726,7 +726,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .progress .rank-profile progress { accent-color: var(--yellow); }
 .yard-stars { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .yard-stars button { display: grid; overflow: hidden; text-align: center; padding: 0 0 5px; border-radius: 14px; color: var(--paper); background: var(--ink); }
-.yard-stars img { width: 100%; height: 48px; margin-bottom: 4px; object-fit: cover; }
+.yard-stars img { width: 100%; aspect-ratio: 8/3; max-height: clamp(56px, 11vh / var(--zoom), 110px); margin-bottom: 4px; object-fit: fill; }
 .yard-stars span { color: var(--yellow); }
 #star-count span { font-size: 1.4rem; line-height: 1; }
 #share { padding: 8px; }
@@ -832,7 +832,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .cable .sign:last-of-type { margin-right: auto; }
 .sign { position: relative; flex: none; padding: 0; gap: 2px; border-radius: 10px; font-size: 13px; }
 .cable .sign { width: clamp(78px,24vw,116px); transform: none; }
-.sign img { display: block; width: 100%; height: 42px; object-fit: cover; border-radius: 8px 8px 0 0; }
+.sign img { display: block; width: 100%; height: 42px; object-fit: fill; border-radius: 8px 8px 0 0; }
 .perch { position: absolute; z-index: 1; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); pointer-events: none; }
 .perch svg { display: block; width: 35px; height: 29px; }
 .directory[open] { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; width: min(92vw,560px); padding: 16px 10px; zoom: 1; }
@@ -976,7 +976,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .street-group:nth-child(6n + 5) { --place: #126174; }
 .street-group:nth-child(6n + 6) { --place: #554574; }
 .scene { display: grid; grid-template-rows: auto minmax(0,1fr); border-bottom: 7px double var(--ink); background: var(--sky); border-radius: 18px 18px 0 0; overflow: hidden; }
-.scene img { grid-row: 2; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; background: linear-gradient(#74cfee 50%, #498e8d 50%, #1e785c 85%); }
+.scene img { grid-row: 2; width: 100%; height: 100%; object-fit: fill; } /* the drawing keeps its shape and extends its own landscape */
 .challenges li button:disabled { pointer-events: none; }
 .challenges li button > * { pointer-events: none; }
 .scene div { background: var(--place); min-height: 51px; padding: 4px 48px; text-align: center; font-size: 14px; }
