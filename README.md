@@ -16,7 +16,7 @@
 - **54 retos** en seis lugares, iglesia incluida, cada uno con su piso, su pared y sus obstáculos.
 - **Duelo** de dos personas en el mismo aparato, o contra Beto, Don Memo y Abuela Luz.
 - **Ranking** semanal e histórico, solo con un apodo.
-- **Personalizar:** 40 monedas, 14 estelas, huellas y grafitis que giras y agrandas. Todo se gana jugando. Nada cuesta dinero ni cambia el tiro.
+- **Personalizar:** 220 diseños: 55 monedas, 55 estelas, 55 huellas y 55 grafitis que giras y agrandas. Todo se consigue jugando. Nada cuesta dinero ni cambia el tiro.
 
 ## Correrlo en tu computadora
 
