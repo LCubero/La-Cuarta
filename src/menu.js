@@ -5,16 +5,33 @@ export function continuation(progress) {
     ?? LEVELS.find(l => progress[l.id] < 3);
 }
 
-export function shelves(items) {
-  const result = [];
-  for (const group of new Set(items.map(item => item.group))) {
-    const designs = items.filter(item => item.group === group);
-    for (let i = 0; i < designs.length; i += 6) {
-      const label = designs.length > 6 ? `${group} · ${1 + i / 6}` : group;
-      result.push({ label, items: designs.slice(i, i + 6) });
-    }
+export function stalls(items, active) {
+  const groups = Array.from(new Set(items.map(item => item.group)), name => ({
+    name, items: items.filter(item => item.group === name),
+  }));
+  return { groups, initial: Math.max(0, groups.findIndex(group => group.items.some(active))) };
+}
+
+export function designState(item, { active, owned, available, pending, locked, progress, full }) {
+  const mural = item.type === 'graffiti';
+  if (locked) {
+    const units = { stars: 'Estrellas', days: 'Días', streak: 'Monedas' };
+    const count = progress?.goal > 1 ? ` ${units[item.need.type]}: ${progress.now} de ${progress.goal}` : '';
+    return { badge: 'Por ganar', detail: item.text + count, action: '' };
   }
-  return result;
+  if (!owned) {
+    const badge = '★ ' + item.price;
+    const price = item.price === 1 ? '1 estrella' : item.price + ' estrellas';
+    const missing = item.price - available;
+    if (missing > 0) return { badge, detail: missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas', action: '' };
+    return pending ? { badge, detail: '¿Comprar por ' + price + '?', action: 'Sí, comprar' }
+      : { badge, detail: price, action: 'Comprar' };
+  }
+  const badge = active ? 'En uso' : mural ? 'Tuyo' : 'Tuya';
+  if (mural && !active && full) return { badge, detail: 'Pared llena (12)', action: '' };
+  const action = mural ? active ? 'Editar o copiar' : 'Colocar'
+    : !active ? 'Usar' : item.type && item.type !== 'coin' ? 'Quitar' : '';
+  return { badge, detail: item.text || '', action };
 }
 
 export function nearest(awards, won, totals) {

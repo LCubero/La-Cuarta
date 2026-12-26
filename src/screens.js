@@ -1,5 +1,5 @@
 import { street, groupIndex, pathPoint } from './street.js';
-import { continuation, shelves, nearest } from './menu.js';
+import { continuation, stalls, designState, nearest } from './menu.js';
 import { copies, canAdd } from './murals.js';
 import { YARDS } from './yards.js';
 import { friendLink } from './friend.js';
@@ -298,177 +298,173 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       back();
     });
   }
+  const visited = {};
   function collection(back) {
     page('Personalizar', true);
     overGame(back);
     choices.className = 'collection';
-    const preview = add(choices, 'div');
-    preview.className = 'selection';
-    const wallet = add(preview, 'strong');
-    const status = add(choices, 'div');
-    status.setAttribute('role', 'status');
-    const showcase = hero(preview);
-    const box = sheet();
-    const tabs = add(box, 'div');
+    const corner = titleCorner();
+    const tabs = add(choices, 'div');
     tabs.className = 'categories';
-    const filter = add(box, 'select');
-    filter.setAttribute('aria-label', 'Grupo de diseños');
-    const catalog = add(box, 'div');
-    catalog.className = 'scroll';
-    catalog.tabIndex = 0;
-    const intro = add(catalog, 'p');
-    const use = button(preview, '', () => featured.card.click());
+    const market = add(choices, 'div');
+    market.className = 'market';
+    const bar = add(choices, 'div');
+    bar.className = 'selection';
+    const art = add(bar, 'div');
+    const info = add(bar, 'div');
+    const wallet = add(info, 'strong');
+    const name = add(info, 'b');
+    const detail = add(info, 'span');
+    const actions = add(bar, 'div');
+    const use = button(actions, '', act);
     use.className = 'primary';
-    let featured;
-    let selected;
-    const active = (item, type) => type === 'graffiti' ? copies(prefs.murals, item.id).length > 0 : prefs[type] === item.id;
-    function showShelf() {
-      pending = selected = null;
-      const current = groups.find(g => g.type === tabType);
-      current.index = filter.selectedIndex;
-      const shelf = current.shelves[current.index];
-      for (const { item, card, type } of cards) card.hidden = type !== tabType || !shelf.items.includes(item);
-      catalog.scrollTop = 0;
-      refresh();
-    }
-    filter.onchange = showShelf;
-    const groups = [];
-    const cards = [];
-    let pending = null;
-    let tabType = 'coin';
+    const cancel = button(actions, 'No', () => {
+      choose(selected);
+      use.focus();
+    });
+    const hint = add(bar, 'small');
+    const status = add(bar, 'div');
+    status.setAttribute('role', 'status');
+    let type, selected, pending, cards, headers;
+    const active = item => type === 'graffiti' ? copies(prefs.murals, item.id).length > 0 : prefs[type] === item.id;
     const has = item => !item.price || prefs.owned.includes(item.id);
-    /** What is being bought, or else what is in use, at a size worth looking at. */
-    function feature() {
-      const mine = cards.filter(c => !c.card.hidden);
-      featured = mine.find(c => c.item.id === selected)
-        ?? mine.find(c => active(c.item, tabType)) ?? mine[0];
-      const { item } = featured;
-      use.textContent = featured.action.textContent;
-      use.disabled = featured.card.disabled;
-      const current = groups.find(g => g.type === tabType);
-      current.shelves.forEach(({ label, items }, i) => {
-        const worn = items.some(item => active(item, tabType));
-        const fresh = items.some(item => item.fresh && !has(item));
-        filter.options[i].textContent = label + (worn ? tabType === 'graffiti' ? ' · En tu pared' : ' · En uso' : fresh ? ' · Nuevo' : '');
-      });
-      showcase.replaceChildren();
-      const art = add(showcase, 'div');
-      art.className = 'art ' + tabType;
-      if (tabType === 'coin') image(art, coinImage(item.id));
-      else {
-        const drawing = add(art, 'canvas');
-        drawing.width = drawing.height = 200;
-        decorate(drawing.getContext('2d'), item.id);
-      }
-      add(showcase, 'b', item.name);
-      add(showcase, 'span', pending ? '¿Confirmas la compra por ' + item.price + ' estrellas?'
-        : tabType === 'graffiti' ? copies(prefs.murals, item.id).length ? 'En tu pared' : has(item) ? 'Listo para colocar' : item.price + ' estrellas'
-        : prefs[tabType] === item.id ? 'En uso' : has(item) ? item.text || 'En tu colección' : item.price + ' estrellas');
+
+    function picture(parent, item) {
+      if (!item.type || item.type === 'coin') return image(parent, coinImage(item.id));
+      const drawing = add(parent, 'canvas');
+      drawing.width = drawing.height = 200;
+      decorate(drawing.getContext('2d'), item.id);
+      if (item.type !== 'trail') drawing.className = 'plaster';
+    }
+    function choose(item) {
+      pending = false;
+      selected = item;
+      refresh();
+      status.textContent = name.textContent + '. ' + detail.textContent;
     }
     function refresh() {
       const available = balance(prefs);
       wallet.textContent = 'Estrellas para gastar: ' + available;
-      for (const { card, item, type, action } of cards) {
-        const active = type === 'graffiti' ? !!copies(prefs.murals, item.id).length : prefs[type] === item.id;
-        if (type === 'trail') card.querySelector('img').src = coinImage(prefs.coin);
-        if (item.price) card.querySelector('small').textContent = prefs.owned.includes(item.id) ? 'Comprado' : item.price + ' estrellas';
-        const missing = item.price - available;
-        const owned = has(item);
-        if (item.need) {
-          const { now, goal } = progressOf(item, prefs);
-          card.disabled = now < goal;
-          if (card.disabled) {
-            const units = { stars: 'Estrellas', days: 'Días', streak: 'Monedas' };
-            action.textContent = goal === 1 ? 'Por ganar' : units[item.need.type] + ': ' + now + ' de ' + goal;
-            continue;
-          }
-        } else card.disabled = !owned && missing > 0;
-        if (owned) card.setAttribute('aria-pressed', active);
-        if (owned && type === 'graffiti' && !active && !canAdd(prefs.murals, item.id)) {
-          card.disabled = true;
-          action.textContent = 'Pared llena (12)';
-          continue;
+      for (const { group, badge } of headers) {
+        badge.hidden = !group.items.some(item => item.fresh && !has(item));
+        if (group.summary) {
+          const state = group.items.some(active) ? ' · En uso' : badge.hidden ? '' : ' · Nuevo';
+          group.summary.textContent = group.items.length + ' diseños' + state;
         }
-        action.textContent = card.disabled
-          ? missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas'
-          : !owned ? pending === item.id ? 'Confirmar' : 'Comprar'
-          : type === 'graffiti' ? active ? 'Editar o copiar' : 'Colocar'
-          : !active ? 'Usar' : type === 'coin' ? 'En uso' : 'En uso · Quitar';
       }
-      feature();
+      for (const { card, item, label } of cards) {
+        const progress = item.need && progressOf(item, prefs);
+        const locked = progress && progress.now < progress.goal;
+        const state = designState(item, {
+          active: active(item), owned: has(item), available, pending, locked, progress,
+          full: type === 'graffiti' && !canAdd(prefs.murals, item.id),
+        });
+        label.textContent = state.badge;
+        if (locked) label.insertAdjacentHTML('afterbegin', LOCK);
+        card.setAttribute('aria-pressed', item === selected);
+        if (item !== selected) continue;
+        art.replaceChildren();
+        picture(art, item);
+        name.textContent = item.name + ' · ' + state.badge;
+        detail.textContent = state.detail;
+        use.textContent = state.action;
+        use.hidden = !state.action;
+        cancel.hidden = !pending;
+      }
     }
-    function select(item, type) {
-      selected = item.id;
+    function act() {
+      const item = selected;
       let message;
       if (!has(item)) {
-        if (pending !== item.id) {
-          pending = item.id;
+        if (!pending) {
+          pending = true;
           refresh();
-          status.textContent = item.name + ': confirma la compra por ' + item.price + ' estrellas.';
+          status.textContent = detail.textContent;
           return;
         }
         message = buy(prefs, item.id) ? 'Compra realizada' : 'No se pudo comprar';
-      } else if (type !== 'graffiti') {
-        const remove = type !== 'coin' && prefs[type] === item.id;
+      } else if (type === 'graffiti') {
+        const stall = market.querySelector('.street-group');
+        const offset = stall.scrollTop;
+        return editMural(item, () => {
+          refresh();
+          stall.scrollTop = offset;
+          use.focus({ preventScroll: true });
+        });
+      } else {
+        const remove = type !== 'coin' && active(item);
         prefs[type] = remove ? null : item.id;
         message = remove ? 'Se quitó' : 'En uso';
       }
-      pending = null;
+      pending = false;
       prefs.awards.push(...earned(prefs.awards, { ...prefs, ...wardrobe(prefs), type: 'records' }));
       save(prefs);
       refresh();
-      if (type === 'graffiti' && has(item)) {
-        const offset = catalog.scrollTop;
-        const origin = document.activeElement === use ? use : $(item.id);
-        return editMural(item, () => {
-          refresh();
-          catalog.scrollTop = offset;
-          origin.focus({ preventScroll: true });
-        });
-      }
+      if (use.hidden) $(item.id).focus({ preventScroll: true });
       status.textContent = item.name + ': ' + message + '. ' + wallet.textContent;
     }
-    for (const [type, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis'], ['footprint', 'Huellas']]) {
-      const group = add(catalog, 'div');
-      group.className = 'designs';
-      const tab = button(tabs, title, () => {
-        pending = null;
-        tabType = type;
-        for (const entry of groups) {
-          entry.group.hidden = entry.group !== group;
-          entry.tab.setAttribute('aria-pressed', entry.tab === tab);
-        }
-        intro.textContent = {
+    function openCategory(category, items, tab) {
+      type = category;
+      for (const button of tabs.children) button.setAttribute('aria-pressed', button === tab);
+      market.replaceChildren();
+      market.onkeydown = null;
+      corner.replaceChildren();
+      cards = [];
+      headers = [];
+      const { groups, initial } = stalls(items, active);
+      function change(index) {
+        visited[type] = index;
+        const list = groups[index].items;
+        choose(list.find(active) ?? list[0]);
+      }
+      function render(section, group, index) {
+        const head = add(section, 'div');
+        head.className = 'awning';
+        add(head, 'h2', group.name);
+        add(head, 'span', groups.length === 1 ? group.items.length + ' dibujos' : `Grupo ${index + 1} de ${groups.length}`);
+        headers.push({ group, badge: add(head, 'strong', 'Nuevo') });
+        const grid = add(section, 'div');
+        grid.className = 'designs';
+        const intro = {
           coin: 'La moneda que tiras. Los diseños no cambian el tiro.',
           trail: 'El rastro que deja en el aire. Gana estrellas en Retos y con logros.',
           footprint: 'Elige las huellas que marcan desde dónde tiras.',
           graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.' + (ranking.name() ? '' : ' Si te pones un apodo en Ranking, también podrás pintarlo.'),
-        }[type];
-        filter.replaceChildren(...entry.shelves.map(() => new Option()));
-        filter.selectedIndex = entry.index;
-        showShelf();
-      }, 'show-' + type);
-      const items = type === 'coin' ? COINS : SHOP.filter(i => i.type === type && (i.id !== 'apodo' || ranking.name()));
-      const entry = { group, tab, type, shelves: shelves(items) };
-      entry.index = Math.max(0, entry.shelves.findIndex(g => g.items.some(item => active(item, type))));
-      groups.push(entry);
-      for (const item of items) {
-        const card = button(group, '', () => select(item, type), item.id);
-        if (type === 'coin') image(card, coinImage(item.id));
-        else {
-          const preview = add(card, 'canvas');
-          preview.width = preview.height = 200;
-          decorate(preview.getContext('2d'), item.id);
-          if (type === 'trail') image(card, coinImage(prefs.coin)).className = 'sample-coin';
-          else preview.className = 'plaster';
+        };
+        hint.textContent = intro[type];
+        add(section, 'p', intro[type]);
+        for (const item of group.items) {
+          const card = button(grid, '', () => choose(item), item.id);
+          picture(card, item);
+          add(card, 'b', item.name);
+          cards.push({ card, item, label: add(card, 'strong') });
         }
-        add(card, 'b', item.name);
-        add(card, 'small', item.text ?? item.price + ' estrellas');
-        cards.push({ card, item, type, action: add(card, 'strong') });
       }
+      if (groups.length === 1) {
+        const stall = add(market, 'section');
+        stall.className = 'street-group';
+        render(stall, groups[0], 0);
+        change(0);
+        return;
+      }
+      street(market, groups, {
+        corner, initial: visited[type] ?? initial, title: 'Todos los grupos', label: 'Grupo', change, render,
+        preview(sign, group, full) {
+          const album = add(sign, 'div');
+          for (const item of group.items.slice(0, full ? 3 : 1)) picture(album, item);
+          if (full) group.summary = add(sign, 'small');
+          add(sign, 'span', full ? group.name : group.name.replace('Se ganan jugando', 'Jugando'));
+        },
+      });
+    }
+    for (const [category, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis'], ['footprint', 'Huellas']]) {
+      const items = category === 'coin' ? COINS : SHOP.filter(i => i.type === category && (i.id !== 'apodo' || ranking.name()));
+      const tab = button(tabs, '', () => openCategory(category, items, tab), 'show-' + category);
+      picture(tab, items[0]);
+      add(tab, 'span', title);
     }
     refreshCollection = refresh;
-    groups[0].tab.click();
+    tabs.firstChild.click();
   }
   function setup(duel, back) {
     page(duel ? 'Duelo' : 'Práctica', true);

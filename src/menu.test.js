@@ -1,12 +1,36 @@
 import { expect, test } from 'vitest';
-import { shelves, continuation, nearest } from './menu.js';
+import { stalls, designState, continuation, nearest } from './menu.js';
 import { LEVELS } from './levels.js';
 
-test('split large groups without mixing or losing designs', () => {
+test('one stall per group, opening at the equipped design', () => {
   const items = Array.from({ length: 17 }, (_, id) => ({ id, group: 'Pared' }));
-  const groups = shelves([...items, { group: 'Otra' }]);
-  expect(groups.map(g => g.items.length)).toEqual([6, 6, 5, 1]);
-  expect(groups.flatMap(g => g.items).slice(0, 17)).toEqual(items);
+  const list = [{ group: 'Otra' }, ...items];
+  const { groups, initial } = stalls(list, item => item.id === 16);
+  expect(groups.map(g => g.items.length)).toEqual([1, 17]);
+  expect(initial).toBe(1);
+  expect(stalls(list, () => false).initial).toBe(0);
+});
+
+test.each([
+  ['streak', 3, 5, 'Monedas: 3 de 5'],
+  ['stars', 12, 45, 'Estrellas: 12 de 45'],
+  ['days', 1, 3, 'Días: 1 de 3'],
+])('selection shows the requirement and %s progress', (type, now, goal, count) => {
+  const item = { text: 'Gana jugando.', need: { type, goal } };
+  expect(designState(item, { locked: true, progress: { now, goal } }).detail).toBe(item.text + ' ' + count);
+});
+
+test('selection separates choosing, confirming and using', () => {
+  expect(designState({ price: 1 }, { available: 1, pending: true })).toMatchObject({ detail: '¿Comprar por 1 estrella?', action: 'Sí, comprar' });
+  const coin = { price: 4 };
+  expect(designState(coin, { active: true, owned: true })).toMatchObject({ badge: 'En uso', action: '' });
+  expect(designState(coin, { owned: true })).toMatchObject({ badge: 'Tuya', action: 'Usar' });
+  expect(designState(coin, { available: 4 }).action).toBe('Comprar');
+  expect(designState(coin, { available: 4, pending: true }).detail).toBe('¿Comprar por 4 estrellas?');
+  expect(designState(coin, { available: 3 }).detail).toBe('Falta 1 estrella');
+  expect(designState(coin, { available: 2 }).detail).toBe('Faltan 2 estrellas');
+  expect(designState({ text: 'Gana' }, { locked: true })).toMatchObject({ badge: 'Por ganar', detail: 'Gana', action: '' });
+  expect(designState({ type: 'graffiti' }, { owned: true })).toMatchObject({ badge: 'Tuyo', action: 'Colocar' });
 });
 test('continue at the first playable unfinished challenge, then improve stars', () => {
   expect(continuation({})).toBe(LEVELS[0]);
