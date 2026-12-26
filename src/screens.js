@@ -530,16 +530,20 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     overGame(back);
     choices.className = 'challenges';
     const next = upcoming();
-    const groups = yards.map(([id, yard]) => ({
-      id, name: yard.name, levels: LEVELS.filter(l => l.yard === id),
-    }));
+    const groups = yards.map(([id, yard]) => {
+      const levels = LEVELS.filter(l => l.yard === id);
+      return { id, name: yard.name, levels, score: levels.reduce((sum, l) => sum + (prefs.progress[l.id] || 0), 0) };
+    });
     const { track } = street(choices, groups, {
       corner: titleCorner(),
       title: 'Todos los lugares', label: 'Lugar',
       initial: groupIndex(groups.length, groups.findIndex(g => g.id === next?.yard), place),
       change: i => { placeIndex = i; },
       preview(sign, group, full) {
-        image(sign, YARD_IMAGES[group.id]);
+        const picture = add(sign, 'span');
+        picture.className = 'postcard';
+        image(picture, YARD_IMAGES[group.id]);
+        add(picture, 'em', `★ ${group.score} de ${group.levels.length * 3}`);
         add(sign, 'span', full ? group.name : group.name.split(' del ')[0]);
       },
       render(place, group, index) {
@@ -548,8 +552,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         image(scene, YARD_IMAGES[group.id]);
         const head = add(scene, 'div');
         add(head, 'h2', group.name);
-        const score = group.levels.reduce((sum, l) => sum + (prefs.progress[l.id] || 0), 0);
-        add(head, 'span', `Lugar ${index + 1} de ${groups.length} · ★ ${score} de ${group.levels.length * 3}`);
+        add(head, 'span', `Lugar ${index + 1} de ${groups.length} · ★ ${group.score} de ${group.levels.length * 3}`);
         const list = add(place, 'ol');
         group.levels.forEach((l, i) => {
           const li = add(list, 'li');

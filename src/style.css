@@ -820,28 +820,49 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .see-all span { display: none; }
   .see-all { padding: 8px; }
 }
-.street-nav { position: relative; flex: none; }
+/* The wire stays still: signs slide under it and only the bird travels. */
+.street-nav { --top: 47px; --drop: 16px; position: relative; flex: none; }
+.street-nav::before { content: ''; position: absolute; top: calc(var(--top) - var(--drop) - 1.5px); left: 0; right: 0; height: 3px; background: var(--ink); }
 .street-nav .step { position: absolute; z-index: 2; top: calc(100% + 10px); padding: 0; font-size: 26px; border-radius: 50%; }
 .street-nav .step:first-child { left: 6%; }
 .street-nav .step:last-child { right: 6%; }
 .cable, .street-track { display: flex; overflow: auto hidden; scrollbar-width: none; user-select: none; }
-.cable { position: relative; gap: 8px; padding: 47px 0 8px; }
-/* One wire: each sign carries its own stretch, level at both ends, so they join without a corner. */
-.cable::before, .cable::after { content: ''; flex: 1 0 6px; height: 3px; margin: -17.5px -6px 0; background: var(--ink); }
-.cable .sign::before { content: ''; position: absolute; bottom: calc(100% + 1px); left: -6px; width: calc(100% + 12px); height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none' fill='none' stroke='%23102e50' stroke-width='3'%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 3C22 3 28 9 50 9S78 3 100 3'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='2' d='M30 7V20M70 7V20'/%3E%3C/svg%3E") center / 100% 100%; pointer-events: none; }
+.cable { position: relative; gap: 8px; padding: var(--top) 0 8px; }
+.cable::before, .cable::after { content: ''; flex: 1 0 2px; }
+/* Two strings, each with its knot on the wire. */
+.cable .sign::before {
+  content: ''; position: absolute; bottom: 100%; left: 24%; right: 24%; height: calc(var(--drop) + 4px); pointer-events: none;
+  background: radial-gradient(circle at 4px 4px, var(--ink) 3.5px, #0000 4px) left top / 8px 8px no-repeat,
+    radial-gradient(circle at 4px 4px, var(--ink) 3.5px, #0000 4px) right top / 8px 8px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 3px 3px / 2px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) calc(100% - 3px) 3px / 2px 100% no-repeat;
+}
 .sign { position: relative; flex: none; padding: 0; gap: 2px; border-radius: 10px; font-size: 13px; }
 .cable .sign { width: clamp(78px,24vw,116px); }
-/* A hanging sign answers with colour: moving it would break the wire. */
+/* A hanging sign never moves: what answers is its picture. */
 .cable .sign:enabled:is(:hover, :active) { transform: none; filter: none; }
-@media (hover: hover) { .cable .sign:hover:not([aria-pressed=true]) { background: var(--cream); } }
+.postcard { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 8px 8px 0 0; }
+.postcard em { position: absolute; inset: auto 0 0; padding: 2px 0; background: #102e50e0; color: #ffe282; font-style: normal; font-size: 12px; line-height: 1.25; }
+.cable .postcard em { translate: 0 101%; }
+.cable .sign:is(:hover, :focus-visible) .postcard em { translate: 0 0; }
+.cable .sign:is(:hover, :focus-visible) :is(.postcard img, div > canvas) { scale: 1.12; }
+@media (prefers-reduced-motion: no-preference) { .postcard em, .cable .sign :is(img, canvas) { transition: translate .16s ease-out, scale .16s ease-out; } }
+.ranking .cable .sign:hover:not([aria-pressed=true]) { background: var(--sky); }
+/* Nailed at both ends, because here it crosses a sheet of paper. */
+.ranking .street-nav::before {
+  height: 13px; margin-top: -5px;
+  background: radial-gradient(circle at 6.5px 6.5px, var(--yellow) 3px, var(--ink) 3.5px 6px, #0000 6.5px) left / 13px 13px no-repeat,
+    radial-gradient(circle at 6.5px 6.5px, var(--yellow) 3px, var(--ink) 3.5px 6px, #0000 6.5px) right / 13px 13px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / calc(100% - 12px) 3px no-repeat;
+}
 .sign img { display: block; width: 100%; height: 42px; object-fit: fill; border-radius: 8px 8px 0 0; }
-.perch { position: absolute; z-index: 1; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); pointer-events: none; }
+.perch { position: absolute; z-index: 1; bottom: calc(100% + var(--drop) - 2px); left: 50%; transform: translateX(-50%); pointer-events: none; }
 .perch svg { display: block; width: 35px; height: 29px; }
 .perch.right svg { transform: scaleX(-1); }
 .directory[open] { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; width: min(92vw,560px); padding: 16px 10px; zoom: 1; }
 .street-grid { display: grid; grid-column: 1/-1; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 6px; }
 .street-grid img { height: clamp(50px,10vh,90px); }
-.street-grid span { padding-bottom: 4px; }
+.street-grid span:not(.postcard) { padding-bottom: 4px; }
 .street-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 .street-track { flex: 1; min-height: 0; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
 .street-track.dragging { scroll-snap-type: none; cursor: grabbing; }
@@ -944,7 +965,8 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 
 @media (max-height: 620px) {
   .market .cable .sign div { display: none; }
-  .market .cable { padding-block: 31px 6px; }
+  .market .street-nav { --top: 30px; --drop: 10px; }
+  .market .cable { padding-bottom: 6px; }
   .market .perch svg { height: 20px; }
   .market .street { gap: 3px; }
   .market .street-nav .step { top: calc(100% + 5px); }
