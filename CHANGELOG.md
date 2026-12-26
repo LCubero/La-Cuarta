@@ -105,7 +105,7 @@ Primera versión con número y octava publicación.
 - Tu progreso, rediseñado: tu moneda y apodo, estrellas por lugar y logros con barra de avance.
 - Publicada en `l4.ld9.dev`, commit `721083b`.
 
-## Sin publicar
+## 0.10.0 · 2026-12-26
 
 - Retos es una calle que se desliza: los lugares cuelgan de un cable, el yigüirro salta al que eliges y un camino une los nueve retos. También se mueve con flechas, teclado, rueda y arrastrando con el ratón. El mapa numera los retos del 1 al 54, igual que el resto del juego.
 - 137 diseños nuevos: 55 monedas, 55 estelas, 55 grafitis y 55 huellas, en once grupos de cinco. Hay grupos de Costa Rica, juegos, anime y tele, geometría, tecnología, ajedrez y más. Diez de cada tipo se ganan jugando. Ningún precio subió y casi todo cuesta 1 o 2 estrellas.
