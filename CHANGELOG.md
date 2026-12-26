@@ -104,3 +104,13 @@ Primera versión con número y octava publicación.
 - Menús: «Inicio», el título y las pestañas quedan siempre a la vista. Retos muestra un lugar a la vez y Personalizar va por grupos, sin páginas larguísimas.
 - Tu progreso, rediseñado: tu moneda y apodo, estrellas por lugar y logros con barra de avance.
 - Publicada en `l4.ld9.dev`, commit `721083b`.
+
+## Sin publicar
+
+- Retos es una calle que se desliza: los lugares cuelgan de un cable, el yigüirro salta al que eliges y un camino une los nueve retos. También se mueve con flechas, teclado, rueda y arrastrando con el ratón. El mapa numera los retos del 1 al 54, igual que el resto del juego.
+- Personalizar muestra un puesto con toldo por grupo. Tocar un diseño solo lo elige; se usa o se compra desde una barra fija, que también dice cómo ganar los bloqueados y cuánto llevas.
+- Ranking: el podio y los puestos van juntos, con «Ver mi puesto».
+- Ya no quedan listas desplegables. «Ver todo» enseña todos los lugares, grupos o puestos de una vez.
+- Compartir es un icono en la esquina al terminar.
+- El contador de estrellas de Inicio abre Tu progreso, y tocar un lugar ahí abre sus retos.
+- Al terminar un reto se ve el tramo del camino y cuál sigue.

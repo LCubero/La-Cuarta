@@ -1,5 +1,24 @@
 import { LEVELS, isOpen } from './levels.js';
 
+export function rankPages(top, place) {
+  const groups = [];
+  const end = Math.min(50, top.length);
+  for (let i = 3; i < end; i += 10) {
+    const last = Math.min(i + 10, end);
+    groups.push({ name: `${i + 1} a ${last}`, entries: top.slice(i, last), mine: place > i && place <= last });
+  }
+  return groups;
+}
+
+export function route(level) {
+  const start = Math.max(0, Math.min(LEVELS.indexOf(level) - 1, LEVELS.length - 3));
+  return LEVELS.slice(start, start + 3);
+}
+
+export function retoLabel(level) {
+  return `Reto ${LEVELS.indexOf(level) + 1}: ${level.name}`;
+}
+
 export function continuation(progress) {
   return LEVELS.find((l, i) => isOpen(i, progress) && !progress[l.id])
     ?? LEVELS.find(l => progress[l.id] < 3);

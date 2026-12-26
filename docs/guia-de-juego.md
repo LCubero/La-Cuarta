@@ -43,7 +43,7 @@ Si fallas en un duelo, tu moneda se queda y pasa a ser la que hay que alcanzar.
 
 1. Entra a **Ranking** y ponte un apodo.
 2. Juega **Racha**. Solo cuentan las rachas que empiezas con apodo.
-3. Tu mejor racha sale en «Esta semana» y en «Histórico». La semana empieza el lunes.
+3. Tu mejor racha sale en «Esta semana» y en «Histórico». La semana empieza el lunes. **Ver mi puesto** te lleva al tuyo.
 
 Guardamos tu apodo, tus rachas con su fecha y un código que reconoce tu navegador. Sin correo ni contraseña. Si borras los datos del navegador, puedes usar el mismo apodo, pero empiezas de cero. Puedes borrar todo desde **Cambiar apodo**.
 
@@ -53,6 +53,7 @@ Guardamos tu apodo, tus rachas con su fecha y un código que reconoce tu navegad
 
 - Ganas estrellas en Retos, y **dos por cada logro**.
 - Se gastan en monedas, estelas, huellas y grafitis.
+- Desliza para pasar de un grupo a otro, o toca **Ver todo**. Toca un diseño para elegirlo y úsalo o cómpralo desde la barra.
 - Cada grafiti se puede repetir hasta cinco veces, con doce en la pared.
 - Para agrandar o girar un grafiti, usa las dos marcas de sus esquinas o **dos dedos**.
 - Si tienes apodo, puedes pintarlo gratis.

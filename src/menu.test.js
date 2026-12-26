@@ -1,6 +1,24 @@
 import { expect, test } from 'vitest';
-import { stalls, designState, continuation, nearest } from './menu.js';
+import { rankPages, route, retoLabel, stalls, designState, continuation, nearest } from './menu.js';
 import { LEVELS } from './levels.js';
+
+test('ranking pages exclude the podium and stop at fifty', () => {
+  const top = Array.from({ length: 60 }, (_, i) => ({ place: i + 1 }));
+  expect(rankPages(top).map(g => g.name)).toEqual(['4 a 13', '14 a 23', '24 a 33', '34 a 43', '44 a 50']);
+  expect(rankPages(top.slice(0, 3))).toEqual([]);
+  expect(rankPages(top.slice(0, 13))).toHaveLength(1);
+  for (const [place, page] of [[1,-1], [3,-1], [4,0], [13,0], [14,1], [50,4], [51,-1], [undefined,-1]]) {
+    expect(rankPages(top, place).findIndex(g => g.mine)).toBe(page);
+  }
+});
+
+test('result path stays on the map and labels the actual next challenge', () => {
+  expect(route(LEVELS[0])).toEqual(LEVELS.slice(0, 3));
+  expect(route(LEVELS[8])).toEqual(LEVELS.slice(7, 10));
+  expect(route(LEVELS.at(-1))).toEqual(LEVELS.slice(-3));
+  expect(retoLabel(LEVELS[7])).toBe('Reto 8: La cuesta');
+  expect(retoLabel(LEVELS[9])).toBe('Reto 10: ' + LEVELS[9].name);
+});
 
 test('one stall per group, opening at the equipped design', () => {
   const items = Array.from({ length: 17 }, (_, id) => ({ id, group: 'Pared' }));

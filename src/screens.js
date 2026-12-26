@@ -1,5 +1,5 @@
 import { street, groupIndex, pathPoint } from './street.js';
-import { continuation, stalls, designState, nearest } from './menu.js';
+import { rankPages, route, retoLabel, continuation, stalls, designState, nearest } from './menu.js';
 import { copies, canAdd } from './murals.js';
 import { YARDS } from './yards.js';
 import { friendLink } from './friend.js';
@@ -165,11 +165,6 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     back.onclick = action;
   }
   /** What the page is about, large, before its choices. */
-  function hero(parent = choices) {
-    const el = add(parent, 'div');
-    el.className = 'hero';
-    return el;
-  }
   const sheet = () => {
     const el = add(choices, 'div');
     el.className = 'sheet';
@@ -276,10 +271,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     fillFace(button(choices, '', fill, 'menu-fill'));
     const tools = add(choices, 'div');
     tools.className = 'utilities';
-    const total = add(tools, 'strong', totalStars(prefs.progress) + ' / ' + LEVELS.length * 3);
+    const total = button(tools, totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, awards, 'star-count');
     total.insertAdjacentHTML('afterbegin', ICONS.estrella);
-    total.setAttribute('role', 'img');
-    total.setAttribute('aria-label', total.textContent + ' estrellas');
+    total.setAttribute('aria-label', 'Tu progreso: ' + total.textContent.replace(' / ', ' de ') + ' estrellas');
+    add(total, 'span', '›');
     tools.append(sound, $('menu-fill'), $('guide-link'));
     const modes = add(choices, 'div');
     modes.className = 'games';
@@ -506,7 +501,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     button(choices, 'Aceptar el reto', () => level(friend.level, friend)).className = 'primary';
   }
   let placeIndex;
-  function levels(back) {
+  function levels(back, place = placeIndex) {
     page('Retos', true);
     overGame(back);
     choices.className = 'challenges';
@@ -517,7 +512,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const { track } = street(choices, groups, {
       corner: titleCorner(),
       title: 'Todos los lugares', label: 'Lugar',
-      initial: groupIndex(groups.length, groups.findIndex(g => g.id === next?.yard), placeIndex),
+      initial: groupIndex(groups.length, groups.findIndex(g => g.id === next?.yard), place),
       change: i => { placeIndex = i; },
       preview(sign, group, full) {
         image(sign, YARD_IMAGES[group.id]);
@@ -540,10 +535,11 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
           item.disabled = !open(l);
           item.title = l.name;
           const count = prefs.progress[l.id] || 0;
-          add(item, 'b', String(i + 1));
+          const number = LEVELS.indexOf(l) + 1;
+          add(item, 'b', String(number));
           const badge = add(item, 'span', item.disabled ? '' : stars(count));
           if (item.disabled) badge.innerHTML = LOCK;
-          item.setAttribute('aria-label', `Reto ${i + 1}. ${l.name}, ${item.disabled ? 'bloqueado' : `${count} de 3 estrellas`}`);
+          item.setAttribute('aria-label', `Reto ${number}. ${l.name}, ${item.disabled ? 'bloqueado' : `${count} de 3 estrellas`}`);
           if (count) item.className = 'won';
           if (l === next) {
             item.className = 'primary';
@@ -560,24 +556,36 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   const address = location.origin + location.pathname;
   function share(text, url = address, label = 'Compartir') {
     if (!navigator.share && !navigator.clipboard) return; // neither exists without https
-    const el = button(choices, label, async () => {
+    const corner = titleCorner();
+    const status = add(corner, 'span');
+    status.setAttribute('role', 'status');
+    let timeout;
+    const el = button(corner, '', async () => {
+      clearTimeout(timeout);
+      status.textContent = '';
       try {
         if (navigator.share) await navigator.share({ text, url });
         else {
           await navigator.clipboard.writeText(text + ' ' + url);
-          el.textContent = 'Copiado: ya puedes pegarlo';
+          status.textContent = 'Copiado';
         }
       } catch (error) {
-        if (error.name !== 'AbortError') el.textContent = 'No se pudo compartir'; // closing the sheet is fine
+        if (error.name !== 'AbortError') status.textContent = 'No se pudo compartir'; // closing the sheet is fine
       }
+      timeout = setTimeout(() => { status.textContent = ''; }, 3000);
     }, 'share');
+    el.title = label;
+    el.setAttribute('aria-label', label);
+    el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m-5 5 5-5 5 5M5 12v9h14v-9"/></svg>';
   }
   window.addEventListener('storage', event => {
     if ((event.key === rankingKey || event.key === null) && choices.classList.contains('ranking')) leaderboard();
   });
 
+  const rankIndex = {};
   function leaderboard(edit = false, period = 'week') {
-    page('Ranking');
+    page('Ranking', true);
+    const corner = titleCorner();
     choices.className = 'ranking';
     const box = sheet();
     const name = ranking.name();
@@ -591,6 +599,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       mine = add(who, 'span', 'Buscando tu puesto…');
     } else add(profile, 'p', 'Ponte un apodo y compite con tus rachas.');
     const change = button(profile, name ? 'Cambiar apodo' : 'Unirme al ranking', () => {
+      corner.hidden = true;
       form.hidden = false;
       tabs.hidden = results.hidden = true;
       profile.hidden = true;
@@ -610,6 +619,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     accept.className = 'primary';
     button(actions, 'Cancelar', () => {
       form.hidden = true;
+      corner.hidden = false;
       profile.hidden = false;
       tabs.hidden = results.hidden = false;
       input.value = name ?? '';
@@ -653,12 +663,15 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     results.tabIndex = 0;
     results.className = 'standings';
     results.setAttribute('role', 'status');
+    const jump = button(profile, 'Ver mi puesto', null, 'rank-jump');
     let generation = 0;
     async function load(selected) {
       const current = ++generation;
       period = selected;
       week.setAttribute('aria-pressed', period === 'week');
       all.setAttribute('aria-pressed', period === 'all');
+      jump.hidden = true;
+      corner.replaceChildren();
       results.scrollTop = 0;
       results.textContent = 'Cargando…';
       if (mine) mine.textContent = 'Buscando tu puesto…';
@@ -683,34 +696,62 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       }
       results.replaceChildren();
       podium(top.slice(0, 3));
-      const rest = top.slice(3);
-      if (!rest.length) return;
-      const table = add(results, 'table');
-      const head = add(add(table, 'thead'), 'tr');
-      for (const title of ['Puesto', 'Apodo', 'Racha']) add(head, 'th', title);
-      function line(body, entry) {
-        const tr = add(body, 'tr');
-        if (entry.place === me?.place) {
-          tr.className = 'mine';
-          tr.setAttribute('aria-current', 'true');
+      const groups = rankPages(top, me?.place);
+      let pages;
+      if (name && me && me.place <= 50) {
+        jump.hidden = false;
+        jump.onclick = () => {
+          const index = groups.findIndex(g => g.mine);
+          if (index >= 0) pages?.go(index);
+          const row = results.querySelector('.mine');
+          if (!row) return;
+          row.tabIndex = -1;
+          row.focus({ preventScroll: true });
+          for (const container of [row.closest('section'), results, box]) {
+            if (!container || container.scrollHeight <= container.clientHeight) continue;
+            const bounds = container.getBoundingClientRect();
+            const target = row.getBoundingClientRect();
+            const top = bounds.top + (container.matches('.street-group') ? 50 : 0);
+            if (target.top < top || target.bottom > bounds.bottom) {
+              const heading = row.closest('section')?.querySelector('.rank-heading');
+              const start = heading?.getBoundingClientRect().top ?? target.top;
+              const shift = target.top < top ? target.top - top : Math.max(start - bounds.top, target.bottom - bounds.bottom + 8);
+              container.scrollTop += shift * container.offsetHeight / bounds.height;
+            }
+          }
+        };
+      }
+      if (groups.length > 1) {
+        pages = street(results, groups, {
+          title: 'Puestos del ranking', label: 'Página', corner,
+          initial: groupIndex(groups.length, 0, rankIndex[period]),
+          change: i => { rankIndex[selected] = i; },
+          preview(sign, group) {
+            add(sign, 'b', group.name);
+            if (group.mine) add(sign, 'span', 'Aquí estás');
+          },
+          render,
+        });
+      } else if (groups.length) render(add(results, 'section'), groups[0]);
+
+      function render(section, group) {
+        const heading = add(section, 'div', 'Puestos ' + group.name);
+        heading.className = 'rank-heading';
+        if (group.mine) add(heading, 'small', 'Aquí estás');
+        const table = add(section, 'table');
+        const head = add(add(table, 'thead'), 'tr');
+        for (const title of ['Puesto', 'Apodo', 'Racha']) add(head, 'th', title);
+        const body = add(table, 'tbody');
+        const entries = me?.place > 50 ? [me, ...group.entries] : group.entries;
+        for (const entry of entries) {
+          const tr = add(body, 'tr');
+          if (entry.place === me?.place) {
+            tr.className = 'mine';
+            tr.setAttribute('aria-current', 'true');
+          }
+          for (const value of [entry.place, entry.name, entry.wins]) add(tr, 'td', value);
         }
-        for (const value of [entry.place, entry.name, entry.wins]) add(tr, 'td', value);
       }
-      if (me?.place > 50) line(add(table, 'tbody'), me);
-      const body = add(table, 'tbody');
-      const range = add(results, 'select');
-      range.setAttribute('aria-label', 'Puestos del ranking');
-      results.insertBefore(range, table);
-      for (let i = 0; i < rest.length; i += 10) {
-        range.add(new Option('Puestos ' + (i + 4) + ' a ' + Math.min(i + 13, top.length)));
-      }
-      range.hidden = rest.length <= 10;
-      range.onchange = () => {
-        body.replaceChildren();
-        const start = range.selectedIndex * 10;
-        for (const entry of rest.slice(start, start + 10)) line(body, entry);
-      };
-      range.onchange();
       function podium(best) {
         const steps = add(results, 'ol');
         steps.className = 'podium';
@@ -783,7 +824,18 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       if (!saves && run.won) add(choices, 'p', 'No se guardó: el reto sigue bloqueado en tu mapa.');
     }
     const next = saves && !date && LEVELS[LEVELS.indexOf(run.level) + 1];
-    if (run.won && next) button(choices, 'Siguiente', () => level(next));
+    if (saves && !date) {
+      const path = add(choices, 'div');
+      path.className = 'result-path';
+      path.setAttribute('aria-hidden', 'true');
+      for (const item of route(run.level)) {
+        const point = add(path, 'b', LEVELS.indexOf(item) + 1);
+        if (item === run.level) point.className = 'current';
+        if (open(item)) add(point, 'small', '★'.repeat(prefs.progress[item.id] || 0));
+        else point.insertAdjacentHTML('beforeend', LOCK);
+      }
+    }
+    if (run.won && next) add(button(choices, 'Siguiente', () => level(next)), 'small', retoLabel(next));
     button(choices, date && date !== today() ? 'Reto de hoy' : 'Repetir', date ? daily : () => level(run.level, friend));
     if (!date && run.won) share(`Superé «${run.level.name}» en ${shots(run.used)} en La Cuarta. ¿Me ganas?`,
       friendLink(address, run.level, run.used), 'Retar a un amigo');
@@ -820,7 +872,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     places.className = 'yard-stars';
     for (const [id, yard] of yards) {
       const own = LEVELS.filter(l => l.yard === id);
-      const row = add(places, 'div');
+      const row = button(places, '', () => levels(undefined, yards.findIndex(([key]) => key === id)));
+      row.title = 'Retos de ' + yard.name;
       image(row, YARD_IMAGES[id]);
       add(row, 'b', yard.name);
       add(row, 'span', '★ ' + own.reduce((n, l) => n + (prefs.progress[l.id] || 0), 0) + ' de ' + own.length * 3);
