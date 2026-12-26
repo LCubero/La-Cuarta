@@ -94,45 +94,68 @@ function portrait(id, happy) {
 const portraits = happy => Object.fromEntries(['beto', 'memo', 'luz'].map(id => [id, portrait(id, happy)]));
 export const PORTRAITS = portraits(false);
 export const HAPPY_PORTRAITS = portraits(true);
-// Painted façades share the same hillside, scale and corrugated zinc roof.
+// Keep the landmarks in the middle 200 × 88; the edges are scenery.
 function postcard(id, paint, roof) {
-  const rect = (x,y,w,h,c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-  const windows = repeat(3, i => group('translate(' + (65+i*72) + ' 55)',
-    rect(0,0,44,35,paper)+rect(3,3,38,29,ink)+path('M22 2V33M2 17H42','none',paper,2)));
-  const shop = rect(88,48,144,57,ink) + repeat(2,j =>
-    rect(88,76+j*24,144,4,'#e4a772') + repeat(10,i => group('translate('+(96+14*i)+' '+(76+j*24)+')',
-      path(i%3?'M-4 0V-12L-2 -14V-19H2V-14L4 -12V0Z':'M-5 0V-12H5V0Z',[mint,gold,red][(i+j)%3]) + rect(-4,-9,8,5,paper)))) +
-    rect(113,21,94,32,'#ad331e')+'<text x="160" y="44" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="white">La Loma</text>';
-  const bell = path('M134 30L160 4L186 30V48H134Z',paper,ink)+circ(160,43,4,ink)+path('M147 40Q151 37 151 30A9 9 0 0 1 169 30Q169 37 173 40Z',gold,ink);
-  const clock = circ(160,44,24,paper,ink,4)+path('M160 28V44L170 51','none',ink,4);
-  const corridor = repeat(4,i=>rect(46+74*i,42,7,70,'#804534'))+rect(38,105,244,9,'#804534');
-  const palm = (x,s) => group(`translate(${x} 104) scale(${s})`, path('M-4 0Q0 -34 8 -66L14 -64Q9 -32 6 0Z','#a8754a',ink,2)+
-    [-155,-110,-70,-25,10,180].map(a => group(`translate(11 -65) rotate(${a})`, path('M0 0Q20 -14 44 6Q22 4 0 0Z',a%20?'#4f9f55':'#85bb39',ink,1.5))).join('')+circ(8,-60,4,'#6d4630'));
-  const beach = () => rect(0,0,320,120,'#74cfee')+circ(222,30,18,'#fff4af')+path('M96 56Q124 30 150 44Q176 24 204 56Z','#498e8d')+
-    rect(0,54,320,30,'#1f86b4')+rect(0,68,320,18,'#4fc0cd')+repeat(9,i=>rect(12+i*36,58+i*7%22,16,2,'#ffffffaa'))+
-    path('M0 84Q80 76 160 84T320 82V120H0Z',paint)+path('M0 84Q80 76 160 84T320 82','none',paper,4)+
-    path('M196 62H262L252 76H206Z',paper,ink,2)+path('M200 66H258','none',red,3)+path('M228 60V34L246 56H228',gold,ink,2)+
-    rect(52,58,96,46,'#f6c67d')+rect(60,64,80,22,ink)+repeat(5,i=>circ(70+i*15,80,5,[red,gold,mint][i%3]))+rect(54,86,92,6,'#a8683c')+rect(50,58,6,46,'#7d4c30')+rect(144,58,6,46,'#7d4c30')+
-    path('M100 24L166 62L154 60L146 66L134 60L122 66L110 60L98 66L86 60L74 66L62 60L48 66L34 62Z',roof,ink,2)+
-    path('M176 108Q168 88 176 66Q184 88 176 108Z',red,ink,2)+palm(26,1)+palm(286,1.1);
-  const church = () => rect(0,0,320,120,'#86ceec')+group('translate(-40 25) scale(1.25 .76)', circ(65,28,17,'#fff4af')+
-    path('M0 84L59 36L160 91L265 33L320 70V120H0Z','#498e8d')+
-    path('M70 112V64L160 18L250 64V112Z',paint,ink,2)+path('M70 64L160 18L250 64','none',roof,6)+
-    circ(160,50,15,'#54beba',ink,3)+star(160,50,11)+path('M142 112V88A18 18 0 0 1 178 88V112Z',ink)+
-    repeat(2,i=>group('translate('+(i?235:85)+' 0)',rect(-24,32,48,80,paint)+
-      path('M-27 33Q-23 11 0 9Q23 11 27 33Z',roof,ink,2)+path('M0 1V10M-5 5H5','none',ink,2)+
-      path('M-17 80V58A17 17 0 0 1 17 58V80Z',ink)+circ(0,72,4,gold)+
-      path('M-13 69Q-8 64-8 58A8 8 0 0 1 8 58Q8 64 13 69Z',gold)+rect(-25,84,50,6,roof)))+
-    rect(0,102,320,30,'#635d85'));
-  const scene = id === 'iglesia' ? church() : id === 'playa' ? beach() : rect(0,0,320,120,'#74cfee') + circ(51,25,19,'#fff4af') +
-    path('M0 58L90 12L155 62L252 14L320 58V120H0Z','#498e8d') +
-    repeat(5,i => circ(i*78,90,43,i%2?'#479858':'#1e785c')) +
-    rect(44,42,232,70,paint) + repeat(11,i=>rect(44,44+6*i,232,1,'#102e5022')) +
-    rect(44,90,232,22,id==='barrio'?'#1769ae':'#183c51') +
-    path('M50 20H270L293 45H27Z',roof,ink,2)+
-    repeat(28,i=>path('M'+(52+i*8)+' 21L'+(32+i*9.5)+' 44','none','#ffffff66',2))+
-    windows + (id==='pulperia'?shop:id==='escuela'?corridor+bell:id==='estacion'?corridor+clock:rect(136,53,48,59,'#225277')+circ(173,85,3,gold))+
-    repeat(2,i=>group(i?'translate(320 0) scale(-1 1)':'',path('M23 120Q-7 71 31 110Q6 57 37 90Q57 64 39 108Q67 89 56 112L42 120Z','#85bb39')+circ(33,88,7,'#f44864')));
+  const at = (x,y,body) => group(`translate(${x} ${y})`,body);
+  const box = (x,y,w,h,c,s) => path(`M${x} ${y}h${w}v${h}h-${w}Z`,c,s,2);
+  const line = (d,c=ink,w=2) => path(d,'none',c,w);
+  const pair = (dx,draw) => repeat(2,i => at(160+(i?dx:-dx),0,draw(i)));
+  const wood = '#a8683c', shade = '#102e5033', glass = '#54a7ad';
+  const sky = box(-640,0,1600,120,'#74cfee') + circ(49,30,16,'#fff4af') +
+    pair(116,i => at(0,i?29:47,path('M-34 0Q-32-10-19-8C-16-25 8-25 11-11Q25-14 29 0Z',paper)));
+  const hills = box(-640,66,1600,20,'#1e785c') + path('M0 61Q51 12 91 48T174 55Q210 27 236 50Q266 15 320 55V86H0Z','#498e8d') +
+    repeat(10,i => circ(i*36,81,24+i%3*5,i%2?'#479858':'#1e785c'));
+  const flowers = path('M-9 0Q-28-26-4-10Q-2-35 4-10Q27-26 9 0Z','#85bb39',ink,2) +
+    circ(-5,-15,5,'#f44864',ink)+circ(-5,-15,2,gold)+circ(7,-10,4,gold,ink);
+  const bell = circ(0,6,3,gold)+path('M-10 5Q-7 2-7-3A7 7 0 0 1 7-3Q7 2 10 5Z',gold,ink,2)+line('M-3-5L-4 0',paper);
+  const door = path('M-13 95V79A13 13 0 0 1 13 79V95Z',wood,ink)+line('M0 67V95M-12 78H12')+circ(-4,85,1.6,gold);
+  const church = () =>
+    path('M110 95V51L160 23L210 51V95Z',paper,ink) +
+    path('M111 60L160 32L209 60V51L160 24L111 51Z',shade) +
+    line('M160 15V25M155 19H165',ink,3)+path('M110 46L160 20L210 46V54L160 28L110 54Z',roof,ink,2)+
+    circ(160,49,14,ink)+repeat(8,i => group(`translate(160 49) rotate(${45*i})`,path('M0-3Q-6-7 0-12Q6-7 0-3',i%2?'#64d3d0':'#fa9480')))+circ(160,49,3,gold)+at(160,0,door)+
+    pair(46,() => box(-16,43,32,52,paper,ink)+box(8,44,7,50,shade)+
+      path('M-17 42Q-16 28 0 23Q16 28 17 42Z',roof,ink)+path('M0 25Q7 32 6 41H15Q13 30 0 25',shade)+
+      line('M0 17V24M-4 20H4')+box(-19,40,38,5,paper,ink)+
+      path('M-11 66V58A11 11 0 0 1 11 58V66Z',ink)+at(0,58,bell)+box(-18,67,36,5,roof,ink)+
+      path('M-7 93V82A7 7 0 0 1 7 82V93Z',glass,ink,2)+line('M0 76V93M-7 85H7')+circ(0,85,2,gold)) +
+    line('M30 110H290M86 88L52 120M234 88L268 120M132 98L122 120M188 98L198 120',shade)+
+    box(95,95,130,5,'#dcecf3',ink)+box(90,100,140,5,paper,ink)+
+    pair(80,() => at(0,91,flowers+path('M-12-2H12L8 11H-8Z',roof,ink,2)+line('M-10 2H10',gold)));
+
+  const beach = () => path('M0 66Q36 24 86 66M236 66Q278 32 320 60V66Z','#498e8d')+
+    box(-640,66,1600,26,'#1f86b4')+box(-640,76,1600,16,'#4fc0cd')+
+    line('M8 72h25m12 8h16m125-9h12m42 9h26m15-10h23',paper)+
+    path('M-640 87H0Q70 75 164 86T320 85H960V125H-640',paint,paper,4)+
+    path('M201 70H253L244 80H210Z',red,ink)+line('M206 72H248',paper)+
+    path('M225 70V32L248 64H225',gold,ink)+path('M219 43V64H202Z',paper,ink,2)+
+    path('M66 99Q66 68 78 46L85 48Q74 72 76 99Z',wood,ink)+
+    at(81,48,repeat(5,i=>group(`rotate(${i*48-185})`,path('M0 0Q19-18 30 6Q22 0 14 4L11 0L10 4Z',i%2?'#85bb39':'#479858',ink,2)))+circ(-3,3,5,wood,ink)+circ(5,4,4,wood,ink))+
+    path('M60 101L103 89H178L201 103H60',shade)+box(96,58,78,41,wood,ink)+box(103,62,64,21,ink)+
+    repeat(6,i=>circ(110+i*10,78,5,[gold,mint,red][i%3],ink))+box(92,82,86,6,'#ffdd97',ink)+
+    path('M78 63Q104 50 135 24Q168 51 192 63L183 68L175 64L165 69L155 64L145 69L135 64L125 69L115 64L105 69L95 64L87 68Z',roof,ink)+
+    path('M135 27L164 61L175 58L185 64L176 62L165 66Z',shade)+
+    line('M103 57L121 44M119 58L128 44M135 58V43M151 58L142 44','#fff4af',3)+line('M104 90v7m12-7v7m12-7v7m12-7v7m12-7v7m12-7v7',shade,3)+at(77,101,flowers);
+
+  function facade() {
+    const shop = id === 'pulperia', school = id === 'escuela', station = id === 'estacion';
+    const sign = shop ? box(111,20,98,28,'#ad331e',ink)+'<text x="160" y="41" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="20" fill="white">La Loma</text>' :
+      school ? path('M136 51V35L160 15L184 35V51Z',paper,ink)+circ(160,38,12,ink)+at(160,39,bell) :
+      station ? circ(160,35,19,gold,ink,3)+circ(160,35,15,paper,ink)+line('M160 24V35L169 40',ink,3) : '';
+    const shelves = box(116,54,88,41,ink)+repeat(2,j=>at(120,73+j*18,
+      repeat(8,i=>at(i*10,0,path(i%2?'M-3 0V-9L-1-12V-15H2V-12L4-9V0Z':'M-3 0V-11H4V0Z',[gold,mint,red][(i+j)%3])+box(-3,-8,7,4,paper)))+box(-6,0,92,4,wood,ink)));
+    return box(75,47,170,52,paint,ink)+repeat(5,i=>box(76,54+i*8,168,1,shade))+
+      box(75,86,170,13,id==='barrio'?'#1769ae':ink,ink)+box(76,48,168,8,shade)+
+      pair(61,()=>box(-16,59,32,24,paper,ink)+box(-13,62,26,18,glass,ink)+path('M-12 79L4 63H12V79Z',ink)+line('M0 61V81M-14 71H14',paper))+
+      (shop?shelves:box(144,58,32,39,station?wood:'#225277',ink)+box(149,62,22,12,glass,ink)+circ(169,83,2,gold))+
+      (school||station?pair(83,()=>box(-3,46,6,52,wood,ink))+pair(28,()=>box(-3,46,6,52,wood,ink)):'')+
+      box(70,96,180,6,wood,ink)+path('M83 27H237L254 49H66Z',roof,ink)+
+      repeat(19,i=>line(`M${88+i*8} 30L${79+i*9} 46`,'#ffffff66'))+sign+
+      pair(88,()=>at(0,104,flowers));
+  }
+  const plaza = id === 'iglesia';
+  const scene = sky + (id === 'playa' ? beach() : hills + box(-640,86,1600,34,plaza?'#81799b':'#e4a772') +
+    path('M60 103L98 91H242L272 104Z',shade)+(plaza?church():facade()));
   return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120">${scene}</svg>`);
 }
 export const YARD_IMAGES = {
