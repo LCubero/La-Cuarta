@@ -829,7 +829,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       path.className = 'result-path';
       path.setAttribute('aria-hidden', 'true');
       for (const item of route(run.level)) {
-        const point = add(path, 'b', LEVELS.indexOf(item) + 1);
+        const point = add(path, 'b');
+        add(point, 'span', LEVELS.indexOf(item) + 1);
         if (item === run.level) point.className = 'current';
         if (open(item)) add(point, 'small', '★'.repeat(prefs.progress[item.id] || 0));
         else point.insertAdjacentHTML('beforeend', LOCK);
