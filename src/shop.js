@@ -13,8 +13,8 @@ export const SHOP = [
     text: 'Elige tu apodo en Ranking.', need: { type: 'nickname', goal: 1 } },
   ...series('coin', 'Clásicas', [['luna','Media luna',4], ['pez','Pez',2], ['rayo','Relámpago',2], ['gato','Gato lunar',2], ['ancla','Ancla',2]]),
   ...series('coin', 'Navidad', [['abeto','Pino',1], ['regalo','Regalo',2], ['cascabel','Cascabel',2], ['baston','Bastón',1], ['estrella','Lucero',2]]),
-  ...series('coin', 'Juegos', [['mando','Control',1], ['espada','Espada',1], ['gema','Gema',1], ['invasor','Invasor',1], ['dado','Dado',2]]),
-  ...series('coin', 'Anime', [['ninja','Ninja',1], ['mecha','Mecha solar',1], ['varita','Varita',1], ['shuriken','Estrella ninja',1], ['abanico','Abanico',1]]),
+  ...series('coin', 'Juegos', [['mando','Pico',1], ['espada','Gelatino',1], ['gema','Auto',1], ['invasor','Fútbol',1], ['dado','Tubo',2]]),
+  ...series('coin', 'Anime', [['ninja','Bola de energía',1], ['mecha','Armadura alada',1], ['varita','Huevo misterioso',1], ['shuriken','Sombrero de paja',1], ['abanico','Barrilito',1]]),
   ...series('coin', 'Chistosas', [['bigote','Bigotón',1], ['lengua','¡Bua!',1], ['ovni','Platillo',1], ['patito','Patito',1], ['banana','Cáscara',1]]),
   ...series('coin', 'Ajedrez', [['torre','Torre',2], ['pluma','Alfil',2], ['brujula','Dama',2], ['caballo','Caballo',2], ['rey','Rey',2]]),
   ...series('coin', 'Geometría', [['orbita','Círculos',1], ['gota','Rombo',1], ['cubo','Cubo',1], ['triangulo','Triángulo',1], ['hexagono','Hexágono',1]]),
@@ -52,7 +52,7 @@ export const SHOP = [
   ]),
   ...series('trail', 'Costa Rica', [['mariposas','Mariposas',1], ['libelulas','Libélulas',1], ['notas','Notas',1], ['granos','Cafecitos',1], ['guarias','Guarias',1]]),
   ...series('graffiti', 'Costa Rica', [['perezoso','Perezoso',1], ['yiguirro','Yigüirro',1], ['chorreador','Chorreador',1], ['esfera','Esfera de piedra',1], ['playa','Playa',1]]),
-  ...series('footprint', 'Costa Rica', [['banano','Banano',1], ['pina','Piña',1], ['fresa','Fresa',1], ['maiz','Maíz',1], ['cacao','Cacao',1]]),
+  ...series('footprint', 'Aventura', [['astronauta','Astronauta',1], ['patines','Patines',1], ['raquetas','Raquetas de nieve',1], ['vaqueras','Vaqueras',1], ['payaso','Payaso',1]]),
 ];
 
 export const saveOrder = [...classic.map(id => SHOP.find(i => i.id === id)), ...SHOP.filter(i => i.fresh)];

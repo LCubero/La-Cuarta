@@ -14,7 +14,7 @@ import { earned } from './awards.js';
 import { planShot, RIVALS } from './rival.js';
 import { addCopy, canAdd, copies, place as positionMural, sizes } from './murals.js';
 import { ICONS } from './art.js';
-import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
+import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, showLimits, arc, buildScene, camera, cuartaRing, markRing, mine, scene, theirs } from './scene.js';
 
 import { walk, steer } from './walk.js';
 import { prepareTrails, wearFootprint, magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
@@ -796,6 +796,7 @@ function editMural(item, finish) {
 // render extends that same frustum behind the two floating control bands.
 let topBand = 0, leftBand = 0;
 function paintCourt() {
+  showLimits(!browsing());
   const v = camera.view;
   if (!v?.enabled) return renderer.render(scene, camera);
   const { fullWidth, fullHeight, offsetX, offsetY, width, height } = v;

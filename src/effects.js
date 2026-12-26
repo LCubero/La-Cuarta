@@ -3,7 +3,7 @@ import * as THREE from 'three';
 
 import { drift, camera, mine, theirs, scene } from './scene.js';
 import { COIN, CUARTA, MARK } from './shot.js';
-import { paint, decorate, motes, soles, trailColors, trailStamp } from './textures.js';
+import { paint, decorate, motes, soles, trailColors, trailStamp, trailWidth } from './textures.js';
 
 // One mesh, one transparent pass. Each segment is either a strip or a stamp.
 const TRAIL = { life: 0.36, points: 48 };
@@ -83,10 +83,7 @@ export function showTrail(id, dt = 0, height = 1) {
     } else {
       along.subVectors(path[Math.max(i - 1, 0)].p, path[Math.min(i + 1, pathLength - 1)].p);
       across.subVectors(camera.position, p).cross(along).normalize();
-      const width = id === 'brasa' ? .7 + (gone * 9) % 1
-        : id === 'trenza' ? 1.8 * Math.cos(gone * 21)
-        : id === 'pulso' ? .5 + 2 * Math.pow(Math.cos(gone * 15), 8)
-        : id === 'cometa' ? 1.8 * left * left : id === 'arcoiris' ? 1.6 : 1;
+      const width = trailWidth(id, gone, left);
       const alpha = .7 * left * Math.min(1, Math.max(0, gone / COIN.radius - .8));
       for (let j = 0; j < 2; j++) {
         corner.copy(p).addScaledVector(across, (j ? 1 : -1) * half * width * (.25 + .75 * left));

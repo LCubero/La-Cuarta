@@ -22,7 +22,7 @@
   font: 700 100%/1.35 N, Arial, sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; }
+* { box-sizing: border-box; margin: 0; scrollbar-width: thin; scrollbar-color: #40566f80 transparent; }
 small { font-size: max(12px, .875rem); }
 [hidden] { display: none !important; }
 
@@ -750,7 +750,6 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .ranking .sign span:not(.perch) { font-size: 12px; }
 .rank-heading { display: grid; place-content: center; min-height: 50px; font-weight: bold; }
 .ranking .street-group { padding-inline: 5px; }
-.ranking .cable .sign::before { background: var(--cream); }
 @media (max-width: 480px) {
   .ranking .rank-profile div { flex-basis: calc(100% - 72px); }
   .ranking .rank-profile button { flex: 1; }
@@ -826,17 +825,19 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .street-nav .step:first-child { left: 6%; }
 .street-nav .step:last-child { right: 6%; }
 .cable, .street-track { display: flex; overflow: auto hidden; scrollbar-width: none; user-select: none; }
-.cable { position: relative; gap: 8px; padding: 47px 10px 8px; }
-.cable::before { content: ''; position: absolute; top: 32px; left: 0; right: 0; border-top: 3px solid var(--ink); }
-.cable .sign::before { content: ''; position: absolute; bottom: calc(100% + 9px); width: calc(100% + 12px); height: 10px; background: #9ddff5; border-bottom: 3px solid var(--ink); border-radius: 0 0 50% 50%; }
-.cable .sign::after { content: ''; position: absolute; bottom: 100%; height: 11px; width: 40%; border-inline: 2px solid var(--ink); }
-.cable .sign:first-of-type { margin-left: auto; }
-.cable .sign:last-of-type { margin-right: auto; }
+.cable { position: relative; gap: 8px; padding: 47px 0 8px; }
+/* One wire: each sign carries its own stretch, level at both ends, so they join without a corner. */
+.cable::before, .cable::after { content: ''; flex: 1 0 6px; height: 3px; margin: -17.5px -6px 0; background: var(--ink); }
+.cable .sign::before { content: ''; position: absolute; bottom: calc(100% + 1px); left: -6px; width: calc(100% + 12px); height: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none' fill='none' stroke='%23102e50' stroke-width='3'%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 3C22 3 28 9 50 9S78 3 100 3'/%3E%3Cpath vector-effect='non-scaling-stroke' stroke-width='2' d='M30 7V20M70 7V20'/%3E%3C/svg%3E") center / 100% 100%; pointer-events: none; }
 .sign { position: relative; flex: none; padding: 0; gap: 2px; border-radius: 10px; font-size: 13px; }
-.cable .sign { width: clamp(78px,24vw,116px); transform: none; }
+.cable .sign { width: clamp(78px,24vw,116px); }
+/* A hanging sign answers with colour: moving it would break the wire. */
+.cable .sign:enabled:is(:hover, :active) { transform: none; filter: none; }
+@media (hover: hover) { .cable .sign:hover:not([aria-pressed=true]) { background: var(--cream); } }
 .sign img { display: block; width: 100%; height: 42px; object-fit: fill; border-radius: 8px 8px 0 0; }
 .perch { position: absolute; z-index: 1; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); pointer-events: none; }
 .perch svg { display: block; width: 35px; height: 29px; }
+.perch.right svg { transform: scaleX(-1); }
 .directory[open] { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; width: min(92vw,560px); padding: 16px 10px; zoom: 1; }
 .street-grid { display: grid; grid-column: 1/-1; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 6px; }
 .street-grid img { height: clamp(50px,10vh,90px); }
@@ -849,7 +850,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .street-group:last-child { margin-right: 5%; }
 
 /* Personalizar */
-.wide .panel:has(.collection) { height: 100%; width: min(100%,1280px); background: #9ddff5; border-radius: 20px; }
+.wide .panel:has(.collection) { height: 100%; width: min(100%,1280px); background: #9ddff5; border-radius: 20px; overflow: hidden; }
 #choices.collection { flex: 1; margin-top: 0; gap: 6px; }
 #choices.collection .categories { grid-template-columns: repeat(4,minmax(0,1fr)); }
 .collection .categories button { display: flex; align-items: center; justify-content: center; gap: 4px; padding-block: 2px; }
@@ -911,10 +912,10 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .market .street-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 760px) and (orientation: landscape) {
-  #choices.collection { display: grid; grid-template: auto minmax(0,1fr) / 28% minmax(0,1fr); gap: 10px; }
+  #choices.collection { display: grid; grid-template: auto minmax(0,1fr) / 28% minmax(0,1fr); gap: 8px 0; }
   .collection .categories { grid-column: 1/-1; }
   .market { grid-column: 2; }
-  .selection { grid-area: 2 / 1; flex-direction: column; text-align: center; font-size: 17px; gap: 16px; }
+  .selection { grid-area: 2 / 1; z-index: 1; border-radius: 0; box-shadow: 3px 0 var(--deep); flex-direction: column; text-align: center; font-size: 17px; gap: 16px; }
   .selection b { font-size: 22px; }
   .selection > small { display: block; font-size: 13px; }
   .market .street-group p { display: none; }
@@ -964,6 +965,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 
 @media (max-width: 759px), (orientation: portrait) {
   .selection { flex: 0 0 112px; line-height: 1.16; }
+  .selection.flight canvas { width: 92px; height: 92px; }
   .selection.historical > div:first-child { display: none; }
   .selection.historical { font-size: 12px; }
   .selection.historical b { font-size: 13px; }
@@ -972,6 +974,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 }
 @media (max-width: 360px) {
   .selection { flex-basis: 96px; font-size: 12px; line-height: 1.1; padding-block: 3px; }
+  .selection.flight canvas { width: 60px; height: 60px; }
   .selection.historical { font-size: 12px; }
   .market .designs { height: calc(100% - 88px); padding-block: 3px; }
   .market .street-group p { font-size: 12px; }

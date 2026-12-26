@@ -226,6 +226,10 @@ function addLimits() {
   );
   scene.add(limits);
 }
+/** Where the throw may aim: only useful while playing. */
+export function showLimits(on) {
+  limits.visible = on;
+}
 
 export { coinImage } from './textures.js';
 

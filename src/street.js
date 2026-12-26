@@ -93,6 +93,8 @@ export function street(parent, groups, { initial, title, label, corner, preview,
   const nearest = () => groupIndex(groups.length, Math.round(track.scrollLeft / stride()));
   function select(index) {
     if (index === current) return;
+    // The bird looks where it goes; before the first hop, towards the longer side.
+    bird.classList.toggle('right', current === undefined ? index < last / 2 : index > current);
     current = index;
     prev.disabled = !index;
     next.disabled = index === last;

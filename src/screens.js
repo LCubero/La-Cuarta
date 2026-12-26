@@ -10,6 +10,7 @@ import { AWARDS, earned } from './awards.js';
 import { logo, ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
 import { balance, buy } from './shop.js';
 import { coinImage, decorate, mint } from './textures.js';
+import { playTrail } from './preview.js';
 import { ALL_COINS as COINS, available as canUse, catalogue, progressOf, unlocked, wardrobe } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
 import { save } from './store.js';
@@ -376,7 +377,13 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
         if (item !== selected) continue;
         if (art.firstChild) thumbnails.unobserve(art.firstChild);
         art.replaceChildren();
-        picture(art, item);
+        bar.classList.toggle('flight', type === 'trail');
+        if (type === 'trail') {
+          const film = add(art, 'canvas');
+          film.width = film.height = 480;
+          film.className = 'plaster';
+          playTrail(film, item.id, prefs.coin, matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } else picture(art, item);
         name.textContent = item.name + ' · ' + state.badge;
         bar.classList.toggle('historical', type === 'coin' && item.group === 'Costa Rica');
         detail.textContent = state.detail;

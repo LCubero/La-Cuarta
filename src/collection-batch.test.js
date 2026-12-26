@@ -139,7 +139,8 @@ test('all designs have unique names and ids', () => {
 test.each(categories)('%s has eleven equal groups, two earned and nine paid', type => {
   const items = catalogue(type);
   expect(items).toHaveLength(55);
-  expect(items.filter(i => i.group === 'Costa Rica')).toHaveLength(5);
+  // The owner did not want Costa Rican food as footprints.
+  expect(items.filter(i => i.group === (type === 'footprint' ? 'Aventura' : 'Costa Rica'))).toHaveLength(5);
   if (type !== 'coin') {
     for (const group of ['Anime y tele', 'Juegos', 'Geometría', 'Tecnología']) {
       expect(items.slice(10).filter(i => i.group === group)).toHaveLength(5);

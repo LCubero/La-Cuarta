@@ -120,4 +120,6 @@ Primera versión con número y octava publicación.
 - Los cuadros de Tu progreso miden lo mismo en cada pestaña.
 - «Acerca de» en «Cómo se juega» y la pantalla de carga dicen quién creó el juego.
 - Las estelas se dibujan sin círculo oscuro, y en el tiro sus figuras van más separadas y duran un poco más.
+- Al elegir una estela, una vista previa animada muestra cómo se ve en el tiro.
+- El cable de los letreros es uno solo, de borde a borde, y el yigüirro mira hacia donde salta.
 - Al terminar un reto se ve el tramo del camino y cuál sigue.
