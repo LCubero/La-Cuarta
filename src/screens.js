@@ -1,3 +1,4 @@
+import { street, groupIndex, pathPoint } from './street.js';
 import { continuation, shelves, nearest } from './menu.js';
 import { copies, canAdd } from './murals.js';
 import { YARDS } from './yards.js';
@@ -184,7 +185,13 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       piece.style.animationDelay = (i * 53 % 70) / 100 + 's';
     }
   }
+  function titleCorner() {
+    const slot = add($('title').parentElement, 'div');
+    slot.className = 'title-corner';
+    return slot;
+  }
   function page(title, wide = false, mood = '') {
+    menu.querySelector('.title-corner')?.remove();
     menu.dataset.mood = mood;
     clearTimeout(dayTimer);
     document.body.classList.add('browsing');
@@ -502,73 +509,56 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     add(choices, 'p', 'Lo superó en ' + shots(friend.used) + '. ¿Puedes con menos?');
     button(choices, 'Aceptar el reto', () => level(friend.level, friend)).className = 'primary';
   }
+  let placeIndex;
   function levels(back) {
     page('Retos', true);
     overGame(back);
     choices.className = 'challenges';
     const next = upcoming();
-    const nav = add(choices, 'div');
-    nav.className = 'places';
-    const prev = button(nav, '‹', () => move(-1));
-    prev.setAttribute('aria-label', 'Lugar anterior');
-    const picker = add(nav, 'select');
-    picker.setAttribute('aria-label', 'Lugar del reto');
-    const forward = button(nav, '›', () => move(1));
-    forward.setAttribute('aria-label', 'Lugar siguiente');
-    for (const [id, yard] of yards) picker.add(new Option(yard.name, id));
-    picker.value = next?.yard ?? yards[0][0];
-    if (next) button(choices, `Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue');
-    const map = add(choices, 'div');
-    map.className = 'map';
-    map.tabIndex = 0;
-    for (const [id, yard] of yards) {
-      const place = add(map, 'section');
-      const own = LEVELS.filter(l => l.yard === id);
-      image(place, YARD_IMAGES[id]).className = 'view';
-      const head = add(place, 'div');
-      head.className = 'row';
-      add(head, 'h2', yard.name);
-      add(head, 'span', `★ ${own.reduce((sum, l) => sum + (prefs.progress[l.id] || 0), 0)} / ${own.length * 3}`);
-      const list = add(place, 'ol');
-      own.forEach((l, i) => {
-        const item = button(add(list, 'li'), '', () => level(l));
-        item.disabled = !open(l);
-        item.title = l.name;
-        const count = prefs.progress[l.id] || 0;
-        add(item, 'b', String(i + 1));
-        const badge = add(item, 'span', item.disabled ? '' : stars(count));
-        if (item.disabled) badge.innerHTML = LOCK;
-        item.setAttribute('aria-label', `${i + 1}. ${l.name}, ${item.disabled ? 'bloqueado' : `${count} de 3 estrellas`}`);
-        if (l === next) {
-          item.className = 'primary';
-          item.setAttribute('aria-current', 'step');
-        }
-      });
-    }
-    function display() {
-      [...map.children].forEach((section, i) => { section.hidden = i !== picker.selectedIndex; });
-      map.scrollTop = 0;
-    }
-    function move(step) {
-      picker.selectedIndex = (picker.selectedIndex + step + yards.length) % yards.length;
-      display();
-    }
-    picker.onchange = display;
-    choices.onkeydown = e => {
-      if (e.target === picker || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-      e.preventDefault();
-      move(e.key === 'ArrowRight' ? 1 : -1);
-      picker.focus();
-    };
-    let touch;
-    map.ontouchstart = e => { touch = e.touches[0]; };
-    map.ontouchend = e => {
-      const end = e.changedTouches[0];
-      const dx = end.clientX - touch.clientX;
-      if (Math.abs(dx) > Math.max(54, Math.abs(end.clientY - touch.clientY) * 2)) move(dx < 0 ? 1 : -1);
-    };
-    display();
-    (choices.querySelector('#continue') ?? picker).focus();
+    const groups = yards.map(([id, yard]) => ({
+      id, name: yard.name, levels: LEVELS.filter(l => l.yard === id),
+    }));
+    const { track } = street(choices, groups, {
+      corner: titleCorner(),
+      title: 'Todos los lugares', label: 'Lugar',
+      initial: groupIndex(groups.length, groups.findIndex(g => g.id === next?.yard), placeIndex),
+      change: i => { placeIndex = i; },
+      preview(sign, group, full) {
+        image(sign, YARD_IMAGES[group.id]);
+        add(sign, 'span', full ? group.name : group.name.split(' del ')[0]);
+      },
+      render(place, group, index) {
+        const scene = add(place, 'div');
+        scene.className = 'scene';
+        image(scene, YARD_IMAGES[group.id]);
+        const head = add(scene, 'div');
+        add(head, 'h2', group.name);
+        const score = group.levels.reduce((sum, l) => sum + (prefs.progress[l.id] || 0), 0);
+        add(head, 'span', `Lugar ${index + 1} de ${groups.length} · ★ ${score} de ${group.levels.length * 3}`);
+        const list = add(place, 'ol');
+        group.levels.forEach((l, i) => {
+          const li = add(list, 'li');
+          const [column, row] = pathPoint(i);
+          li.style.gridArea = `${row} / ${column}`;
+          const item = button(li, '', () => level(l));
+          item.disabled = !open(l);
+          item.title = l.name;
+          const count = prefs.progress[l.id] || 0;
+          add(item, 'b', String(i + 1));
+          const badge = add(item, 'span', item.disabled ? '' : stars(count));
+          if (item.disabled) badge.innerHTML = LOCK;
+          item.setAttribute('aria-label', `Reto ${i + 1}. ${l.name}, ${item.disabled ? 'bloqueado' : `${count} de 3 estrellas`}`);
+          if (count) item.className = 'won';
+          if (l === next) {
+            item.className = 'primary';
+            item.setAttribute('aria-current', 'step');
+          }
+          add(li, 'small', l === next ? 'Sigue aquí' : l.name);
+        });
+      },
+    });
+    if (next) button(choices, `Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue').focus();
+    else track.focus();
   }
   /** Only a text and the address of the game: nothing about the player leaves the device by itself. */
   const address = location.origin + location.pathname;

@@ -46,12 +46,14 @@ cup:path('M14 14H4Q3 36 26 36M50 14H60Q61 36 38 36','none',gold,5)+path('M13 7H5
 move:path('M32 4V60M4 32H60M22 14L32 4 42 14M22 50L32 60 42 50M14 22L4 32 14 42M50 22L60 32 50 42','none','currentColor',5),
 lock:path('M18 32V21A14 14 0 0 1 46 21V32','none',ink,6)+path('M11 27H53V57H11Z',ink,ink)+circ(32,41,5,paper),
 heart:path('M32 56Q-9 26 9 11Q22 2 32 16Q43 2 55 11Q73 26 32 56',red,paper)}
+function birdShape(){return path('M55 100L52 134M44 134H62M79 97L75 133M67 133H85','none',ink,6)+path('M82 73L165 93 153 104 101 103 138 117 124 123 69 108','#694b3b',ink,6)+path('M24 42C14 -5 75 -8 88 26Q95 43 119 82C103 126 32 134 20 81Q16 61 24 42','#a87550',ink,6)+path('M24 57Q39 73 72 68Q86 103 104 97Q62 137 29 94Q19 80 24 57','#e3b786')+path('M60 55Q84 26 128 92Q72 104 60 55','#805539',ink,5)+path('M78 60L100 77M75 70L88 81','none','#d79661',4)+path('M28 34L0 45 28 49Z','#ffcd50',ink,5)+circ(48,32,12,'#fff2ca')+circ(46,32,9,ink)+circ(43,28,3,'white')+path('M30 12Q43 2 54 8','none','#e9ae74',4)}
+export function songbird(){return svg(birdShape(),'-8 -8 185 148')}
 export function logo(){
 let letters=['M83 15Q61 -5 32 3Q0 11 0 66Q0 126 46 125Q73 124 86 102L60 80Q38 106 38 63Q38 23 60 46Z','M0 0H37V78Q44 100 54 78V0H91V77Q91 125 45 125Q0 125 0 77Z','M0 122L25 0H78L100 122H62L59 101H39L36 122ZM43 74H56L50 30Z','M0 122V0H52Q98 0 92 47Q90 67 73 74L99 122H57L37 80V122ZM37 29V56Q56 56 56 42Q56 27 37 29Z','M0 0H91V35H64V122H26V35H0Z']
 let word=(i,x,y,s,r)=>group(`translate(${x} ${y}) rotate(${r}) scale(${s})`,`<path fill-rule="evenodd" d="${letters[i]||'M0 0H38V87H78V122H0Z'}"/>`)
 let shapes=word(0,27,144,1.03,-4)+word(1,125,137,1,-2)+word(2,217,133,1,0)+word(3,322,132,1,1)+word(4,422,135,1,2)+word(2,502,141,1,3)
 let la='M225 77C268 57 309 -7 262 23C232 43 250 93 206 111Q252 94 277 113M335 67C321 32 268 106 297 105Q311 103 334 69Q312 127 361 87'
-let bird=group('translate(393 11) scale(.86)',path('M55 100L52 134M44 134H62M79 97L75 133M67 133H85','none',ink,6)+path('M82 73L165 93 153 104 101 103 138 117 124 123 69 108','#694b3b',ink,6)+path('M24 42C14 -5 75 -8 88 26Q95 43 119 82C103 126 32 134 20 81Q16 61 24 42','#a87550',ink,6)+path('M24 57Q39 73 72 68Q86 103 104 97Q62 137 29 94Q19 80 24 57','#e3b786')+path('M60 55Q84 26 128 92Q72 104 60 55','#805539',ink,5)+path('M78 60L100 77M75 70L88 81','none','#d79661',4)+path('M28 34L0 45 28 49Z','#ffcd50',ink,5)+circ(48,32,12,'#fff2ca')+circ(46,32,9,ink)+circ(43,28,3,'white')+path('M30 12Q43 2 54 8','none','#e9ae74',4))
+let bird=group('translate(393 11) scale(.86)',birdShape())
 let script=[34,17].map((v,i)=>path(la,'none',i?'#fffdf1':ink,v)).join('')
 let underline=path('M43 310Q288 242 589 302Q276 275 43 310Z','#de2344','#fff8ec',5)
 
