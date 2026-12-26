@@ -1,6 +1,6 @@
 # Sculta-Pipe Reference
 
-Adapted from the Sculta skill (upstream `wrong-nebula/sculta`; author and license unverified). Sections 2–5 are kept unchanged; activation and safety rules live in `../SKILL.md`. Cross-engine goal planning (`achieve`) is documented upstream and is out of scope here.
+Adapted from the Sculta skill (upstream `wrong-nebula/sculta`; https://github.com/wrong-nebula/sculta, GPL-3.0, see `../LICENSE`). Sections 2–5 are kept unchanged; activation and safety rules live in `../SKILL.md`. Cross-engine goal planning (`achieve`) is documented upstream and is out of scope here.
 
 ## Contents
 

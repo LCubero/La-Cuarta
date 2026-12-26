@@ -3,7 +3,10 @@
   "private": true,
   "version": "0.9.0",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "author": "Luis Diego Cubero Chavarría (https://github.com/LCubero)",
+  "homepage": "https://l4.ld9.dev/",
+  "repository": "github:LCubero/La-Cuarta",
   "scripts": {
     "test": "vitest run",
     "dev": "vite src",

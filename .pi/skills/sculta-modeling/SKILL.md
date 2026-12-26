@@ -56,7 +56,7 @@ Reply in the conversation language: what was modeled, strict-mode metrics from t
 
 ## License
 
-The reference guide comes from wrong-nebula/sculta, whose repository declares GPL-3.0 (checked 2026-12-22). Review this folder before making the repository public.
+The reference guide comes from wrong-nebula/sculta, whose repository declares GPL-3.0 (checked 2026-12-22). Its text is in `LICENSE`, beside this file; this folder is the only part of the repository under it.
 
 ## References
 

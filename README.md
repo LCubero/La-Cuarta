@@ -47,7 +47,13 @@ npm run play
 - **Para publicar:** [versiones y actualizaciones](docs/versiones.md)
 - **Para seguir el proyecto:** [estado actual](docs/repo-harness/current-state.md), [hoja de ruta](docs/repo-harness/roadmap.md), [decisiones](docs/repo-harness/decisions.md) e [investigación de física](docs/investigacion-fisica.md)
 
-Repositorio privado, sin licencia de uso abierta. La guía de Sculta incluida en `.pi/skills/sculta-modeling` conserva su licencia GPL-3.0.
+## Autor y licencias
+
+Hecho por **Luis Diego Cubero Chavarría** ([LCubero](https://github.com/LCubero)).
+
+- **Código:** [MIT](LICENSE).
+- **Dibujos, sonidos, imágenes y textos originales:** [CC BY 4.0](LICENSE-ASSETS). Puedes usarlos si das crédito.
+- **De terceros:** three.js, Rapier, Barlow Condensed, Nunito y la guía de Sculta conservan su licencia. Están en [CREDITS.md](CREDITS.md).
 
 <!-- repo-harness-builder:start -->
 <!-- doc-role:repository-harness -->
