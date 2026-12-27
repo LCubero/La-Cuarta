@@ -132,7 +132,7 @@ Primera versión con número y octava publicación.
 - En celulares bajitos, los diseños de Personalizar se ven más grandes.
 - Publicada en `l4.ld9.dev`, commit `df1aadf`.
 
-## Sin publicar
+## 0.11.0 · 2026-12-26
 
 - Ranking: «Conectar otro dispositivo» junta tu apodo, tus rachas y tu avance con un código corto, sin correo ni contraseña.
 - Si se va el internet al terminar una racha, se guarda y se envía sola al volver.
