@@ -751,12 +751,13 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     };
     /** A code on screen goes away as soon as it is of no use. */
     async function watch(shown) {
+      const end = Date.now() + 10 * 60000; // it expires without connection too
       const there = () => issued.isConnected && !devices.hidden && issued.querySelector('strong')?.textContent === shown;
       for (;;) {
         await new Promise(resolve => { setTimeout(resolve, 3000); });
         if (!there()) return;
         if (document.hidden) continue;
-        const { state, error } = await ranking.linked();
+        const { state = Date.now() > end ? 'expired' : '', error } = await ranking.linked();
         if (!there() || error === 401) return;
         if (state !== 'used' && state !== 'expired') continue;
         issued.replaceChildren();
@@ -771,7 +772,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       code.readOnly = true;
       for (const el of devices.querySelectorAll('button')) el.disabled = true;
       const result = await (action === 'join' ? ranking.join(code.value) : ranking[action]());
-      if (!result.error && action === 'join') giveWay();
+      if (!result.error && action === 'join') Object.assign(prefs, giveWay());
       if (!result.error && action !== 'alone') syncProgress();
       if (!box.isConnected) return;
       if (result.error === 401) return leaderboard(false, period);

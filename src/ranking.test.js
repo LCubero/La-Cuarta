@@ -138,7 +138,7 @@ test('a new device joins anonymously and uploads its first save only after succe
 });
 
 test('the progress of the previous identity is confirmed only once this device keeps it', async () => {
-  const inherited = [{ seq: 4, save: { best: 7 } }, { seq: 9, save: { best: 8 } }];
+  const inherited = [{ seq: 4, save: { best: 7, coin: 'luna', styled: 99 } }, { seq: 9, save: { best: 8 } }];
   const saved = { save: { best: 9 }, inherited };
   const { client, request } = setup(player, { id: 'new', key: 'other', name: 'Luna' }, saved, saved, { ok: true });
   await client.save('Sol');
@@ -147,7 +147,7 @@ test('the progress of the previous identity is confirmed only once this device k
   expect(request).toHaveBeenCalledTimes(3);
   const take = vi.fn();
   await client.sync(() => ({ best: 9 }), take);
-  expect(take.mock.calls).toEqual([[{ best: 9 }], [{ best: 7, styled: 1 }], [{ best: 8, styled: 1 }]]);
+  expect(take.mock.calls).toEqual([[{ best: 9 }], [{ best: 7 }], [{ best: 8 }]]);
   expect(JSON.parse(request.mock.lastCall[1].body)).toEqual({ save: { best: 9 }, joined: 9 });
 });
 

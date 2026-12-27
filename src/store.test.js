@@ -247,3 +247,41 @@ test('afterwards the latest change of look wins in both, whatever is played mean
   expect(look(phone)).toMatchObject({ coin: 'cuarta', trail: 'violeta' });
   expect(load(phone).best).toBe(9);
 });
+
+test('a dressed guest takes even the untouched look of the player it joins', () => {
+  const pc = device();
+  const phone = device({ owned, coin: 'luna', trail: 'violeta', murals: wall });
+  const prefs = load(phone);
+  Object.assign(prefs, giveWay(phone));
+  save(prefs, phone, 9000); // the page goes on with what it had in memory
+  join(sent(pc), phone);
+  expect(look(phone)).toEqual(look(pc));
+  join(sent(phone), pc);
+  expect(look(pc)).toEqual({ coin: 'cuarta', trail: null, footprint: null, murals: {} });
+  expect(load(phone).owned).toEqual(expect.arrayContaining(owned));
+});
+
+test('a tab that fell behind saves its score without undoing the look chosen in another', () => {
+  const storage = device({ owned, coin: 'luna' });
+  const behind = load(storage);
+  const front = load(storage);
+  front.coin = 'pez';
+  save(front, storage, 1000);
+  behind.best = 8;
+  save(behind, storage, 2000);
+  expect(load(storage)).toMatchObject({ coin: 'pez', best: 8, styled: 1000 });
+  expect(behind.coin).toBe('pez');
+  behind.coin = 'cuarta'; // now it knows, so this is a choice
+  save(behind, storage, 3000);
+  expect(load(storage)).toMatchObject({ coin: 'cuarta', styled: 3000 });
+});
+
+test('a full store keeps the look of this visit in memory', () => {
+  const raw = JSON.stringify({ owned, coin: 'luna' });
+  const full = { getItem: () => raw, setItem: () => { throw new Error('full'); } };
+  const prefs = load(full);
+  prefs.coin = 'pez';
+  expect(save(prefs, full)).toBe(false);
+  expect(save(prefs, full)).toBe(false);
+  expect(prefs.coin).toBe('pez');
+});

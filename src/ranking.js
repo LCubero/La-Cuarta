@@ -111,8 +111,8 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
       if (!current(player) || save === undefined) return;
       if (save !== null && take(save) === false) return;
       // The server keeps these until they are here: if one doesn't fit, it stays there.
-      // Their look gives way to the one of the player they joined: see giveWay in store.js.
-      for (const old of inherited) if (take({ ...old.save, styled: 1 }) === false) return;
+      // Only what they won: the look is the one of the player they joined.
+      for (const { save: { coin, trail, footprint, murals, styled, ...won } } of inherited) if (take(won) === false) return;
       const local = mine();
       if (current(player) && (inherited.length || JSON.stringify(local) !== JSON.stringify(save))) {
         await request('save', 'PUT', player, { save: local, joined: inherited.at(-1)?.seq });

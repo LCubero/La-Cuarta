@@ -49,7 +49,7 @@ function settings(value) {
     // Nicknames live in Ranking, independently of the saved wall.
     murals,
     coin,
-    // When the look was last changed. 0: never. 2: before this was kept. 1: see giveWay.
+    // When the look was last changed. 0: never. 2: before this was kept.
     styled: count(value?.styled) || (dressed ? 2 : 0),
     tutorial: value?.tutorial === true || wins > 0, // who has won already knows how
     counts: { throws, wins, touches, duels },
@@ -62,11 +62,19 @@ function settings(value) {
   };
 }
 
+const looks = ({ coin, trail, footprint, murals }) => ({ coin, trail, footprint, murals });
+// The looks this page has known, by date: what differs from the one it had was chosen here.
+const known = new Map();
+const remember = value => {
+  known.set(value.styled, JSON.stringify(looks(value)));
+  return value;
+};
+
 export function load(storage) {
   try {
-    return settings(JSON.parse((storage ?? localStorage).getItem(key)));
+    return remember(settings(JSON.parse((storage ?? localStorage).getItem(key))));
   } catch {
-    return settings();
+    return remember(settings());
   }
 }
 
@@ -93,17 +101,18 @@ function gather(value, saved) {
   });
 }
 
-const looks = ({ coin, trail, footprint, murals }) => ({ coin, trail, footprint, murals });
-
 export function save(value, storage, now = Date.now()) {
   try {
     const saved = load(storage);
     if ((storage ?? localStorage).getItem) gather(value, saved);
+    // Another tab has changed the look, and this one only comes to save something else.
+    if (value.styled !== saved.styled && JSON.stringify(looks(value)) === known.get(value.styled)) Object.assign(value, looks(saved));
     const next = settings(value);
     const changed = JSON.stringify(looks(next)) !== JSON.stringify(looks(saved));
     // Always later than the look it replaces, even if the clock of this device runs behind.
-    value.styled = next.styled = changed ? Math.max(now, saved.styled + 1) : saved.styled;
+    next.styled = changed ? Math.max(now, saved.styled + 1) : saved.styled;
     (storage ?? localStorage).setItem(key, JSON.stringify(next));
+    value.styled = remember(next).styled;
     return true;
   } catch {
     return false; // Storage may be disabled or full. Keep playing in memory.
@@ -115,12 +124,13 @@ export function winnings({ progress, owned, seen, awards, counts, best, streak, 
   return { progress, owned, seen, awards, counts, best, streak, daily, tutorial, styled, ...looks(value) };
 }
 
-/** A device that connects to a player takes the look of that player: its own stops counting as recent. */
+/** A device that connects to a player leaves its look, to take the one of that player. Returns the bare one. */
 export function giveWay(storage) {
+  const bare = { ...looks(settings()), styled: 0 };
   try {
-    const local = load(storage);
-    (storage ?? localStorage).setItem(key, JSON.stringify({ ...local, styled: Math.min(local.styled, 1) }));
-  } catch { /* Without storage there is nothing to give way with. */ }
+    (storage ?? localStorage).setItem(key, JSON.stringify({ ...load(storage), ...bare }));
+  } catch { /* Without storage it only lasts this visit. */ }
+  return bare;
 }
 
 export function join(remote, storage) {
