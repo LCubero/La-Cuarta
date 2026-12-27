@@ -138,3 +138,4 @@ Primera versión con número y octava publicación.
 - Si se va el internet al terminar una racha, se guarda y se envía sola al volver.
 - El ranking sigue rápido con miles de jugadores y se respalda solo cada día.
 - El juego también está en inglés: el botón «EN» está en Inicio, a la izquierda del de sonido. El español sigue siendo el idioma por defecto.
+- Publicada en `l4.ld9.dev`, commit `9c431e8`.

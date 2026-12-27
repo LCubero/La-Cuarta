@@ -71,8 +71,8 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0013: Juego en inglés
 
 - **Origen:** pedido de Luis Diego el 25 de diciembre de 2026. **Prioridad:** P2, abre el juego a más gente. **Estado:** `active`. **Dependencias:** RH-W-0009.
-- **Completado:** textos en inglés, botón de idioma en Inicio a la izquierda del de sonido, español por defecto y una prueba que falla si falta una traducción. Sin publicar.
-- **Restante:** que Luis Diego lo pruebe y decida si se publica; que lo lea una persona de habla inglesa.
+- **Completado:** textos en inglés, botón de idioma en Inicio a la izquierda del de sonido, español por defecto y una prueba que falla si falta una traducción. Publicado en la 0.11.0.
+- **Restante:** que Luis Diego lo pruebe; que lo lea una persona de habla inglesa.
 - **Evidencia:** pedido y captura de Luis Diego; `src/i18n.js`, `src/en.js` y `src/i18n.test.js`.
 - **Condición del siguiente avance:** todas las pantallas se leen en los dos idiomas sin textos cortados.
 
@@ -80,7 +80,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `active`. **Dependencias:** RH-W-0008.
 - **Completado:** publicado el 25 de diciembre de 2026 (0.8.0): servidor con SQLite en su propio contenedor, apodo libre con filtro, tabla semanal e histórica de Racha, y página de Ranking en el juego.
-- **Restante:** que Luis Diego lo pruebe; revisión externa del servidor, incompleta en su parte de seguridad porque el modelo revisor se negó; una copia de la base fuera del servidor. Sin publicar: conectar varios dispositivos con un código, reenvío de rachas y copia diaria.
+- **Restante:** que Luis Diego lo pruebe; revisión externa del servidor, incompleta en su parte de seguridad porque el modelo revisor se negó; una copia de la base fuera del servidor. La 0.11.0 trae conectar varios dispositivos con un código, reenvío de rachas y copia diaria.
 - **Evidencia:** `server/`, `src/ranking.js` y sus pruebas.
 - **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.
 

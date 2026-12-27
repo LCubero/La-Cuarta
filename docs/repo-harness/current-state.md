@@ -12,6 +12,7 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 
 <!-- doc-role:recent-work -->
 
+- RH-W-0012 y RH-W-0013, avance: versión 0.11.0, duodécima publicación, el 26 de diciembre de 2026 a las 20:51 (Costa Rica), commit `9c431e8`, con permiso de Luis Diego. Trae el mismo usuario en varios dispositivos con un código corto, el reenvío de rachas y el juego en inglés; el ranking se actualizó antes, con copia previa y la misma tabla después. Los 14 archivos publicados son idénticos a los compilados. En vivo, Chromium, Firefox y WebKit completaron un tiro en tres tamaños, conectaron dos dispositivos simulados y cambiaron a inglés sin errores; los jugadores de prueba se borraron. Pasan 320 pruebas. La revisión externa aprobó fiabilidad y fallos; su parte de seguridad no se hizo porque el revisor se negó.
 - RH-W-0009, avance: versión 0.10.1, undécima publicación, el 26 de diciembre de 2026 a las 18:33 (Costa Rica), commit `df1aadf`, con permiso de Luis Diego. Une en un solo bloque el título, las pestañas y el panel de Personalizar, resalta el reto que sigue y agranda los diseños en celulares bajitos. Los 13 archivos publicados son idénticos a los compilados. En vivo, Chromium, Firefox y WebKit completaron un tiro en tres tamaños sin errores.
 - RH-W-0008, RH-W-0009 y RH-W-0012, avance: versión 0.10.0, décima publicación, el 26 de diciembre de 2026 a las 17:50 (Costa Rica), commit `328763f`, con permiso de Luis Diego. Retos, Personalizar y Ranking se recorren como una calle que se desliza; compartir está en la esquina y el contador de estrellas abre Tu progreso. Trae dibujos nuevos de los seis lugares, 55 diseños de cada tipo con vista previa de las estelas, la historia de las monedas del país y «Acerca de». Los 13 archivos publicados son idénticos a los compilados. En vivo, Chromium, Firefox y WebKit completaron un tiro en tres tamaños sin errores, y el ranking conserva sus datos. Pasan 292 pruebas; los 220 diseños se probaron uno por uno. Un guardado de la 0.9.0 se conserva. Falta un celular y un iPad reales.
 - RH-W-0004, RH-W-0007, RH-W-0008 y RH-W-0009, avance: versión 0.9.0, novena publicación, el 25 de diciembre de 2026 a las 15:14 (Costa Rica), commit `721083b`, con permiso de Luis Diego. Trae la iglesia, 54 retos, grafitis que giran y se agrandan, 24 monedas, 9 estelas, 10 huellas, 14 logros, pantalla de carga, menús sin páginas largas y Tu progreso rediseñado. Los archivos publicados son idénticos a los compilados. En vivo, Chromium, Firefox y WebKit jugaron una racha con ranking y un duelo sin errores. Un guardado de la 0.8.0 se conserva completo. Pasan 273 pruebas. Una comprobación del ranking falló una vez en WebKit a 320 px porque la racha no terminó a tiempo; no se repitió en tres intentos. Faltan aparatos reales y un lector de pantalla. En el servidor quedan cuatro copias anteriores del juego.
@@ -49,7 +50,7 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 <!-- doc-role:pending-work -->
 
 - RH-W-0004, RH-W-0006, RH-W-0007, RH-W-0008, RH-W-0009, RH-W-0011 y RH-W-0012 están activos. RH-W-0011 (reto a un amigo) está publicado y espera la prueba de Luis Diego. RH-W-0012 (ranking) está publicado y espera que Luis Diego lo pruebe. El resto está en [roadmap.md](roadmap.md).
-- El servidor guarda cuatro copias anteriores y la meta es tres: preguntar antes de borrar la más vieja.
+- El servidor guarda cinco copias anteriores y la meta es tres: preguntar antes de borrar las dos más viejas.
 - Monedas reales de Costa Rica: necesitan permiso del Banco Central. La carta está lista y la envía Luis Diego.
 - Faltan de Luis Diego: años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
@@ -62,7 +63,7 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en `main` y publicadas en <https://l4.ld9.dev/>. Al retomar:
 
-1. Que Luis Diego pruebe la 0.10.1 en su celular y su iPad. Después, RH-W-0013: juego en inglés, con el botón de idioma a la izquierda del de sonido, en computadora y en celular. Los números de versión están en [versiones.md](../versiones.md).
+1. Que Luis Diego pruebe la 0.11.0 en su celular y su iPad. Después, RH-W-0013: juego en inglés, con el botón de idioma a la izquierda del de sonido, en computadora y en celular. Los números de versión están en [versiones.md](../versiones.md).
 2. Que juegue un duelo real en su celular (RH-W-0004) y pruebe el enlace a un amigo (RH-W-0011).
 3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación (RH-W-0007).
 4. Saber cuál es el celular de referencia para medir 60 fps (RH-W-0006).
