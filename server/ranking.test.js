@@ -188,7 +188,9 @@ it('joins the streaks of a device that already had a nickname, and drops its old
   const b = await call('player', { name: 'Luna' });
   play(a.id, 3);
   play(b.id, 8);
-  await call('join', await call('link', {}, a), b);
+  await call('save', { save: { best: 7 } }, b, 200, 'PUT');
+  // Another device of this player may have saved more than the one that joins.
+  expect(await call('join', await call('link', {}, a), b)).toMatchObject({ id: a.id, save: { best: 7 } });
   expect(game.list()).toEqual([{ id: a.id, name: 'Sol' }]);
   expect(game.board('all').top).toEqual([{ place: 1, name: 'Sol', wins: 8 }]);
   expect(total('scores')).toBe(1);

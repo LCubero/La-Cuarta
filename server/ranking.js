@@ -109,6 +109,10 @@ export function ranking(db, clock = Date.now) {
     });
   }
 
+  function saved(id) {
+    return { save: JSON.parse(sql('SELECT save FROM saves WHERE player = ?').get(id)?.save ?? 'null') };
+  }
+
   /** A device with a valid code becomes the player who asked for it; `other` is who it was until now. */
   function join(code, other) {
     if (typeof code !== 'string') throw new Invalid('code');
@@ -121,17 +125,19 @@ export function ranking(db, clock = Date.now) {
       const key = randomBytes(32).toString('hex');
       sql('DELETE FROM links WHERE player = ?').run(id);
       sql('INSERT INTO devices VALUES (?, ?)').run(hash(key), id);
+      let save;
       if (other) {
+        ({ save } = saved(other));
         sql('UPDATE scores SET player = ? WHERE player = ?').run(id, other);
         sql('DELETE FROM players WHERE id = ?').run(other);
         prune(id, now);
       }
-      return { id, key, name: sql('SELECT name FROM players WHERE id = ?').get(id).name };
+      return { id, key, name: sql('SELECT name FROM players WHERE id = ?').get(id).name, save };
     });
   }
 
   return {
-    board, score, join,
+    board, score, join, saved,
     create(input) {
       const id = randomUUID();
       const key = randomBytes(32).toString('hex');
@@ -156,7 +162,6 @@ export function ranking(db, clock = Date.now) {
         sql('DELETE FROM links WHERE player = ?').run(id);
       });
     },
-    saved: id => ({ save: JSON.parse(sql('SELECT save FROM saves WHERE player = ?').get(id)?.save ?? 'null') }),
     /** The game checks what it reads: here it is only a small object of its owner. */
     store(id, save) {
       if (!save || typeof save !== 'object' || Array.isArray(save)) throw new Invalid('save');

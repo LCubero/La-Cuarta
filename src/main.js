@@ -43,7 +43,7 @@ let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
 const fixed = () => Boolean(run || lesson || (streak && !streak.walking));
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
-const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill, syncProgress);
+const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill, syncProgress, takeProgress);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
 let tip = ''; // how to correct the last miss, kept in sight for the next try
@@ -1286,18 +1286,20 @@ function refreshPrefs() {
   if (browsing() && $('challenges')) ui.index();
   else ui.syncCollection();
 }
+function takeProgress(remote) {
+  // A full store must not replace an in-memory record with an older save.
+  if (!save(prefs)) return false;
+  const before = JSON.stringify(load());
+  if (!join(remote)) return false;
+  if (JSON.stringify(load()) !== before) refreshPrefs();
+}
 function syncProgress() {
-  ranking.sync(() => winnings(prefs), remote => {
-    // A full store must not replace an in-memory record with an older save.
-    if (!save(prefs)) return false;
-    const before = JSON.stringify(load());
-    if (!join(remote)) return false;
-    if (JSON.stringify(load()) !== before) refreshPrefs();
-  });
+  ranking.retry();
+  ranking.sync(() => winnings(prefs), takeProgress);
 }
 window.addEventListener('storage', refreshPrefs);
 document.addEventListener('visibilitychange', syncProgress);
-ranking.retry();
+window.addEventListener('online', syncProgress);
 syncProgress();
 
 function showSound() {

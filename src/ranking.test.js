@@ -136,3 +136,25 @@ test('a new device joins anonymously and uploads its first save only after succe
   expect(take).not.toHaveBeenCalled();
   expect(request.mock.lastCall[1].body).toBe('{"save":{"best":3}}');
 });
+
+test('joining hands over the progress that the previous identity had on the server', async () => {
+  const { client } = setup(player, { id: 'new', key: 'other', name: 'Luna', save: { best: 7 } });
+  await client.save('Sol');
+  const take = vi.fn();
+  expect(await client.join('AAAA-AAAA', take)).toEqual({ ok: true });
+  expect(take).toHaveBeenCalledExactlyOnceWith({ best: 7 });
+  expect(client.name()).toBe('Luna');
+});
+
+test('a streak that cannot be sent yet stops the joining instead of being lost', async () => {
+  const { client, request, storage } = setup(player, { run: 'one' });
+  await client.save('Sol');
+  const finish = client.start();
+  await Promise.resolve();
+  request.mockRejectedValue(new Error());
+  expect(await finish(5)).toEqual({ pending: true });
+  const before = new Map(storage);
+  expect(await client.join('AAAA-AAAA', vi.fn())).toEqual({ error: 'offline' });
+  expect(storage).toEqual(before);
+  expect(request.mock.calls.some(([path]) => path === '/api/join')).toBe(false);
+});

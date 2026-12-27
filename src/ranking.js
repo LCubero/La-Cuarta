@@ -63,14 +63,14 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
     } catch { return offline; }
   }
 
-  async function connect(path, body) {
+  async function connect(path, body, take) {
     const player = read();
     if (!player && path !== 'join') return offline;
     try {
       if (!player) store().setItem(rankingKey, 'null');
       if (player && path === 'join' && pending()) {
         await retry(player);
-        if (!current(player)) return offline;
+        if (!current(player) || pending()) return offline;
       }
       const result = await request(path, 'POST', player, body);
       if (result.error) return result;
@@ -84,6 +84,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
       if (!text(id) || !text(key) || !text(name)) return offline;
       store().setItem(rankingKey, JSON.stringify({ id, key, name, sync: true }));
       store().removeItem(pendingKey);
+      if (result.save) take(result.save);
       return { ok: true };
     } catch { return offline; }
   }
@@ -173,7 +174,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
     name: () => read()?.name, save, remove: () => update(), list, start, retry, sync,
     synced: () => read()?.sync === true,
     link: () => connect('link', {}),
-    join: code => connect('join', { code }),
+    join: (code, take) => connect('join', { code }, take),
     alone,
   };
 }
