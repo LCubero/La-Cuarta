@@ -125,7 +125,7 @@ Primera versión con número y octava publicación.
 - Al terminar un reto se ve el tramo del camino y cuál sigue.
 - Publicada en `l4.ld9.dev`, commit `328763f`.
 
-## Sin publicar
+## 0.10.1 · 2026-12-26
 
 - Personalizar: el título, las pestañas y el panel forman un solo bloque, sin fondo celeste entre ellos.
 - El reto que sigue se nota más: un anillo que late y una etiqueta roja que lo señala.
