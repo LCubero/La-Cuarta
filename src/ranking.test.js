@@ -147,7 +147,7 @@ test('the progress of the previous identity is confirmed only once this device k
   expect(request).toHaveBeenCalledTimes(3);
   const take = vi.fn();
   await client.sync(() => ({ best: 9 }), take);
-  expect(take.mock.calls).toEqual([[{ best: 9 }], [{ best: 7 }], [{ best: 8 }]]);
+  expect(take.mock.calls).toEqual([[{ best: 9 }], [{ best: 7, styled: 1 }], [{ best: 8, styled: 1 }]]);
   expect(JSON.parse(request.mock.lastCall[1].body)).toEqual({ save: { best: 9 }, joined: 9 });
 });
 

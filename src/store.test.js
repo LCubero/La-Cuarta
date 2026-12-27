@@ -1,11 +1,11 @@
 import { test, expect } from 'vitest';
-import { load, save, winnings, join } from './store.js';
+import { giveWay, load, save, winnings, join } from './store.js';
 import { LEVELS } from './levels.js';
 import { AWARDS } from './awards.js';
 import { FRESH, saveOrder } from './shop.js';
 
 const defaults = {
-  owned: [], seen: [], trail: null, footprint: null, murals: {},
+  owned: [], seen: [], styled: 0, trail: null, footprint: null, murals: {},
   coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
   mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0, touches: 0, duels: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
@@ -91,7 +91,7 @@ test('round trips purchases and selections, filtering invalid and duplicate ids'
   const storage = { setItem: (_, v) => { raw = v; }, getItem: () => raw };
   const data = { coin: 'luna', trail: 'hielo', murals: { olas: { x: 0, y: 1, size: 0.85 } } };
   save({ ...defaults, ...data, owned: ['luna', 'hielo', 'olas', 'fake', 'olas'] }, storage);
-  expect(load(storage)).toEqual({ ...defaults, ...data, owned: ['luna', 'hielo', 'olas'] });
+  expect(load(storage)).toEqual({ ...defaults, ...data, owned: ['luna', 'hielo', 'olas'], styled: expect.any(Number) });
 });
 
 test.each(['trail', 'graffiti'])('rejects unowned or wrong category %s', key => {
@@ -173,7 +173,7 @@ test('legacy chalk feet, only bought footprints override them', () => {
   expect(read({ owned: ['arena'], footprint: 'arena' }).footprint).toBe('arena');
 });
 
-test('both directions combine winnings without changing local choices', () => {
+test('both directions combine winnings without changing the sound or the control', () => {
   const id = LEVELS[0].id;
   const a = { sound: true, control: 'flick', best: 7, progress: { [id]: 1 }, awards: ['beto'] };
   const b = { streak: 5, progress: { [id]: 3 }, owned: [saveOrder[0].id], tutorial: true };
@@ -186,12 +186,14 @@ test('both directions combine winnings without changing local choices', () => {
   }
 });
 
-test('all winnings fit in the save request without device preferences', () => {
-  const save = winnings({ ...defaults, progress: Object.fromEntries(LEVELS.map(l => [l.id, 3])),
+test('everything won and a full wall fit in the save request, without device preferences', () => {
+  const wall = Object.fromEntries(['chorreador', 'perezoso', 'yiguirro'].flatMap(id => ['', ':2', ':3', ':4'].map(n =>
+    [id + n, { x: -1.2345678901234567, y: 1.2345678901234567, size: 0.8512345678901234, turn: 359 }])));
+  const save = winnings({ ...defaults, coin: 'provincias', trail: 'centellas', footprint: 'astronauta', murals: wall, styled: Date.now(), progress: Object.fromEntries(LEVELS.map(l => [l.id, 3])),
     awards: AWARDS.map(a => a.id), owned: saveOrder.map(i => i.id), tutorial: true,
     counts: { throws: 999999, wins: 999999, touches: 999999, duels: 999999 },
     daily: { last: '2028-02-29', stars: 3, streak: 999, best: 999 }, best: 999999, streak: 999999 });
-  expect(Object.keys(save).sort()).toEqual(['awards','best','counts','daily','owned','progress','seen','streak','tutorial']);
+  expect(Object.keys(save).sort()).toEqual(['awards','best','coin','counts','daily','footprint','murals','owned','progress','seen','streak','styled','trail','tutorial']);
   expect(new TextEncoder().encode(JSON.stringify({ save })).length).toBeLessThanOrEqual(8192);
 });
 
@@ -207,4 +209,41 @@ test('what was seen is remembered, joins between devices and forgets what is no 
   const phone = { getItem: k => other.get(k) ?? null, setItem: (k, v) => other.set(k, v) };
   join(JSON.parse(JSON.stringify(winnings(load(storage)))), phone);
   expect(load(phone).seen).toEqual([FRESH[0]]);
+});
+
+function device(value) {
+  const box = new Map(value ? [['la-cuarta', JSON.stringify(value)]] : []);
+  return { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) };
+}
+const sent = storage => JSON.parse(JSON.stringify(winnings(load(storage))));
+const look = storage => { const { coin, trail, footprint, murals } = load(storage); return { coin, trail, footprint, murals }; };
+const owned = ['luna', 'pez', 'violeta', 'arena', 'olas'];
+const wall = { olas: { x: 0, y: 1, size: 0.85 } };
+
+test('a device that connects takes the look of the other one, even a look from before this was kept', () => {
+  const pc = device({ owned, coin: 'luna', trail: 'violeta', footprint: 'arena', murals: wall, sound: true });
+  const phone = device({ owned: ['pez'], coin: 'pez', control: 'flick' });
+  save({ ...load(phone), coin: 'cuarta' }, phone, 5000);
+  save({ ...load(phone), coin: 'pez' }, phone, 6000); // chosen later, but this one is the guest
+  giveWay(phone);
+  join(sent(pc), phone);
+  expect(look(phone)).toEqual(look(pc));
+  expect(look(pc)).toMatchObject({ coin: 'luna', trail: 'violeta', footprint: 'arena' });
+  expect(Object.keys(look(phone).murals)).toEqual(['olas']);
+  expect(load(phone)).toMatchObject({ sound: false, control: 'flick' });
+});
+
+test('afterwards the latest change of look wins in both, whatever is played meanwhile', () => {
+  const pc = device({ owned, coin: 'luna' });
+  const phone = device({ owned, coin: 'luna' });
+  save({ ...load(phone), coin: 'pez' }, phone, 1000);
+  save({ ...load(pc), best: 9 }, pc, 2000); // playing is not changing the look
+  join(sent(phone), pc);
+  expect(look(pc).coin).toBe('pez');
+  save({ ...load(pc), trail: 'violeta', coin: 'cuarta' }, pc, 10); // a clock that runs behind
+  join(sent(pc), phone);
+  expect(look(phone)).toMatchObject({ coin: 'cuarta', trail: 'violeta' });
+  join(sent(device()), phone); // a new device never undresses the others
+  expect(look(phone)).toMatchObject({ coin: 'cuarta', trail: 'violeta' });
+  expect(load(phone).best).toBe(9);
 });

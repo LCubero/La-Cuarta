@@ -52,7 +52,7 @@ Guardamos tu apodo, tu mejor racha y la mejor de la semana con su fecha, y un c�
 1. Donde ya tienes apodo: **Ranking**, **Conectar otro dispositivo** y **Dame un código**.
 2. En el otro: **Ranking**, **Conectar otro dispositivo**, escribe el código y toca **Conectar**. Sirve una vez y vence en 10 minutos.
 
-Se juntan tus estrellas, compras, logros y récords. La moneda en uso, la pared y los ajustes siguen en cada uno. Al conectar, tu avance también se guarda en el servidor. **Desconectar los demás** deja solo el dispositivo que tienes en la mano.
+Se juntan tus estrellas, compras, logros y récords. El dispositivo que escribe el código toma tu moneda, estela, huellas y pared; después, si cambias algo en uno, los demás lo reciben. El sonido y el control siguen en cada uno. Al conectar, tu avance también se guarda en el servidor. **Desconectar los demás** deja solo el dispositivo que tienes en la mano.
 
 ## Idioma
 

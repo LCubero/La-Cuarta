@@ -36,14 +36,21 @@ function settings(value) {
     streak: count(value?.streak),
     daily: days(value?.daily),
   };
+  const murals = readMurals(value, catalogue('graffiti').filter(i => i.id === 'apodo' || available(i, records)));
+  const coin = unlocked(records).includes(value?.coin) ? value.coin : 'cuarta';
   const selection = type => catalogue(type).find(i => i.id === value?.[type] && available(i, records))?.id ?? null;
+  const trail = selection('trail');
+  const footprint = selection('footprint');
+  const dressed = coin !== 'cuarta' || trail || footprint || Object.keys(murals).length;
   return {
     ...records,
-    trail: selection('trail'),
-    footprint: selection('footprint'),
+    trail,
+    footprint,
     // Nicknames live in Ranking, independently of the saved wall.
-    murals: readMurals(value, catalogue('graffiti').filter(i => i.id === 'apodo' || available(i, records))),
-    coin: unlocked(records).includes(value?.coin) ? value.coin : 'cuarta',
+    murals,
+    coin,
+    // When the look was last changed. 0: never. 2: before this was kept. 1: see giveWay.
+    styled: count(value?.styled) || (dressed ? 2 : 0),
     tutorial: value?.tutorial === true || wins > 0, // who has won already knows how
     counts: { throws, wins, touches, duels },
     rival: RIVALS.some(r => r.id === value?.rival) ? value.rival : null,
@@ -86,24 +93,43 @@ function gather(value, saved) {
   });
 }
 
-export function save(value, storage) {
+const looks = ({ coin, trail, footprint, murals }) => ({ coin, trail, footprint, murals });
+
+export function save(value, storage, now = Date.now()) {
   try {
-    if ((storage ?? localStorage).getItem) gather(value, load(storage));
-    (storage ?? localStorage).setItem(key, JSON.stringify(settings(value)));
+    const saved = load(storage);
+    if ((storage ?? localStorage).getItem) gather(value, saved);
+    const next = settings(value);
+    const changed = JSON.stringify(looks(next)) !== JSON.stringify(looks(saved));
+    // Always later than the look it replaces, even if the clock of this device runs behind.
+    value.styled = next.styled = changed ? Math.max(now, saved.styled + 1) : saved.styled;
+    (storage ?? localStorage).setItem(key, JSON.stringify(next));
     return true;
   } catch {
     return false; // Storage may be disabled or full. Keep playing in memory.
   }
 }
 
-export function winnings({ progress, owned, seen, awards, counts, best, streak, daily, tutorial }) {
-  return { progress, owned, seen, awards, counts, best, streak, daily, tutorial };
+/** What belongs to the player and goes to the other devices: what was won and the look. The rest is of each device. */
+export function winnings({ progress, owned, seen, awards, counts, best, streak, daily, tutorial, styled, ...value }) {
+  return { progress, owned, seen, awards, counts, best, streak, daily, tutorial, styled, ...looks(value) };
+}
+
+/** A device that connects to a player takes the look of that player: its own stops counting as recent. */
+export function giveWay(storage) {
+  try {
+    const local = load(storage);
+    (storage ?? localStorage).setItem(key, JSON.stringify({ ...local, styled: Math.min(local.styled, 1) }));
+  } catch { /* Without storage there is nothing to give way with. */ }
 }
 
 export function join(remote, storage) {
   const local = load(storage);
   try {
-    gather(local, settings(winnings(remote)));
-    return save(local, storage);
+    const other = settings(winnings(remote));
+    gather(local, other);
+    if (other.styled > local.styled) Object.assign(local, looks(other), { styled: other.styled });
+    (storage ?? localStorage).setItem(key, JSON.stringify(settings(local)));
+    return true;
   } catch { return false; }
 }

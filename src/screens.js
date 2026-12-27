@@ -14,7 +14,7 @@ import { coinImage, decorate, mint } from './textures.js';
 import { playTrail } from './preview.js';
 import { ALL_COINS as COINS, available as canUse, catalogue, progressOf, unlocked, wardrobe } from './collection.js';
 import { today, dailyLevel, dayNumber } from './daily.js';
-import { save } from './store.js';
+import { giveWay, save } from './store.js';
 import { updates } from './update.js';
 import { ranking, rankingKey } from './ranking.js';
 import { canFill, filled } from './fullscreen.js';
@@ -731,7 +731,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     if (!name) enter.className = 'primary';
     const problem = add(devices, 'p');
     problem.setAttribute('role', 'alert');
-    add(devices, 'p', (name ? '' : t('Para dar un código, primero ponte un apodo en este dispositivo. ')) + t('Al conectar, guardamos también tu avance en el servidor. Sin correo.'));
+    add(devices, 'p', (name ? '' : t('Para dar un código, primero ponte un apodo en este dispositivo. ')) + t('El que escribe el código toma la personalización del otro. Al conectar, guardamos también tu avance en el servidor. Sin correo.'));
     const controls = add(devices, 'div');
     controls.className = 'categories';
     const done = button(controls, t('Cancelar'), () => {
@@ -747,7 +747,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     disconnect.type = 'button';
     devices.onsubmit = e => {
       e.preventDefault();
-      if (!name || confirm(t('Este dispositivo pasará a usar el apodo del otro. Tus rachas y tu avance se juntan. No se puede deshacer.'))) perform('join');
+      if (!name || confirm(t('Este dispositivo pasará a usar el apodo y la personalización del otro. Tus rachas y tu avance se juntan. No se puede deshacer.'))) perform('join');
     };
     async function perform(action) {
       if (code.readOnly) return;
@@ -755,6 +755,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       code.readOnly = true;
       for (const el of devices.querySelectorAll('button')) el.disabled = true;
       const result = await (action === 'join' ? ranking.join(code.value) : ranking[action]());
+      if (!result.error && action === 'join') giveWay();
       if (!result.error && action !== 'alone') syncProgress();
       if (!box.isConnected) return;
       if (result.error === 401) return leaderboard(false, period);
