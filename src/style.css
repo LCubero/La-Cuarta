@@ -1105,6 +1105,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 /* High contrast replaces every colour: what is chosen, and how far the power goes, must still show. */
 @media (forced-colors: active) {
   :is([aria-pressed=true], .modes input:checked + span, .cards input:checked + span) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is([aria-pressed=true], .modes input:checked + span, .cards input:checked + span) :not(strong) { color: HighlightText; }
   #power, #power * { forced-color-adjust: none; }
 }
 
