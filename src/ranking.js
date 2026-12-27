@@ -25,6 +25,8 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
     store().removeItem(pendingKey);
   }
 
+  // The server drops the old identity before its answer arrives: its rejections say nothing until then.
+  let joining = false;
   async function request(path, method, player, body) {
     try {
       const headers = {};
@@ -35,7 +37,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
         signal: AbortSignal.timeout(4000),
       });
       if (!response.ok) {
-        if (response.status === 401 && player && current(player)) clear();
+        if (response.status === 401 && player && current(player) && (!joining || path === 'join')) clear();
         return { error: response.status };
       }
       return await response.json() ?? offline;
@@ -72,6 +74,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
         await retry(player);
         if (!current(player) || pending()) return offline;
       }
+      joining = path === 'join';
       const result = await request(path, 'POST', player, body);
       if (result.error) return result;
       if (!current(player)) return offline;
@@ -85,7 +88,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
       store().setItem(rankingKey, JSON.stringify({ id, key, name, sync: true }));
       store().removeItem(pendingKey);
       return { ok: true };
-    } catch { return offline; }
+    } catch { return offline; } finally { joining = false; }
   }
 
   async function alone() {

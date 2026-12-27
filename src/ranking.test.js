@@ -163,3 +163,21 @@ test('a streak that cannot be sent yet stops the joining instead of being lost',
   expect(storage).toEqual(before);
   expect(request.mock.calls.some(([path]) => path === '/api/join')).toBe(false);
 });
+
+test('a request of the old identity rejected during a join does not lose the new one', async () => {
+  const { client, request } = setup(player);
+  await client.save('Sol');
+  let answer;
+  request.mockImplementation(path => path === '/api/join'
+    ? new Promise(resolve => { answer = resolve; })
+    : Promise.resolve(new Response(null, { status: 401 })));
+  const joining = client.join('AAAA-AAAA');
+  await vi.waitFor(() => expect(answer).toBeDefined());
+  expect(await client.list('week')).toEqual({ error: 401 });
+  answer(Response.json({ id: 'new', key: 'other', name: 'Luna' }));
+  expect(await joining).toEqual({ ok: true });
+  expect(client.name()).toBe('Luna');
+  // Outside a join, a rejected identity is forgotten as always.
+  await client.list('week');
+  expect(client.name()).toBeUndefined();
+});
