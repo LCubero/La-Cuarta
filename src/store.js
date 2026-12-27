@@ -67,6 +67,7 @@ const looks = ({ coin, trail, footprint, murals }) => ({ coin, trail, footprint,
 const known = new Map();
 const remember = value => {
   known.set(value.styled, JSON.stringify(looks(value)));
+  if (known.size > 20) known.delete(known.keys().next().value);
   return value;
 };
 

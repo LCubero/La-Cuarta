@@ -1195,6 +1195,7 @@ function entry(id, icon, label) {
 }
 /** The menu of the game being played, in pause while it is open. */
 function rest() {
+  if (!game) return; // still loading: there is no game to pause
   pause(true);
   $('playing').textContent = $('turn').textContent;
   entry('restart', 'reiniciar', lesson ? t('Reiniciar tutorial') : streak ? t('Reiniciar racha') : run ? t('Reiniciar reto') : game.solo ? t('Nueva moneda') : t('Reiniciar duelo'));
