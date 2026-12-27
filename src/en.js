@@ -843,6 +843,8 @@ export default {
   "Este dispositivo pasará a usar el apodo y la personalización del otro. Tus rachas y tu avance se juntan. No se puede deshacer.": "This device will use the other nickname and look. Your streaks and progress will merge. You can’t undo this.",
   "Ese código no sirve. Pide uno nuevo en el otro dispositivo.": "Invalid code. Get a new one on the other device.",
   "Escríbelo en el otro dispositivo, en Ranking. Sirve una vez y vence en 10 minutos.": "Enter it in Ranking on the other device. Single use. Expires in 10 minutes.",
+  "Listo: el otro dispositivo ya está conectado.": "Done! The other device is connected.",
+  "El código venció. Pide otro.": "The code expired. Get another one.",
   "Listo: ahora eres {0} aquí también.": "Done! You’re {0} here too.",
   "Los demás dispositivos se desconectaron.": "Other devices disconnected.",
   "Esta semana": "This week",

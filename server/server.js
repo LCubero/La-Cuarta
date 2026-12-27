@@ -38,7 +38,7 @@ async function route(game, req, { pathname, searchParams }) {
     const { code } = await json(req);
     return game.join(code, auth === undefined ? null : identity(game, auth).id);
   }
-  if (!['DELETE /api/player', 'PATCH /api/player', 'POST /api/run', 'POST /api/score', 'POST /api/link',
+  if (!['DELETE /api/player', 'PATCH /api/player', 'POST /api/run', 'POST /api/score', 'POST /api/link', 'GET /api/link',
     'DELETE /api/devices', 'GET /api/save', 'PUT /api/save'].includes(action)) throw 404;
   const hasBody = req.headers['transfer-encoding'] || Number(req.headers['content-length']) > 0;
   const body = hasBody ? await json(req, action === 'PUT /api/save' ? 8192 : 1024) : {};
@@ -46,6 +46,7 @@ async function route(game, req, { pathname, searchParams }) {
   if (action === 'POST /api/run') return game.open(id);
   if (action === 'POST /api/score') return game.score(id, body.run, body.wins);
   if (action === 'POST /api/link') return game.link(id);
+  if (action === 'GET /api/link') return game.linked(id);
   if (action === 'GET /api/save') return game.saved(id);
   if (action === 'PUT /api/save') game.store(id, body.save, body.joined);
   else if (action === 'DELETE /api/devices') game.alone(id, key);

@@ -179,6 +179,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
     name: () => read()?.name, save, remove: () => update(), list, start, retry, sync,
     synced: () => read()?.sync === true,
     link: () => connect('link', {}),
+    linked: () => request('link', 'GET', read()),
     join: code => connect('join', { code }),
     alone,
   };

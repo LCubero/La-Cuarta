@@ -288,3 +288,17 @@ it('a late confirmation never drops the progress of an identity that joined afte
   const { inherited } = await call('save', undefined, a);
   expect(inherited.map(i => i.save.best).sort()).toEqual([1, 2]);
 });
+
+it('tells the device that gave a code whether it is waiting, used or expired', async () => {
+  const pc = await call('player', { name: 'Sol' });
+  await call('link', undefined, null, 401);
+  const { code } = await call('link', {}, pc);
+  expect(await call('link', undefined, pc)).toEqual({ state: 'waiting' });
+  await call('join', { code: 'AAAA-AAAA' }, null, 400);
+  expect(await call('link', undefined, pc)).toEqual({ state: 'waiting' });
+  await call('join', { code });
+  expect(await call('link', undefined, pc)).toEqual({ state: 'used' });
+  await call('link', {}, pc);
+  now += 600000;
+  expect(await call('link', undefined, pc)).toEqual({ state: 'expired' });
+});

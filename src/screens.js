@@ -749,6 +749,22 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       e.preventDefault();
       if (!name || confirm(t('Este dispositivo pasará a usar el apodo y la personalización del otro. Tus rachas y tu avance se juntan. No se puede deshacer.'))) perform('join');
     };
+    /** A code on screen goes away as soon as it is of no use. */
+    async function watch(shown) {
+      const there = () => issued.isConnected && !devices.hidden && issued.querySelector('strong')?.textContent === shown;
+      for (;;) {
+        await new Promise(resolve => { setTimeout(resolve, 3000); });
+        if (!there()) return;
+        if (document.hidden) continue;
+        const { state, error } = await ranking.linked();
+        if (!there() || error === 401) return;
+        if (state !== 'used' && state !== 'expired') continue;
+        issued.replaceChildren();
+        add(issued, 'p', state === 'used' ? t('Listo: el otro dispositivo ya está conectado.') : t('El código venció. Pide otro.'));
+        if (state === 'used') syncProgress();
+        return;
+      }
+    }
     async function perform(action) {
       if (code.readOnly) return;
       problem.textContent = '';
@@ -770,6 +786,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         add(issued, 'p', t('Escríbelo en el otro dispositivo, en Ranking. Sirve una vez y vence en 10 minutos.'));
         disconnect.hidden = false;
         done.textContent = t('Listo');
+        watch(result.code);
         issued.scrollIntoView({ block: 'nearest' });
         devices.querySelector('button').focus();
       } else {

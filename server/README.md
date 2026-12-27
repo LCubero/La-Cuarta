@@ -40,7 +40,8 @@ Cuerpos JSON de hasta 1024 bytes con `Content-Type: application/json`.
   `{place,name,wins}`. Gana el empate quien alcanzó la marca primero.
   La semana empieza el lunes a medianoche en Costa Rica (UTC−6).
 - `POST /api/link` devuelve `{code}`, como `K7Q4-MX2P`: sirve una vez, vence en
-  10 minutos y anula el anterior. Solo se guarda su huella.
+  10 minutos y anula el anterior. Solo se guarda su huella. `GET /api/link` devuelve
+  `{state}`: `waiting`, `used` o `expired`.
 - `POST /api/join {code}` devuelve `{id,key,name}`: ese dispositivo pasa a ser el mismo
   jugador. Si envía su identidad anterior, sus rachas se juntan, esa identidad
   se borra y su avance queda en `inherited` hasta que un dispositivo confirme que lo juntó.

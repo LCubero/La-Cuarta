@@ -145,3 +145,4 @@ Primera versión con número y octava publicación.
 - Personalizar: «Nuevo» se quita al ver el diseño, y de su grupo y su pestaña cuando ya no queda nada nuevo. Se recuerda entre tus dispositivos. Por ahora solo Píxeles, en Estelas, sale como nuevo.
 - La tarjeta que mide la cuarta ya no corta sus textos.
 - Al conectar otro dispositivo, también llega tu personalización: moneda, estela, huellas y pared. Si la cambias en uno, los demás la reciben.
+- El código para conectar se quita de la pantalla cuando el otro dispositivo lo usa o cuando vence.

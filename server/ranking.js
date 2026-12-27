@@ -156,6 +156,11 @@ export function ranking(db, clock = Date.now) {
       sql('INSERT OR REPLACE INTO links VALUES (?, ?, ?)').run(id, hash(code), clock() + codeLife);
       return { code: code.slice(0, 4) + '-' + code.slice(4) };
     },
+    /** Joining takes the row away: that is how the device that shows the code knows. */
+    linked(id) {
+      const row = sql('SELECT expires FROM links WHERE player = ?').get(id);
+      return { state: !row ? 'used' : row.expires > clock() ? 'waiting' : 'expired' };
+    },
     /** Only the device that asks stays connected. */
     alone(id, key) {
       atomic(() => {
