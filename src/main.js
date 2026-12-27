@@ -43,7 +43,7 @@ let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
 const fixed = () => Boolean(run || lesson || (streak && !streak.walking));
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
-const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill, syncProgress, takeProgress);
+const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill, syncProgress);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
 let tip = ''; // how to correct the last miss, kept in sight for the next try

@@ -43,11 +43,12 @@ Cuerpos JSON de hasta 1024 bytes con `Content-Type: application/json`.
   10 minutos y anula el anterior. Solo se guarda su huella.
 - `POST /api/join {code}` devuelve `{id,key,name}`: ese dispositivo pasa a ser el mismo
   jugador. Si envía su identidad anterior, sus rachas se juntan, esa identidad
-  se borra y la respuesta trae en `save` el avance que tenía en el servidor.
+  se borra y su avance queda en `inherited` hasta que un dispositivo confirme que lo juntó.
   Cada intento cuenta como 12 solicitudes: diez por minuto.
 - `DELETE /api/devices` deja conectado solo al dispositivo que lo pide.
-- `PUT /api/save {save}` guarda el avance (hasta 8192 bytes) y `GET /api/save` lo devuelve,
-  o null. El servidor no lo interpreta: el juego lo limpia y lo junta al leerlo.
+- `GET /api/save` devuelve `{save,inherited}`: el avance, o null, y los que faltan por juntar,
+  cada uno `{seq,save}`. `PUT /api/save {save,joined}` guarda el avance (hasta 8192 bytes) y
+  borra los heredados hasta el `seq` indicado en `joined`, que es opcional. El servidor no lo interpreta: el juego lo limpia y lo junta al leerlo.
 
 De cada jugador se guardan solo su mejor racha y la mejor de la semana, las únicas que
 se muestran. Las demás se borran al registrar una nueva.

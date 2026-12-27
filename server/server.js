@@ -47,7 +47,7 @@ async function route(game, req, { pathname, searchParams }) {
   if (action === 'POST /api/score') return game.score(id, body.run, body.wins);
   if (action === 'POST /api/link') return game.link(id);
   if (action === 'GET /api/save') return game.saved(id);
-  if (action === 'PUT /api/save') game.store(id, body.save);
+  if (action === 'PUT /api/save') game.store(id, body.save, body.joined);
   else if (action === 'DELETE /api/devices') game.alone(id, key);
   else if (action === 'DELETE /api/player') game.remove(id);
   else game.rename(id, body.name);

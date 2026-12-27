@@ -51,6 +51,11 @@ export function ranking(db, clock = Date.now) {
   sql(`CREATE TABLE IF NOT EXISTS saves (
     player TEXT PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, save TEXT NOT NULL
   )`).run();
+  // Saves of the identities that joined a player, until one of its devices has them.
+  sql(`CREATE TABLE IF NOT EXISTS inherited (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    save TEXT NOT NULL
+  )`).run();
 
   function atomic(work) {
     sql('BEGIN IMMEDIATE').run();
@@ -109,10 +114,6 @@ export function ranking(db, clock = Date.now) {
     });
   }
 
-  function saved(id) {
-    return { save: JSON.parse(sql('SELECT save FROM saves WHERE player = ?').get(id)?.save ?? 'null') };
-  }
-
   /** A device with a valid code becomes the player who asked for it; `other` is who it was until now. */
   function join(code, other) {
     if (typeof code !== 'string') throw new Invalid('code');
@@ -125,19 +126,19 @@ export function ranking(db, clock = Date.now) {
       const key = randomBytes(32).toString('hex');
       sql('DELETE FROM links WHERE player = ?').run(id);
       sql('INSERT INTO devices VALUES (?, ?)').run(hash(key), id);
-      let save;
       if (other) {
-        ({ save } = saved(other));
+        sql('UPDATE inherited SET player = ? WHERE player = ?').run(id, other);
+        sql('INSERT INTO inherited(player, save) SELECT ?, save FROM saves WHERE player = ?').run(id, other);
         sql('UPDATE scores SET player = ? WHERE player = ?').run(id, other);
         sql('DELETE FROM players WHERE id = ?').run(other);
         prune(id, now);
       }
-      return { id, key, name: sql('SELECT name FROM players WHERE id = ?').get(id).name, save };
+      return { id, key, name: sql('SELECT name FROM players WHERE id = ?').get(id).name };
     });
   }
 
   return {
-    board, score, join, saved,
+    board, score, join,
     create(input) {
       const id = randomUUID();
       const key = randomBytes(32).toString('hex');
@@ -162,10 +163,18 @@ export function ranking(db, clock = Date.now) {
         sql('DELETE FROM links WHERE player = ?').run(id);
       });
     },
-    /** The game checks what it reads: here it is only a small object of its owner. */
-    store(id, save) {
-      if (!save || typeof save !== 'object' || Array.isArray(save)) throw new Invalid('save');
-      sql('INSERT OR REPLACE INTO saves VALUES (?, ?)').run(id, JSON.stringify(save));
+    saved: id => ({
+      save: JSON.parse(sql('SELECT save FROM saves WHERE player = ?').get(id)?.save ?? 'null'),
+      inherited: sql('SELECT seq, save FROM inherited WHERE player = ? ORDER BY seq').all(id)
+        .map(({ seq, save }) => ({ seq, save: JSON.parse(save) })),
+    }),
+    /** The game checks what it reads: here it is only a small object of its owner. `joined` is the last inherited save it includes. */
+    store(id, save, joined = 0) {
+      if (!save || typeof save !== 'object' || Array.isArray(save) || !Number.isSafeInteger(joined)) throw new Invalid('save');
+      atomic(() => {
+        sql('INSERT OR REPLACE INTO saves VALUES (?, ?)').run(id, JSON.stringify(save));
+        sql('DELETE FROM inherited WHERE player = ? AND seq <= ?').run(id, joined);
+      });
     },
     list: () => sql('SELECT id, name FROM players ORDER BY name').all(),
     rename(id, name) {

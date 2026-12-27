@@ -63,7 +63,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
     } catch { return offline; }
   }
 
-  async function connect(path, body, take) {
+  async function connect(path, body) {
     const player = read();
     if (!player && path !== 'join') return offline;
     try {
@@ -84,7 +84,6 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
       if (!text(id) || !text(key) || !text(name)) return offline;
       store().setItem(rankingKey, JSON.stringify({ id, key, name, sync: true }));
       store().removeItem(pendingKey);
-      if (result.save) take(result.save);
       return { ok: true };
     } catch { return offline; }
   }
@@ -105,12 +104,14 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
       return;
     }
     async function transfer() {
-      const { save } = await request('save', 'GET', player);
+      const { save, inherited = [] } = await request('save', 'GET', player);
       if (!current(player) || save === undefined) return;
       if (save !== null && take(save) === false) return;
+      // The server keeps these until they are here: if one doesn't fit, it stays there.
+      for (const old of inherited) if (take(old.save) === false) return;
       const local = mine();
-      if (current(player) && JSON.stringify(local) !== JSON.stringify(save)) {
-        await request('save', 'PUT', player, { save: local });
+      if (current(player) && (inherited.length || JSON.stringify(local) !== JSON.stringify(save))) {
+        await request('save', 'PUT', player, { save: local, joined: inherited.at(-1)?.seq });
       }
     }
     syncing = { ...player, done: transfer().catch(() => {}).finally(() => { syncing = null; }) };
@@ -174,7 +175,7 @@ export function createRanking(fetcher = (...args) => fetch(...args), storage) {
     name: () => read()?.name, save, remove: () => update(), list, start, retry, sync,
     synced: () => read()?.sync === true,
     link: () => connect('link', {}),
-    join: (code, take) => connect('join', { code }, take),
+    join: code => connect('join', { code }),
     alone,
   };
 }

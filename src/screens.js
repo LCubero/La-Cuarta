@@ -142,7 +142,7 @@ function button(parent, text, action, id) {
   return el;
 }
 
-export function screens(prefs, start, home, toggleSound, leave, editMural, fill, syncProgress, takeProgress) {
+export function screens(prefs, start, home, toggleSound, leave, editMural, fill, syncProgress) {
   const menu = $('menu');
   const choices = $('choices');
   const yards = Object.entries(YARDS);
@@ -725,7 +725,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       problem.textContent = '';
       code.readOnly = true;
       for (const el of devices.querySelectorAll('button')) el.disabled = true;
-      const result = await (action === 'join' ? ranking.join(code.value, takeProgress) : ranking[action]());
+      const result = await (action === 'join' ? ranking.join(code.value) : ranking[action]());
       if (!result.error && action !== 'alone') syncProgress();
       if (!box.isConnected) return;
       if (result.error === 401) return leaderboard(false, period);

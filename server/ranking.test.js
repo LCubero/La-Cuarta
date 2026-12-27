@@ -189,8 +189,15 @@ it('joins the streaks of a device that already had a nickname, and drops its old
   play(a.id, 3);
   play(b.id, 8);
   await call('save', { save: { best: 7 } }, b, 200, 'PUT');
-  // Another device of this player may have saved more than the one that joins.
-  expect(await call('join', await call('link', {}, a), b)).toMatchObject({ id: a.id, save: { best: 7 } });
+  await call('save', { save: { best: 4 } }, a, 200, 'PUT');
+  await call('join', await call('link', {}, a), b);
+  // Kept until a device says it has joined it: its answer could get lost on the way.
+  const { inherited: [{ seq }], ...rest } = await call('save', undefined, a);
+  expect(rest).toEqual({ save: { best: 4 } });
+  await call('save', { save: { best: 5 } }, a, 200, 'PUT');
+  expect(await call('save', undefined, a)).toEqual({ save: { best: 5 }, inherited: [{ seq, save: { best: 7 } }] });
+  await call('save', { save: { best: 7 }, joined: seq }, a, 200, 'PUT');
+  expect(await call('save', undefined, a)).toEqual({ save: { best: 7 }, inherited: [] });
   expect(game.list()).toEqual([{ id: a.id, name: 'Sol' }]);
   expect(game.board('all').top).toEqual([{ place: 1, name: 'Sol', wins: 8 }]);
   expect(total('scores')).toBe(1);
@@ -208,21 +215,22 @@ it('leaves only the device that asks connected, and deletes everything of the pl
   await call('save', { save: { best: 2 } }, phone, 200, 'PUT');
   await call('link', {}, phone);
   await call('player', undefined, phone, 200, 'DELETE');
-  for (const table of ['players', 'devices', 'links', 'saves', 'runs', 'scores']) expect(total(table)).toBe(0);
+  for (const table of ['players', 'devices', 'links', 'saves', 'inherited', 'runs', 'scores']) expect(total(table)).toBe(0);
 });
 
 it('stores the progress of its owner alone, with a limit of size', async () => {
   const p = await call('player', { name: 'Sol' });
   const other = await call('player', { name: 'Luna' });
-  expect(await call('save', undefined, p)).toEqual({ save: null });
+  expect(await call('save', undefined, p)).toEqual({ save: null, inherited: [] });
   await call('save', { save: { best: 4 } }, p, 200, 'PUT');
   await call('save', { save: { best: 5 } }, p, 200, 'PUT');
-  expect(await call('save', undefined, p)).toEqual({ save: { best: 5 } });
-  expect(await call('save', undefined, other)).toEqual({ save: null });
+  expect(await call('save', undefined, p)).toMatchObject({ save: { best: 5 } });
+  expect(await call('save', undefined, other)).toEqual({ save: null, inherited: [] });
   for (const save of [null, [], 'x', 3]) await call('save', { save }, p, 400, 'PUT');
+  await call('save', { save: {}, joined: 'x' }, p, 400, 'PUT');
   await call('save', { save: { x: 'a'.repeat(9000) } }, p, 413, 'PUT');
   await call('save', undefined, null, 401);
-  expect(await call('save', undefined, p)).toEqual({ save: { best: 5 } });
+  expect(await call('save', undefined, p)).toMatchObject({ save: { best: 5 } });
 });
 
 it('allows ten attempts at a code per minute', async () => {
