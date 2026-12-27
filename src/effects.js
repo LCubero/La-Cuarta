@@ -1,3 +1,4 @@
+import { t, locale } from './i18n.js';
 // Things that only help to read the throw. They never touch the physics.
 import * as THREE from 'three';
 
@@ -378,7 +379,8 @@ export function measure(a, b, gap, touched) {
   g.fillStyle = '#fff8df';
   g.font = '700 62px B, sans-serif';
   g.textAlign = 'center';
-  g.fillText(touched ? '¡Se tocaron!' : (win ? '¡Cuarta! ' : 'Lejos · ') + (gap * 100).toFixed(1).replace('.', ',') + ' cm', 256, 73, 458);
+  const distance = (gap * 100).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  g.fillText(touched ? t('¡Se tocaron!') : win ? t`¡Cuarta! ${distance} cm` : t`Lejos · ${distance} cm`, 256, 73, 458);
   map.needsUpdate = true;
 }
 

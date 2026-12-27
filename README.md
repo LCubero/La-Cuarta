@@ -15,7 +15,8 @@
 - **Cinco modos:** Retos, Racha, Duelo, Práctica y Reto del día.
 - **54 retos** en seis lugares, iglesia incluida, cada uno con su piso, su pared y sus obstáculos.
 - **Duelo** de dos personas en el mismo aparato, o contra Beto, Don Memo y Abuela Luz.
-- **Ranking** semanal e histórico, solo con un apodo.
+- **Ranking** semanal e histórico, solo con un apodo. Un código corto une tus dispositivos, sin correo.
+- **Español e inglés.**
 - **Personalizar:** 220 diseños: 55 monedas, 55 estelas, 55 huellas y 55 grafitis que giras y agrandas. Todo se consigue jugando. Nada cuesta dinero ni cambia el tiro.
 
 ## Correrlo en tu computadora

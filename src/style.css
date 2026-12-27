@@ -313,6 +313,7 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 .utilities svg { width: 24px; height: 24px; }
 .utilities button { padding: 6px 10px; }
 .utilities #menu-sound[data-on=true] { background: var(--mint); }
+.utilities #language { min-width: 44px; font-weight: 800; }
 #guide-link svg { display: none; }
 .brand { grid-area: brand; display: grid; justify-items: center; gap: 1.6vh; width: 100%; }
 .brand .logo { width: min(96%, 78vh, 760px); height: clamp(120px, 30dvh / var(--zoom), 460px); filter: drop-shadow(0 8px 0 #071f3940); }
@@ -1089,3 +1090,10 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .scene h2 { font-size: 17px; }
   .challenges li { --gap: 5px; }
 }
+
+/* Five controls in one row on a phone: the guide keeps its name for screen readers. */
+@media (max-width: 480px) {
+  .utilities #guide-link { width: 44px; padding: 4px; font-size: 0; }
+  .utilities #guide-link svg { display: block; margin: auto; }
+}
+#choices.ranking .rank-profile > p:first-child ~ button { flex: 1; width: auto; }

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // One challenge a day, the same for everyone on the same date.
 import { placed, starLimits } from './levels.js';
 import { YARDS } from './yards.js';
@@ -26,7 +27,7 @@ export function dailyLevel(day) {
   const yard = yards[((n % 4) + 4) % 4];
   const count = 1 + (((n % 3) + 3) % 3);
   const side = random() < 0.5 ? -1 : 1;
-  const base = { id: 'dia-' + day, yard, name: 'Reto del día', need: 'cuarta', place: null, obstacles: [] };
+  const base = { id: 'dia-' + day, yard, name: t('Reto del día'), need: 'cuarta', place: null, obstacles: [] };
   let coins;
   let throws;
   if (count === 1) {
@@ -34,22 +35,22 @@ export function dailyLevel(day) {
     const touch = random() < 0.35;
     coins = [{ x, z: touch ? between(0.2, 0.4) : between(0.45, 0.85) }];
     throws = touch ? 11 : 6;
-    if (touch) Object.assign(base, { need: 'touch', hint: 'Hoy tienes que tocarla.' });
-    else if (random() < 0.5) Object.assign(base, { place: { x, z: 3.2 }, hint: 'Hoy se tira desde lejos.' });
+    if (touch) Object.assign(base, { need: 'touch', hint: t('Hoy tienes que tocarla.') });
+    else if (random() < 0.5) Object.assign(base, { place: { x, z: 3.2 }, hint: t('Hoy se tira desde lejos.') });
     else {
       const crate = (dx) => ({ kind: 'cajon', x: x + dx, z: 0.5, w: 0.4, h: 0.42, d: 0.36 });
-      Object.assign(base, { obstacles: [crate(-0.48), crate(0.48)], hint: 'Pasa entre los cajones.' });
+      Object.assign(base, { obstacles: [crate(-0.48), crate(0.48)], hint: t('Pasa entre los cajones.') });
     }
   } else if (count === 2) {
     const blocked = random() < 0.6;
     coins = [side, -side].map((s) => ({ x: s * between(0.8, 1.1), z: between(0.3, 0.58) }));
     throws = 9;
     if (blocked) base.obstacles = [{ kind: 'banco', x: 0, z: 0.45, w: 1, h: 0.45, d: 0.32 }];
-    base.hint = blocked ? 'Una a cada lado del banco.' : 'Una a cada lado.';
+    base.hint = blocked ? t('Una a cada lado del banco.') : t('Una a cada lado.');
   } else {
     coins = [-0.7, 0, 0.7].map((x) => ({ x: side * (x + between(-0.15, 0.15)), z: between(0.22, 0.5) }));
     throws = 12;
-    base.hint = 'Tres monedas, una por una.';
+    base.hint = t('Tres monedas, una por una.');
   }
   return { ...base, ...placed(coins, base.place), throws, stars: starLimits(coins.length, throws) };
 }

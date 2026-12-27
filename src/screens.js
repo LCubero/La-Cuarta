@@ -1,3 +1,4 @@
+import { t, locale, lang, setLang } from './i18n.js';
 import { street, groupIndex, pathPoint } from './street.js';
 import { rankPages, route, retoLabel, continuation, stalls, designState, nearest } from './menu.js';
 import { copies, canAdd } from './murals.js';
@@ -21,7 +22,7 @@ import { canFill, filled } from './fullscreen.js';
 const $ = id => document.getElementById(id);
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 const LOCK = ICONS.candado;
-const shortDay = day => new Date(day + 'T12:00:00').toLocaleDateString('es-CR', { day: 'numeric', month: 'long' });
+const shortDay = day => new Date(day + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'long' });
 /** A button of the play bar: icon to see, words to hear and to read on hover. */
 export function face(el, icon, label) {
   el.innerHTML = ICONS[icon];
@@ -30,7 +31,7 @@ export function face(el, icon, label) {
 }
 export function soundFace(el, on) {
   el.innerHTML = ICONS[on ? 'sonido' : 'silencio'];
-  const label = on ? 'Sonido activado' : 'Activar sonido';
+  const label = on ? t('Sonido activado') : t('Activar sonido');
   if (el.id === 'menu-sound') face(el, on ? 'sonido' : 'silencio', label);
   else add(el, 'span', label);
   el.dataset.on = on; // the words already say the state: a pressed state would say it twice
@@ -38,9 +39,9 @@ export function soundFace(el, on) {
 export function fillFace(el) {
   el.hidden = !canFill;
   el.innerHTML = ICONS[filled() ? 'reducir' : 'completa'];
-  const label = filled() ? 'Salir de pantalla completa' : 'Pantalla completa';
+  const label = filled() ? t('Salir de pantalla completa') : t('Pantalla completa');
   if (el.id === 'menu-fill') face(el, filled() ? 'reducir' : 'completa', label);
-  else add(el, 'span', filled() ? 'Ventana normal' : label);
+  else add(el, 'span', filled() ? t('Ventana normal') : label);
 }
 function image(parent, src, alt = '') {
   const img = add(parent, 'img');
@@ -48,17 +49,21 @@ function image(parent, src, alt = '') {
   return img;
 }
 
-function days(daily, date) {
+function dayCount(daily, date) {
   const count = daily.last && dayNumber(date) - dayNumber(daily.last) <= 1 ? daily.streak : 0;
-  return count === 1 ? '1 día' : count + ' días';
+  return count;
+}
+function days(daily, date) {
+  const count = dayCount(daily, date);
+  return count === 1 ? t('1 día') : t`${count} días`;
 }
 
 const phrases = {
-  start: ['¡Juguemos!', '¡Qué gusto!', '¡Dale, vamos!'],
-  good: ['¡Qué buena!', '¡Así se hace!', '¡Qué pulso!'],
-  miss: ['¡Ánimo!', '¡A la próxima!', '¡Vamos de nuevo!'],
-  win: ['¡Buen duelo!', '¡Pura vida!', '¡Qué partida!'],
-  lose: ['¡Bien ganado!', '¡Qué nivel!', '¡Te luciste!'],
+  start: [t('¡Juguemos!'), t('¡Qué gusto!'), t('¡Dale, vamos!')],
+  good: [t('¡Qué buena!'), t('¡Así se hace!'), t('¡Qué pulso!')],
+  miss: [t('¡Ánimo!'), t('¡A la próxima!'), t('¡Vamos de nuevo!')],
+  win: [t('¡Buen duelo!'), t('¡Pura vida!'), t('¡Qué partida!')],
+  lose: [t('¡Bien ganado!'), t('¡Qué nivel!'), t('¡Te luciste!')],
 };
 let line = 0;
 export function greet(rival, moment) {
@@ -73,7 +78,7 @@ export function greet(rival, moment) {
 export function announce(fresh, owned, prefs) {
   const notices = fresh.map(id => '★ ' + AWARDS.find(a => a.id === id).name);
   for (const id of unlocked(prefs)) {
-    if (!owned.includes(id)) notices.push('¡Nueva moneda: ' + COINS.find(c => c.id === id).name + '!');
+    if (!owned.includes(id)) notices.push(t`¡Nueva moneda: ${COINS.find(c => c.id === id).name}!`);
   }
   $('toast').textContent = notices.join(' · ');
   return notices.length > 0;
@@ -82,7 +87,7 @@ export function announce(fresh, owned, prefs) {
 export function hintAt(x, y) {
   const canvas = $('view').parentElement;
   const hint = $('hint');
-  const text = 'Jala ↓';
+  const text = t('Jala ↓');
   const left = x > canvas.clientWidth / 2;
   const label = left ? text + ' →' : '← ' + text;
   if (hint.textContent !== label) hint.textContent = label;
@@ -120,7 +125,7 @@ export function stats(items) {
     if (hearts !== undefined) number.innerHTML = [0, 1, 2].map(n => n < hearts ? ICONS.vida : ICONS.vida.replace('<svg', '<svg class="lost"')).join('');
     if (value === undefined) {
       number.setAttribute('role', 'img');
-      number.setAttribute('aria-label', now + ' de 3');
+      number.setAttribute('aria-label', t`${now} de 3`);
     }
     add(el, 'small', label);
     if (before !== undefined && same && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -156,12 +161,12 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
   let offerUpdate;
   const updated = updates(__VERSION__);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) offerUpdate?.(); });
-  $('version').textContent = 'Versión ' + __VERSION__;
+  $('version').textContent = t`Versión ${__VERSION__}`;
   let refreshCollection, thumbnails;
   /** The way out, always first in the page and always saying where it leads. */
   function backTo(label, action) {
     const back = $('back');
-    back.innerHTML = ICONS[label === 'Inicio' ? 'inicio' : 'izquierda'];
+    back.innerHTML = ICONS[action === home ? 'inicio' : 'izquierda'];
     back.append(label);
     back.onclick = action;
   }
@@ -188,14 +193,14 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
   }
   function page(title, wide = false, mood = '') {
     menu.querySelector('.title-corner')?.remove();
-    menu.dataset.mood = mood;
+    menu.dataset.mood = mood === 'home' ? '' : mood;
     clearTimeout(dayTimer);
     document.body.classList.add('browsing');
     menu.hidden = false;
     menu.classList.toggle('wide', wide);
-    $('back').hidden = title === 'La Cuarta';
+    $('back').hidden = mood === 'home';
     $('title').textContent = title;
-    backTo('Inicio', home);
+    backTo(t('Inicio'), home);
     thumbnails?.disconnect();
     refreshCollection = null;
     choices.onkeydown = null;
@@ -223,22 +228,22 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     $('guide').close();
   };
   function index() {
-    page('La Cuarta');
+    page(t('La Cuarta'), false, 'home');
     choices.className = 'home';
     const next = upcoming();
     const resume = next ? () => level(next) : () => levels();
-    const main = button(choices, prefs.tutorial ? 'Seguir los retos' : 'Aprende a jugar',
+    const main = button(choices, prefs.tutorial ? t('Seguir los retos') : t('Aprende a jugar'),
       prefs.tutorial ? resume : tutorial, 'launch');
     main.className = 'primary';
-    add(main, 'span', prefs.tutorial ? next ? `Reto ${LEVELS.indexOf(next) + 1} de ${LEVELS.length} · ${next.name}` : 'Todos superados' : 'Un tiro y listo');
+    add(main, 'span', prefs.tutorial ? next ? t`Reto ${LEVELS.indexOf(next) + 1} de ${LEVELS.length} · ${next.name}` : t('Todos superados') : t('Un tiro y listo'));
     main.insertAdjacentHTML('afterbegin', ICONS.seguir);
     const brand = add(choices, 'div');
     brand.className = 'brand';
     brand.innerHTML = logo();
-    const motto = add(brand, 'p', 'Una pared. Dos monedas. Una cuarta.');
+    const motto = add(brand, 'p', t('Una pared. Dos monedas. Una cuarta.'));
     offerUpdate = async () => {
       // In place of the motto and only here: a game under way is never interrupted.
-      if (await updated() && motto.isConnected) motto.replaceWith(button(brand, 'Hay una versión nueva · Actualizar', () => location.reload(), 'update'));
+      if (await updated() && motto.isConnected) motto.replaceWith(button(brand, t('Hay una versión nueva · Actualizar'), () => location.reload(), 'update'));
     };
     offerUpdate();
     function tile(id, icon, title, detail, action) {
@@ -248,8 +253,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       if (detail) add(el, 'span', detail);
       return el;
     }
-    tile('streak', 'racha', 'Racha', 'Récord ' + prefs.streak, streak);
-    const challenge = tile('daily', 'dia', 'Reto del día', 'Pendiente', daily);
+    tile('streak', 'racha', t('Racha'), t`Récord ${prefs.streak}`, streak);
+    const challenge = tile('daily', 'dia', t('Reto del día'), t('Pendiente'), daily);
     function refreshDay() {
       clearTimeout(dayTimer);
       if (!challenge.isConnected) return;
@@ -258,16 +263,22 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       dayTimer = setTimeout(refreshDay, midnight - Date.now() + 100);
       const current = today();
       const done = prefs.daily.last === current;
-      challenge.lastChild.textContent = (done ? stars(prefs.daily.stars) : 'Pendiente hoy') + (days(prefs.daily, current) === '0 días' ? '' : ' · ' + days(prefs.daily, current));
+      challenge.lastChild.textContent = (done ? stars(prefs.daily.stars) : t('Pendiente hoy')) + (!dayCount(prefs.daily, current) ? '' : ' · ' + days(prefs.daily, current));
     }
     refreshDay();
     document.onvisibilitychange = () => { if (!document.hidden) refreshDay(); }; // timers sleep with the device
-    tile('duel', 'duelo', 'Duelo', 'A 5 o 10 puntos', () => setup(true));
-    tile('practice', 'practica', 'Práctica', 'A tu ritmo', () => setup(false));
-    tile('challenges', 'retos', 'Retos', '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, () => levels());
-    tile('collection', 'coleccion', 'Personalizar', balance(prefs) + ' ★ para gastar', () => collection());
-    tile('awards', 'logros', 'Tu progreso', 'Logros: ' + prefs.awards.length + ' de ' + AWARDS.length, awards);
-    tile('guide-link', 'ayuda', 'Cómo se juega', '', () => $('guide').showModal());
+    tile('duel', 'duelo', t('Duelo'), t('A 5 o 10 puntos'), () => setup(true));
+    tile('practice', 'practica', t('Práctica'), t('A tu ritmo'), () => setup(false));
+    tile('challenges', 'retos', t('Retos'), '★ ' + totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, () => levels());
+    tile('collection', 'coleccion', t('Personalizar'), t`${balance(prefs)} ★ para gastar`, () => collection());
+    tile('awards', 'logros', t('Tu progreso'), t`Logros: ${prefs.awards.length} de ${AWARDS.length}`, awards);
+    tile('guide-link', 'ayuda', t('Cómo se juega'), '', () => $('guide').showModal());
+    // Only here: changing the language loads the page again, and a game would be lost.
+    const other = lang === 'es' ? 'en' : 'es';
+    const language = button(choices, other.toUpperCase(), () => setLang(other), 'language');
+    language.lang = other;
+    language.title = other === 'en' ? 'English' : 'Español';
+    language.setAttribute('aria-label', language.title);
     const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
     soundFace(sound, prefs.sound);
     fillFace(button(choices, '', fill, 'menu-fill'));
@@ -275,20 +286,20 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     tools.className = 'utilities';
     const total = button(tools, totalStars(prefs.progress) + ' / ' + LEVELS.length * 3, awards, 'star-count');
     total.insertAdjacentHTML('afterbegin', ICONS.estrella);
-    total.setAttribute('aria-label', total.textContent + ' estrellas. Tu progreso');
+    total.setAttribute('aria-label', t`${total.textContent} estrellas. Tu progreso`);
     add(total, 'span', '›').setAttribute('aria-hidden', 'true');
-    tools.append(sound, $('menu-fill'), $('guide-link'));
+    tools.append(language, sound, $('menu-fill'), $('guide-link'));
     const modes = add(choices, 'div');
     modes.className = 'games';
     modes.append($('streak'), $('duel'), $('practice'), challenge);
-    const board = tile('ranking', 'ranking', 'Ranking', 'Mejores rachas', () => leaderboard());
+    const board = tile('ranking', 'ranking', t('Ranking'), t('Mejores rachas'), () => leaderboard());
     add(choices, 'nav').append($('challenges'), board, $('collection'), $('awards'));
     main.focus({ preventScroll: true, focusVisible: false });
   }
   /** A page opened in the middle of a game: the way out is the menu of that game, still in pause. */
   function overGame(back) {
     if (!back) return;
-    backTo('Menú', () => {
+    backTo(t('Menú'), () => {
       refreshCollection = null;
       menu.hidden = true;
       document.body.classList.remove('browsing');
@@ -297,7 +308,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
   }
   const visited = {};
   function collection(back) {
-    page('Personalizar', true);
+    page(t('Personalizar'), true);
     overGame(back);
     choices.className = 'collection';
     const corner = titleCorner();
@@ -315,7 +326,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     const actions = add(bar, 'div');
     const use = button(actions, '', act);
     use.className = 'primary';
-    const cancel = button(actions, 'No', () => {
+    const cancel = button(actions, t('No'), () => {
       choose(selected);
       use.focus();
     });
@@ -356,12 +367,12 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     }
     function refresh() {
       const available = balance(prefs);
-      wallet.textContent = 'Estrellas para gastar: ' + available;
+      wallet.textContent = t`Estrellas para gastar: ${available}`;
       for (const { group, badge } of headers) {
         badge.hidden = !group.items.some(item => item.fresh && !has(item));
         if (group.summary) {
-          const state = group.items.some(active) ? ' · En uso' : badge.hidden ? '' : ' · Nuevo';
-          group.summary.textContent = group.items.length + ' diseños' + state;
+          const state = group.items.some(active) ? t(' · En uso') : badge.hidden ? '' : t(' · Nuevo');
+          group.summary.textContent = t`${group.items.length} diseños${state}`;
         }
       }
       for (const { card, item, label } of cards) {
@@ -385,7 +396,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
           playTrail(film, item.id, prefs.coin, matchMedia('(prefers-reduced-motion: reduce)').matches);
         } else picture(art, item);
         name.textContent = item.name + ' · ' + state.badge;
-        bar.classList.toggle('historical', type === 'coin' && item.group === 'Costa Rica');
+        bar.classList.toggle('historical', type === 'coin' && item.groupId === 'palmera');
         detail.textContent = state.detail;
         use.textContent = state.action;
         use.hidden = !state.action;
@@ -403,7 +414,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
           status.textContent = detail.textContent;
           return;
         }
-        message = buy(prefs, item.id) ? 'Compra realizada' : 'No se pudo comprar';
+        message = buy(prefs, item.id) ? t('Compra realizada') : t('No se pudo comprar');
       } else if (type === 'graffiti') {
         const stall = market.querySelector('.street-group:not([inert])');
         const offset = stall.scrollTop;
@@ -415,7 +426,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       } else {
         const remove = type !== 'coin' && active(item);
         prefs[type] = remove ? null : item.id;
-        message = remove ? 'Se quitó' : 'En uso';
+        message = remove ? t('Se quitó') : t('En uso');
       }
       pending = false;
       prefs.awards.push(...earned(prefs.awards, { ...prefs, ...wardrobe(prefs), type: 'records' }));
@@ -450,33 +461,33 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         const head = add(section, 'div');
         head.className = 'awning';
         add(head, 'h2', group.name);
-        add(head, 'span', `Grupo ${index + 1} de ${groups.length}`);
-        headers.push({ group, badge: add(head, 'strong', 'Nuevo') });
+        add(head, 'span', t`Grupo ${index + 1} de ${groups.length}`);
+        headers.push({ group, badge: add(head, 'strong', t('Nuevo')) });
         const grid = add(section, 'div');
         grid.className = 'designs';
         const intro = {
-          coin: 'La moneda que tiras. Los diseños no cambian el tiro.',
-          trail: 'El rastro que deja en el aire. Gana estrellas en Retos y con logros.',
-          footprint: 'Elige las huellas que marcan desde dónde tiras.',
-          graffiti: 'Dibujos para tu pared. Ponlos donde quieras en todos los patios.' + (ranking.name() ? '' : ' Si te pones un apodo en Ranking, también podrás pintarlo.'),
+          coin: t('La moneda que tiras. Los diseños no cambian el tiro.'),
+          trail: t('El rastro que deja en el aire. Gana estrellas en Retos y con logros.'),
+          footprint: t('Elige las huellas que marcan desde dónde tiras.'),
+          graffiti: t('Dibujos para tu pared. Ponlos donde quieras en todos los patios.') + (ranking.name() ? '' : t(' Si te pones un apodo en Ranking, también podrás pintarlo.')),
         };
-        group.hint = type === 'coin' && group.name === 'Costa Rica'
-          ? 'Los dibujos son nuestros; los años son reales.' : intro[type];
+        group.hint = type === 'coin' && group.id === 'palmera'
+          ? t('Los dibujos son nuestros; los años son reales.') : intro[type];
         add(section, 'p', group.hint);
         group.grid = grid;
       }
       street(market, groups, {
-        corner, initial: visited[type] ?? initial, title: 'Todos los grupos', label: 'Grupo', change, render,
+        corner, initial: visited[type] ?? initial, title: t('Todos los grupos'), label: t('Grupo'), change, render,
         preview(sign, group, full) {
           const album = add(sign, 'div');
           for (const item of group.items.slice(0, full ? 3 : 1)) picture(album, item);
           if (full) group.summary = add(sign, 'small');
-          const short = { 'Se ganan jugando': 'Jugando', 'Grandes hazañas': 'Hazañas', 'Anime y tele': 'Anime' };
-          add(sign, 'span', full ? group.name : short[group.name] ?? group.name);
+          const short = { play: t('Jugando'), feats: t('Hazañas'), aura: t('Anime'), energia: t('Anime'), llama: t('Anime') };
+          add(sign, 'span', full ? group.name : short[group.id] ?? group.name);
         },
       });
     }
-    for (const [category, title] of [['coin', 'Monedas'], ['trail', 'Estelas'], ['graffiti', 'Grafitis'], ['footprint', 'Huellas']]) {
+    for (const [category, title] of [['coin', t('Monedas')], ['trail', t('Estelas')], ['graffiti', t('Grafitis')], ['footprint', t('Huellas')]]) {
       const items = catalogue(category);
       const tab = button(tabs, '', () => openCategory(category, items, tab), 'show-' + category);
       picture(tab, items[0]);
@@ -486,11 +497,11 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     tabs.firstChild.click();
   }
   function setup(duel, back) {
-    page(duel ? 'Duelo' : 'Práctica', true);
+    page(duel ? t('Duelo') : t('Práctica'), true);
     overGame(back);
     choices.className = 'setup';
     const box = sheet();
-    if (!duel) add(box, 'p', 'Sin límite de tiros. Tu récord: ' + prefs.best + '.');
+    if (!duel) add(box, 'p', t`Sin límite de tiros. Tu récord: ${prefs.best}.`);
     function cards(name, label, options, current) {
       const field = add(box, 'fieldset');
       field.className = 'cards ' + name;
@@ -508,25 +519,25 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       }
       return () => field.querySelector(':checked').value;
     }
-    const rival = duel && cards('rival', 'Con quién juegas', [{ id: '', title: 'Dos personas', text: 'Por turnos, en este dispositivo.' },
+    const rival = duel && cards('rival', t('Con quién juegas'), [{ id: '', title: t('Dos personas'), text: t('Por turnos, en este dispositivo.') },
       ...RIVALS.map(r => ({ id: r.id, title: r.name, text: r.text }))], prefs.rival ?? '');
-    const yard = cards('place', 'Dónde', yards.map(([id, y]) => ({ id, title: y.name.replace(' del tren', '') })), 'barrio');
-    const goal = duel && cards('length', 'Meta', [{ id: '5', title: 'Corto · 5 puntos' }, { id: '10', title: 'Largo · 10 puntos' }], '5');
-    button(choices, 'Jugar', () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
+    const yard = cards('place', t('Dónde'), yards.map(([id, y]) => ({ id, title: id === 'estacion' ? t('Estación') : y.name })), 'barrio');
+    const goal = duel && cards('length', t('Meta'), [{ id: '5', title: t('Corto · 5 puntos') }, { id: '10', title: t('Largo · 10 puntos') }], '5');
+    button(choices, t('Jugar'), () => launch({ yard: yard(), duel, goal: duel && Number(goal()), rival: duel ? rival() || null : null }), 'play');
   }
   const level = (l, friend) => launch({ yard: l.yard, level: l, friend });
-  const shots = n => n === 1 ? '1 tiro' : n + ' tiros';
+  const shots = n => n === 1 ? t('1 tiro') : t`${n} tiros`;
   function invite(friend) {
-    page('Un amigo te reta');
+    page(t('Un amigo te reta'));
     choices.className = 'result';
     image(choices, YARD_IMAGES[friend.level.yard], YARDS[friend.level.yard].name).className = 'view';
     add(choices, 'h2', friend.level.name);
-    add(choices, 'p', 'Lo superó en ' + shots(friend.used) + '. ¿Puedes con menos?');
-    button(choices, 'Aceptar el reto', () => level(friend.level, friend)).className = 'primary';
+    add(choices, 'p', t`Lo superó en ${shots(friend.used)}. ¿Puedes con menos?`);
+    button(choices, t('Aceptar el reto'), () => level(friend.level, friend)).className = 'primary';
   }
   let placeIndex;
   function levels(back, place = placeIndex) {
-    page('Retos', true);
+    page(t('Retos'), true);
     overGame(back);
     choices.className = 'challenges';
     const next = upcoming();
@@ -536,15 +547,15 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     });
     const { track } = street(choices, groups, {
       corner: titleCorner(),
-      title: 'Todos los lugares', label: 'Lugar',
+      title: t('Todos los lugares'), label: t('Lugar'),
       initial: groupIndex(groups.length, groups.findIndex(g => g.id === next?.yard), place),
       change: i => { placeIndex = i; },
       preview(sign, group, full) {
         const picture = add(sign, 'span');
         picture.className = 'postcard';
         image(picture, YARD_IMAGES[group.id]);
-        add(picture, 'em', `★ ${group.score} de ${group.levels.length * 3}`);
-        add(sign, 'span', full ? group.name : group.name.split(' del ')[0]);
+        add(picture, 'em', t`★ ${group.score} de ${group.levels.length * 3}`);
+        add(sign, 'span', !full && group.id === 'estacion' ? t('Estación') : group.name);
       },
       render(place, group, index) {
         const scene = add(place, 'div');
@@ -552,7 +563,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         image(scene, YARD_IMAGES[group.id]);
         const head = add(scene, 'div');
         add(head, 'h2', group.name);
-        add(head, 'span', `Lugar ${index + 1} de ${groups.length} · ★ ${group.score} de ${group.levels.length * 3}`);
+        add(head, 'span', t`Lugar ${index + 1} de ${groups.length} · ★ ${group.score} de ${group.levels.length * 3}`);
         const list = add(place, 'ol');
         group.levels.forEach((l, i) => {
           const li = add(list, 'li');
@@ -566,22 +577,22 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
           add(item, 'b', String(number));
           const badge = add(item, 'span', item.disabled ? '' : stars(count));
           if (item.disabled) badge.innerHTML = LOCK;
-          item.setAttribute('aria-label', `Reto ${number}. ${l.name}, ${item.disabled ? 'bloqueado' : `${count} de 3 estrellas`}`);
+          item.setAttribute('aria-label', item.disabled ? t`Reto ${number}. ${l.name}, bloqueado` : t`Reto ${number}. ${l.name}, ${count} de 3 estrellas`);
           if (count) item.className = 'won';
           if (l === next) {
             item.className = 'primary';
             item.setAttribute('aria-current', 'step');
           }
-          add(li, 'small', l === next ? '¡Sigue aquí!' : l.name);
+          add(li, 'small', l === next ? t('¡Sigue aquí!') : l.name);
         });
       },
     });
-    if (next) button(choices, `Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue').focus();
+    if (next) button(choices, t`Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue').focus();
     else track.focus();
   }
   /** Only a text and the address of the game: nothing about the player leaves the device by itself. */
   const address = location.origin + location.pathname;
-  function share(text, url = address, label = 'Compartir') {
+  function share(text, url = address, label = t('Compartir')) {
     if (!navigator.share && !navigator.clipboard) return; // neither exists without https
     const corner = titleCorner();
     const status = add(corner, 'span');
@@ -594,10 +605,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         if (navigator.share) await navigator.share({ text, url });
         else {
           await navigator.clipboard.writeText(text + ' ' + url);
-          status.textContent = 'Copiado';
+          status.textContent = t('Copiado');
         }
       } catch (error) {
-        if (error.name !== 'AbortError') status.textContent = 'No se pudo compartir'; // closing the sheet is fine
+        if (error.name !== 'AbortError') status.textContent = t('No se pudo compartir'); // closing the sheet is fine
       }
       timeout = setTimeout(() => { status.textContent = ''; }, 3000);
     }, 'share');
@@ -611,7 +622,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
 
   const rankIndex = {};
   function leaderboard(edit = false, period = 'week', message = '') {
-    page('Ranking', true);
+    page(t('Ranking'), true);
     const corner = titleCorner();
     choices.className = 'ranking';
     const box = sheet();
@@ -623,34 +634,34 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       image(profile, coinImage(prefs.coin));
       const who = add(profile, 'div');
       add(who, 'b', name);
-      mine = add(who, 'span', 'Buscando tu puesto…');
-    } else add(profile, 'p', 'Ponte un apodo y compite con tus rachas.');
-    const change = button(profile, name ? 'Cambiar apodo' : 'Unirme al ranking', () => {
+      mine = add(who, 'span', t('Buscando tu puesto…'));
+    } else add(profile, 'p', t('Ponte un apodo y compite con tus rachas.'));
+    const change = button(profile, name ? t('Cambiar apodo') : t('Unirme al ranking'), () => {
       panel(form, input);
     }, 'rank-edit');
     if (!name) change.className = 'primary';
     const form = add(box, 'form');
     form.hidden = true;
-    const label = add(form, 'label', 'Tu apodo público');
+    const label = add(form, 'label', t('Tu apodo público'));
     const input = add(label, 'input');
     Object.assign(input, { id: 'nickname', value: name ?? '', autocomplete: 'off', spellcheck: false });
-    add(form, 'p', 'Guardamos tu apodo y tus rachas, sin correo. No uses tu nombre completo.');
-    add(form, 'p', 'De 2 a 16 letras o números. Puedes usar espacios, puntos y guiones. Sin insultos ni enlaces.');
+    add(form, 'p', t('Guardamos tu apodo y tus rachas, sin correo. No uses tu nombre completo.'));
+    add(form, 'p', t('De 2 a 16 letras o números. Puedes usar espacios, puntos y guiones. Sin insultos ni enlaces.'));
     const actions = add(form, 'div');
     actions.className = 'categories';
-    const accept = add(actions, 'button', 'Guardar');
+    const accept = add(actions, 'button', t('Guardar'));
     accept.className = 'primary';
-    button(actions, 'Cancelar', () => {
+    button(actions, t('Cancelar'), () => {
       panel(form, change, false);
       input.value = name ?? '';
       feedback.textContent = '';
     }).type = 'button';
-    if (name) button(form, 'Borrar mis datos del ranking', () => {
-      if (confirm('¿Borrar tu apodo, tus rachas y tu avance del servidor? Conservas el avance de este dispositivo. No se puede deshacer.')) submit(true);
+    if (name) button(form, t('Borrar mis datos del ranking'), () => {
+      if (confirm(t('¿Borrar tu apodo, tus rachas y tu avance del servidor? Conservas el avance de este dispositivo. No se puede deshacer.'))) submit(true);
     }, 'rank-delete').type = 'button';
     const feedback = add(form, 'p');
     feedback.setAttribute('role', 'alert');
-    const failure = error => error === 429 ? 'Demasiadas consultas. Espera un minuto.' : 'Ranking no disponible.';
+    const failure = error => error === 429 ? t('Demasiadas consultas. Espera un minuto.') : t('Ranking no disponible.');
     async function submit(remove) {
       if (input.readOnly) return;
       input.readOnly = true;
@@ -667,9 +678,9 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       const wrong = input.value.trim();
       const odd = wrong.match(/[^a-záéíóúüñ0-9 ._-]/iu)?.[0];
       feedback.textContent = result.error !== 400 ? failure(result.error)
-        : wrong.length < 2 || wrong.length > 16 ? 'Tu apodo debe tener de 2 a 16 letras o números.'
-          : odd ? `Tu apodo no puede llevar «${odd}».`
-            : 'Ese apodo parece un insulto o un enlace. Prueba con otro.';
+        : wrong.length < 2 || wrong.length > 16 ? t('Tu apodo debe tener de 2 a 16 letras o números.')
+          : odd ? t`Tu apodo no puede llevar «${odd}».`
+            : t('Ese apodo parece un insulto o un enlace. Prueba con otro.');
       input.focus();
     }
     form.onsubmit = e => { e.preventDefault(); submit(false); };
@@ -678,7 +689,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       view.hidden = !open;
       focus.focus();
     }
-    const connect = button(profile, 'Conectar otro dispositivo', () => panel(devices, name ? devices.querySelector('button') : code), 'rank-connect');
+    const connect = button(profile, t('Conectar otro dispositivo'), () => panel(devices, name ? devices.querySelector('button') : code), 'rank-connect');
     const notice = add(profile, 'p');
     notice.setAttribute('role', 'status');
     if (message) {
@@ -691,34 +702,34 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     const issued = add(devices, 'div');
     issued.setAttribute('role', 'status');
     if (name) {
-      const give = button(devices, 'Dame un código', () => perform('link'));
+      const give = button(devices, t('Dame un código'), () => perform('link'));
       give.type = 'button';
       give.className = 'primary';
       devices.prepend(give);
     }
-    const code = add(add(devices, 'label', 'Código del otro dispositivo'), 'input');
+    const code = add(add(devices, 'label', t('Código del otro dispositivo')), 'input');
     Object.assign(code, { id: 'device-code', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, maxLength: 12, required: true });
-    const enter = add(devices, 'button', 'Conectar');
+    const enter = add(devices, 'button', t('Conectar'));
     if (!name) enter.className = 'primary';
     const problem = add(devices, 'p');
     problem.setAttribute('role', 'alert');
-    add(devices, 'p', (name ? '' : 'Para dar un código, primero ponte un apodo en este dispositivo. ') + 'Al conectar, guardamos también tu avance en el servidor. Sin correo.');
+    add(devices, 'p', (name ? '' : t('Para dar un código, primero ponte un apodo en este dispositivo. ')) + t('Al conectar, guardamos también tu avance en el servidor. Sin correo.'));
     const controls = add(devices, 'div');
     controls.className = 'categories';
-    const done = button(controls, 'Cancelar', () => {
+    const done = button(controls, t('Cancelar'), () => {
       code.value = problem.textContent = issued.textContent = '';
-      done.textContent = 'Cancelar';
+      done.textContent = t('Cancelar');
       panel(devices, connect, false);
     });
     done.type = 'button';
-    const disconnect = button(controls, 'Desconectar los demás', () => {
-      if (confirm('Los demás dispositivos dejarán de usar tu apodo. Conservan su avance.')) perform('alone');
+    const disconnect = button(controls, t('Desconectar los demás'), () => {
+      if (confirm(t('Los demás dispositivos dejarán de usar tu apodo. Conservan su avance.'))) perform('alone');
     });
     disconnect.hidden = !ranking.synced();
     disconnect.type = 'button';
     devices.onsubmit = e => {
       e.preventDefault();
-      if (!name || confirm('Este dispositivo pasará a usar el apodo del otro. Tus rachas y tu avance se juntan. No se puede deshacer.')) perform('join');
+      if (!name || confirm(t('Este dispositivo pasará a usar el apodo del otro. Tus rachas y tu avance se juntan. No se puede deshacer.'))) perform('join');
     };
     async function perform(action) {
       if (code.readOnly) return;
@@ -732,30 +743,30 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       code.readOnly = false;
       for (const el of devices.querySelectorAll('button')) el.disabled = false;
       if (result.error) {
-        problem.textContent = result.error === 400 ? 'Ese código no sirve. Pide uno nuevo en el otro dispositivo.' : failure(result.error);
+        problem.textContent = result.error === 400 ? t('Ese código no sirve. Pide uno nuevo en el otro dispositivo.') : failure(result.error);
         code.focus();
       } else if (result.code) {
         issued.replaceChildren();
         add(issued, 'strong', result.code);
-        add(issued, 'p', 'Escríbelo en el otro dispositivo, en Ranking. Sirve una vez y vence en 10 minutos.');
+        add(issued, 'p', t('Escríbelo en el otro dispositivo, en Ranking. Sirve una vez y vence en 10 minutos.'));
         disconnect.hidden = false;
-        done.textContent = 'Listo';
+        done.textContent = t('Listo');
         issued.scrollIntoView({ block: 'nearest' });
         devices.querySelector('button').focus();
       } else {
-        leaderboard(false, period, action === 'join' ? `Listo: ahora eres ${ranking.name()} aquí también.` : 'Los demás dispositivos se desconectaron.');
+        leaderboard(false, period, action === 'join' ? t`Listo: ahora eres ${ranking.name()} aquí también.` : t('Los demás dispositivos se desconectaron.'));
       }
     }
     const tabs = add(box, 'div');
     tabs.className = 'categories';
-    const week = button(tabs, 'Esta semana', () => load('week'), 'rank-week');
-    const all = button(tabs, 'Histórico', () => load('all'), 'rank-all');
-    week.title = 'La semana empieza el lunes en Costa Rica.';
+    const week = button(tabs, t('Esta semana'), () => load('week'), 'rank-week');
+    const all = button(tabs, t('Histórico'), () => load('all'), 'rank-all');
+    week.title = t('La semana empieza el lunes en Costa Rica.');
     const results = add(box, 'div');
     results.tabIndex = 0;
     results.className = 'standings';
     results.setAttribute('role', 'status');
-    const jump = button(profile, 'Ver mi puesto', null, 'rank-jump');
+    const jump = button(profile, t('Ver mi puesto'), null, 'rank-jump');
     let generation = 0;
     async function load(selected) {
       const current = ++generation;
@@ -765,14 +776,14 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       jump.hidden = true;
       corner.replaceChildren();
       results.scrollTop = 0;
-      results.textContent = 'Cargando…';
-      if (mine) mine.textContent = 'Buscando tu puesto…';
+      results.textContent = t('Cargando…');
+      if (mine) mine.textContent = t('Buscando tu puesto…');
       const { top, me, error } = await ranking.list(period);
       if (!box.isConnected || generation !== current) return;
-      if (mine) mine.textContent = error ? 'Tu puesto no está disponible.' : me ? `Puesto ${me.place} · ${me.wins} en fila` : period === 'week' ? 'Aún sin racha esta semana.' : 'Aún sin rachas.';
+      if (mine) mine.textContent = error ? t('Tu puesto no está disponible.') : me ? t`Puesto ${me.place} · ${me.wins} en fila` : period === 'week' ? t('Aún sin racha esta semana.') : t('Aún sin rachas.');
       if (error) {
         results.textContent = failure(error);
-        button(results, 'Reintentar', () => {
+        button(results, t('Reintentar'), () => {
           if (error === 401) return leaderboard(false, period);
           (period === 'week' ? week : all).focus();
           load(period);
@@ -782,8 +793,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       if (!top.length) {
         results.replaceChildren();
         podium([]);
-        add(results, 'p', '¡El podio está libre!');
-        if (name) button(results, 'Jugar Racha', streak, 'rank-play').className = 'primary';
+        add(results, 'p', t('¡El podio está libre!'));
+        if (name) button(results, t('Jugar Racha'), streak, 'rank-play').className = 'primary';
         return;
       }
       results.replaceChildren();
@@ -815,24 +826,24 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       }
       if (groups.length > 1) {
         pages = street(results, groups, {
-          title: 'Puestos del ranking', label: 'Página', corner,
+          title: t('Puestos del ranking'), label: t('Página'), corner,
           initial: groupIndex(groups.length, 0, rankIndex[period]),
           change: i => { rankIndex[selected] = i; },
           preview(sign, group) {
             add(sign, 'b', group.name);
-            if (group.mine) add(sign, 'span', 'Aquí estás');
+            if (group.mine) add(sign, 'span', t('Aquí estás'));
           },
           render,
         });
       } else if (groups.length) render(add(results, 'section'), groups[0]);
 
       function render(section, group) {
-        const heading = add(section, 'div', 'Puestos ' + group.name);
+        const heading = add(section, 'div', t`Puestos ${group.name}`);
         heading.className = 'rank-heading';
-        if (group.mine) add(heading, 'small', 'Aquí estás');
+        if (group.mine) add(heading, 'small', t('Aquí estás'));
         const table = add(section, 'table');
         const head = add(add(table, 'thead'), 'tr');
-        for (const title of ['Puesto', 'Apodo', 'Racha']) add(head, 'th', title);
+        for (const title of [t('Puesto'), t('Apodo'), t('Racha')]) add(head, 'th', title);
         const body = add(table, 'tbody');
         const entries = me?.place > 50 ? [me, ...group.entries] : group.entries;
         for (const entry of entries) {
@@ -854,8 +865,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
             step.className = 'mine';
             step.setAttribute('aria-current', 'true');
           }
-          add(step, 'b', entry?.name ?? 'Libre');
-          add(step, 'span', entry ? entry.wins + ' en fila' : '');
+          add(step, 'b', entry?.name ?? t('Libre'));
+          add(step, 'span', entry ? t`${entry.wins} en fila` : '');
           add(step, 'i', i + 1);
         }
       }
@@ -865,39 +876,39 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
   }
 
   function streakEnd(s, old, standing) {
-    page(s.wins > old ? '¡Nuevo récord!' : 'Fin de la racha', false, 'streak');
+    page(s.wins > old ? t('¡Nuevo récord!') : t('Fin de la racha'), false, 'streak');
     choices.className = 'result';
     if (s.wins > old) confetti();
     const flame = add(choices, 'p');
     flame.className = 'stars one';
     flame.innerHTML = ICONS.racha;
-    add(choices, 'h2', s.wins + ' en fila');
-    add(choices, 'p', 'Récord anterior: ' + old);
+    add(choices, 'h2', t`${s.wins} en fila`);
+    add(choices, 'p', t`Récord anterior: ${old}`);
     const status = add(choices, 'p');
     status.className = 'weekly';
     status.setAttribute('role', 'status');
     const join = !standing && !ranking.name();
-    status.textContent = join ? 'Si te unes, contará tu próxima racha, no esta.' : 'Consultando tu puesto…';
+    status.textContent = join ? t('Si te unes, contará tu próxima racha, no esta.') : t('Consultando tu puesto…');
     if (!join) Promise.resolve(standing).then(row => {
-      status.textContent = row?.pending ? 'Sin conexión. Tu racha se enviará sola cuando vuelvas.'
-        : row ? `Esta semana: puesto ${row.place} · Mejor racha: ${row.wins}` : 'Esta racha no contó para el ranking.';
+      status.textContent = row?.pending ? t('Sin conexión. Tu racha se enviará sola cuando vuelvas.')
+        : row ? t`Esta semana: puesto ${row.place} · Mejor racha: ${row.wins}` : t('Esta racha no contó para el ranking.');
     });
-    button(choices, 'Otra racha', streak).className = 'primary';
-    button(choices, join ? 'Unirme al ranking' : 'Ver ranking', () => leaderboard(join), 'rank-end');
-    if (s.wins) share(`Gané ${s.wins === 1 ? 'una moneda' : s.wins + ' monedas seguidas'} en La Cuarta. ¿Me ganas?`);
+    button(choices, t('Otra racha'), streak).className = 'primary';
+    button(choices, join ? t('Unirme al ranking') : t('Ver ranking'), () => leaderboard(join), 'rank-end');
+    if (s.wins) share(s.wins === 1 ? t('Gané una moneda en La Cuarta. ¿Me ganas?') : t`Gané ${s.wins} monedas seguidas en La Cuarta. ¿Me ganas?`);
   }
   function learned() {
-    page('¡Ya sabes jugar!', false, 'won');
+    page(t('¡Ya sabes jugar!'), false, 'won');
     choices.className = 'result';
     confetti();
     const medal = add(choices, 'p');
     medal.className = 'stars one';
     image(medal, coinImage(prefs.coin));
-    add(choices, 'p', 'Rebota en la pared y toca la moneda o queda a 20 cm o menos. Para afinar, toca la pared antes de jalar.');
-    button(choices, 'Jugar los retos', () => level(upcoming() ?? LEVELS[0])).className = 'primary';
+    add(choices, 'p', t('Rebota en la pared y toca la moneda o queda a 20 cm o menos. Para afinar, toca la pared antes de jalar.'));
+    button(choices, t('Jugar los retos'), () => level(upcoming() ?? LEVELS[0])).className = 'primary';
   }
   function result(run, date, friend, saves) {
-    page(run.won ? '¡Lo lograste!' : '¡Otro intento!', false, run.won ? 'won' : 'lost');
+    page(run.won ? t('¡Lo lograste!') : t('¡Otro intento!'), false, run.won ? 'won' : 'lost');
     choices.className = 'result';
     if (run.stars === 3) confetti();
     add(choices, 'h2', run.level.name);
@@ -906,15 +917,15 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       ICONS.estrella.replace('#ffcc36', '#9bb4c6')).join('') : ICONS.practica;
     rating.className = run.won ? 'stars' : 'stars one';
     rating.setAttribute('role', 'img');
-    rating.setAttribute('aria-label', run.stars + ' de 3 estrellas');
-    const note = add(choices, 'p', run.won ? run.used === 1 ? '¡De un solo tiro!' : `Con ${run.used} tiros` : run.level.hint);
+    rating.setAttribute('aria-label', t`${run.stars} de 3 estrellas`);
+    const note = add(choices, 'p', run.won ? run.used === 1 ? t('¡De un solo tiro!') : t`Con ${run.used} tiros` : run.level.hint);
     if (!run.won) note.className = 'advice';
-    if (date) add(choices, 'p', shortDay(date) + ' · ' + days(prefs.daily, date) + ' · Mejor: ' + stars(prefs.daily.last === date ? prefs.daily.stars : 0));
+    if (date) add(choices, 'p', t`${shortDay(date)} · ${days(prefs.daily, date)} · Mejor: ${stars(prefs.daily.last === date ? prefs.daily.stars : 0)}`);
     if (friend) {
-      const verdict = !run.won ? 'Vuelve a intentarlo' : run.used < friend.used ? '¡Le ganaste!' :
-        run.used === friend.used ? '¡Empate!' : 'Necesitaste más tiros';
-      add(choices, 'p', verdict + ' · Tu amigo: ' + shots(friend.used));
-      if (!saves && run.won) add(choices, 'p', 'No se guardó: el reto sigue bloqueado en tu mapa.');
+      const verdict = !run.won ? t('Vuelve a intentarlo') : run.used < friend.used ? t('¡Le ganaste!') :
+        run.used === friend.used ? t('¡Empate!') : t('Necesitaste más tiros');
+      add(choices, 'p', t`${verdict} · Tu amigo: ${shots(friend.used)}`);
+      if (!saves && run.won) add(choices, 'p', t('No se guardó: el reto sigue bloqueado en tu mapa.'));
     }
     const next = saves && !date && LEVELS[LEVELS.indexOf(run.level) + 1];
     if (saves && !date) {
@@ -929,18 +940,18 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         else point.insertAdjacentHTML('beforeend', LOCK);
       }
     }
-    if (run.won && next) add(button(choices, 'Siguiente', () => level(next)), 'small', retoLabel(next));
-    button(choices, date && date !== today() ? 'Reto de hoy' : 'Repetir', date ? daily : () => level(run.level, friend));
-    if (!date && run.won) share(`Superé «${run.level.name}» en ${shots(run.used)} en La Cuarta. ¿Me ganas?`,
-      friendLink(address, run.level, run.used), 'Retar a un amigo');
-    if (date && run.won) share(`La Cuarta, reto del ${shortDay(date)}: ${stars(run.stars)}. ¿Lo logras?`);
-    button(choices, 'Retos', () => levels());
+    if (run.won && next) add(button(choices, t('Siguiente'), () => level(next)), 'small', retoLabel(next));
+    button(choices, date && date !== today() ? t('Reto de hoy') : t('Repetir'), date ? daily : () => level(run.level, friend));
+    if (!date && run.won) share(t`Superé «${run.level.name}» en ${shots(run.used)} en La Cuarta. ¿Me ganas?`,
+      friendLink(address, run.level, run.used), t('Retar a un amigo'));
+    if (date && run.won) share(t`La Cuarta, reto del ${shortDay(date)}: ${stars(run.stars)}. ¿Lo logras?`);
+    button(choices, t('Retos'), () => levels());
     const main = choices.querySelector('button');
     main.className = 'primary';
     main.focus();
   }
   function awards() {
-    page('Tu progreso', true);
+    page(t('Tu progreso'), true);
     const { throws, wins, touches, duels } = prefs.counts;
     choices.className = 'progress';
     const tabs = add(choices, 'div');
@@ -952,54 +963,54 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     profile.className = 'rank-profile';
     image(profile, coinImage(prefs.coin));
     const info = add(profile, 'div');
-    add(info, 'b', ranking.name() || 'Tu colección');
+    add(info, 'b', ranking.name() || t('Tu colección'));
     const count = stars + prefs.awards.length * 2;
     const max = LEVELS.length * 3 + AWARDS.length * 2;
-    add(info, 'span', count + ' de ' + max + ' estrellas');
+    add(info, 'span', t`${count} de ${max} estrellas`);
     function bar(parent, value, max, label) {
       const meter = add(parent, 'progress');
       Object.assign(meter, { max, value });
       meter.setAttribute('aria-label', label);
     }
-    bar(info, count, max, 'Estrellas totales');
+    bar(info, count, max, t('Estrellas totales'));
     const places = add(box, 'div');
     places.className = 'yard-stars';
     for (const [id, yard] of yards) {
       const own = LEVELS.filter(l => l.yard === id);
       const row = button(places, '', () => levels(undefined, yards.findIndex(([key]) => key === id)));
-      row.title = 'Retos de ' + yard.name;
+      row.title = t`Retos de ${yard.name}`;
       image(row, YARD_IMAGES[id]);
       add(row, 'b', yard.name);
-      add(row, 'span', '★ ' + own.reduce((n, l) => n + (prefs.progress[l.id] || 0), 0) + ' de ' + own.length * 3);
+      add(row, 'span', t`★ ${own.reduce((n, l) => n + (prefs.progress[l.id] || 0), 0)} de ${own.length * 3}`);
     }
     const table = add(box, 'dl');
     for (const [label, value] of [
-      ['Tiros', throws],
-      ['Monedas ganadas', wins],
-      ['Tiros que ganan', throws ? Math.round(100 * wins / throws) + ' %' : '–'],
-      ['Toques', touches],
-      ['Mejor racha', prefs.streak],
-      ['Récord en Práctica', prefs.best],
-      ['Días seguidos, mejor', prefs.daily.best],
-      ['Estrellas de logros', prefs.awards.length * 2 + ' de ' + AWARDS.length * 2],
-      ['Estrellas de retos', totalStars(prefs.progress) + ' de ' + LEVELS.length * 3],
-      ['Duelos ganados', duels],
+      [t('Tiros'), throws],
+      [t('Monedas ganadas'), wins],
+      [t('Tiros que ganan'), throws ? Math.round(100 * wins / throws) + ' %' : '–'],
+      [t('Toques'), touches],
+      [t('Mejor racha'), prefs.streak],
+      [t('Récord en Práctica'), prefs.best],
+      [t('Días seguidos, mejor'), prefs.daily.best],
+      [t('Estrellas de logros'), t`${prefs.awards.length * 2} de ${AWARDS.length * 2}`],
+      [t('Estrellas de retos'), t`${totalStars(prefs.progress)} de ${LEVELS.length * 3}`],
+      [t('Duelos ganados'), duels],
     ]) {
       const box = add(table, 'div');
       add(box, 'dt', label);
       add(box, 'dd', String(value));
     }
-    add(box, 'small', (ranking.synced() ? 'Se juntan entre tus dispositivos.' : 'Se guardan solo en este dispositivo.') + ' Los toques y los duelos se cuentan desde diciembre de 2026.');
+    add(box, 'small', (ranking.synced() ? t('Se juntan entre tus dispositivos.') : t('Se guardan solo en este dispositivo.')) + t(' Los toques y los duelos se cuentan desde diciembre de 2026.'));
     const records = add(frame, 'div');
     box.tabIndex = records.tabIndex = 0;
     const totals = { ...prefs.counts, ...wardrobe(prefs), streak: prefs.streak, days: prefs.daily.best, stars,
       church: LEVELS.filter(l => l.yard === 'iglesia' && prefs.progress[l.id]).length };
     const sorted = nearest(AWARDS, prefs.awards, totals);
     const sections = [
-      ['Resumen', null],
-      ['Marcas', sorted.filter(a => ['wins', 'touches', 'duels', 'streak'].includes(a.key))],
-      ['Metas', sorted.filter(a => a.key && !['wins', 'touches', 'duels', 'streak'].includes(a.key))],
-      ['Hazañas', sorted.filter(a => !a.key)],
+      [t('Resumen'), null],
+      [t('Marcas'), sorted.filter(a => ['wins', 'touches', 'duels', 'streak'].includes(a.key))],
+      [t('Metas'), sorted.filter(a => a.key && !['wins', 'touches', 'duels', 'streak'].includes(a.key))],
+      [t('Hazañas'), sorted.filter(a => !a.key)],
     ];
     function show(tab, items) {
       for (const child of tabs.children) child.setAttribute('aria-pressed', child === tab);
@@ -1008,8 +1019,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       box.scrollTop = records.scrollTop = 0;
       if (!items) return;
       records.replaceChildren();
-      add(records, 'h2', 'Logros · ' + items.filter(a => a.own).length + ' de ' + items.length);
-      add(records, 'small', 'Ganas 2 estrellas por cada logro.');
+      add(records, 'h2', t`Logros · ${items.filter(a => a.own).length} de ${items.length}`);
+      add(records, 'small', t('Ganas 2 estrellas por cada logro.'));
       const list = add(records, 'ul');
       for (const a of items) {
         const card = add(list, 'li');
@@ -1021,7 +1032,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         else medal.innerHTML = LOCK;
         add(card, 'h2', a.name);
         add(card, 'p', a.text);
-        add(card, 'strong', own ? '★ Conseguido' + (a.goal ? ' · ' + a.goal + ' de ' + a.goal : '') : a.goal ? a.now + ' de ' + a.goal : 'Pendiente');
+        add(card, 'strong', own ? a.goal ? t`★ Conseguido · ${a.goal} de ${a.goal}` : t('★ Conseguido') : a.goal ? t`${a.now} de ${a.goal}` : t('Pendiente'));
         if (a.goal) bar(card, own ? a.goal : a.now, a.goal, a.name);
       }
     }

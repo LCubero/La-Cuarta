@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { nameLines } from './murals.js';
 import { ranking } from './ranking.js';
 import * as THREE from 'three';
@@ -1124,7 +1125,7 @@ function letter(g, lines) {
 
 /** The player's own nickname, as large as it fits. */
 function signature(g) {
-  const lines = nameLines(ranking.name() ?? 'Apodo');
+  const lines = nameLines(ranking.name() ?? t('Apodo'));
   g.font = '700 100px B, sans-serif';
   const sizes = lines.map(text => Math.min(lines.length > 1 ? 44 : 50, 8300 / g.measureText(text).width));
   const top = lines.length > 1 ? 48 : 50 + sizes[0] * 0.36;

@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Pure shot maths and rules. SI units: wall face at z = 0, floor at y = 0.
 export const G = 9.81;
 export const COIN = { radius: 0.01375, half: 0.001, density: 7800 };
@@ -100,9 +101,9 @@ export function judge(s) {
 /** House rule: what makes a shot harder, worth 1 point each. Distances in metres. */
 export function bonuses(from, rival) {
   const list = [];
-  if (from.z >= 3 - 1e-9) list.push('distancia');
-  if (Math.abs(from.x) >= 0.5 - 1e-9) list.push('costado');
-  if (rival.z >= 0.8 - 1e-9) list.push('moneda lejos');
+  if (from.z >= 3 - 1e-9) list.push(t('distancia'));
+  if (Math.abs(from.x) >= 0.5 - 1e-9) list.push(t('costado'));
+  if (rival.z >= 0.8 - 1e-9) list.push(t('moneda lejos'));
   return list;
 }
 

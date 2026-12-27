@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { LEVELS, isOpen } from './levels.js';
 
 export function rankPages(top, place) {
@@ -5,7 +6,7 @@ export function rankPages(top, place) {
   const end = Math.min(50, top.length);
   for (let i = 3; i < end; i += 10) {
     const last = Math.min(i + 10, end);
-    groups.push({ name: `${i + 1} a ${last}`, entries: top.slice(i, last), mine: place > i && place <= last });
+    groups.push({ name: t`${i + 1} a ${last}`, entries: top.slice(i, last), mine: place > i && place <= last });
   }
   return groups;
 }
@@ -16,7 +17,7 @@ export function route(level) {
 }
 
 export function retoLabel(level) {
-  return `Reto ${LEVELS.indexOf(level) + 1}: ${level.name}`;
+  return t`Reto ${LEVELS.indexOf(level) + 1}: ${level.name}`;
 }
 
 export function continuation(progress) {
@@ -25,34 +26,37 @@ export function continuation(progress) {
 }
 
 export function stalls(items, active) {
-  const groups = Array.from(new Set(items.map(item => item.group)), name => ({
-    name, items: items.filter(item => item.group === name),
-  }));
+  const groupOf = item => item.groupId ?? item.group;
+  const ids = new Set(items.map(groupOf));
+  const groups = Array.from(ids, id => {
+    const members = items.filter(item => groupOf(item) === id);
+    return { id, name: members[0].group, items: members };
+  });
   return { groups, initial: Math.max(0, groups.findIndex(group => group.items.some(active))) };
 }
 
 export function designState(item, { active, owned, available, pending, locked, progress, full }) {
   const mural = item.type === 'graffiti';
-  if (item.id === 'apodo' && locked) return { badge: 'Sin apodo', detail: item.text, action: '' };
+  if (item.id === 'apodo' && locked) return { badge: t('Sin apodo'), detail: item.text, action: '' };
   if (locked) {
-    const units = { stars: 'Estrellas', days: 'Días', streak: 'Monedas' };
-    const count = progress?.goal > 1 ? ` ${units[item.need.type]}: ${progress.now} de ${progress.goal}` : '';
-    return { badge: 'Por ganar', detail: item.text + count, action: '' };
+    const units = { stars: t('Estrellas'), days: t('Días'), streak: t('Monedas') };
+    const count = progress?.goal > 1 ? t` ${units[item.need.type]}: ${progress.now} de ${progress.goal}` : '';
+    return { badge: t('Por ganar'), detail: item.text + count, action: '' };
   }
   if (!owned) {
     const badge = '★ ' + item.price;
-    const price = item.price === 1 ? '1 estrella' : item.price + ' estrellas';
+    const price = item.price === 1 ? t('1 estrella') : t`${item.price} estrellas`;
     const missing = item.price - available;
     const note = item.text ? item.text + ' ' : '';
-    if (missing > 0) return { badge, detail: note + (missing === 1 ? 'Falta 1 estrella' : 'Faltan ' + missing + ' estrellas'), action: '' };
-    return pending ? { badge, detail: note + '¿Comprar por ' + price + '?', action: 'Sí, comprar' }
-      : { badge, detail: note + price, action: 'Comprar' };
+    if (missing > 0) return { badge, detail: note + (missing === 1 ? t('Falta 1 estrella') : t`Faltan ${missing} estrellas`), action: '' };
+    return pending ? { badge, detail: note + t`¿Comprar por ${price}?`, action: t('Sí, comprar') }
+      : { badge, detail: note + price, action: t('Comprar') };
   }
-  const badge = active ? 'En uso' : mural ? 'Tuyo' : 'Tuya';
-  if (mural && !active && full) return { badge, detail: 'Pared llena (12)', action: '' };
-  const action = mural ? active ? 'Editar o copiar' : 'Colocar'
-    : !active ? 'Usar' : item.type && item.type !== 'coin' ? 'Quitar' : '';
-  return { badge, detail: item.id === 'apodo' ? 'Tu firma.' : item.text || '', action };
+  const badge = active ? t('En uso') : mural ? t('Tuyo') : t('Tuya');
+  if (mural && !active && full) return { badge, detail: t('Pared llena (12)'), action: '' };
+  const action = mural ? active ? t('Editar o copiar') : t('Colocar')
+    : !active ? t('Usar') : item.type && item.type !== 'coin' ? t('Quitar') : '';
+  return { badge, detail: item.id === 'apodo' ? t('Tu firma.') : item.text || '', action };
 }
 
 export function nearest(awards, won, totals) {

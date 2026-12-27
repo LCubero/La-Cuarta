@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Designs to win by playing. What is unlocked follows from the saved records.
 import { totalStars } from './levels.js';
 import { SHOP, saveOrder } from './shop.js';
@@ -6,54 +7,54 @@ const stars = (goal) => ({ type: 'stars', goal });
 const award = (id) => ({ type: 'award', id, goal: 1 });
 
 export const COINS = [
-  { id: 'cuarta', name: 'La Cuarta', text: 'Tu primera moneda.', need: stars(0) },
-  { id: 'colibri', name: 'Colibrí', text: 'Consigue 3 estrellas en Retos.', need: stars(3) },
-  { id: 'carreta', name: 'Carreta', text: 'Supera los cinco primeros retos de un lugar.', need: award('yard') },
-  { id: 'cafe', name: 'Cafetal', text: 'Gánale un duelo a Beto.', need: award('beto') },
-  { id: 'tucan', name: 'Tucán', text: 'Gana 5 monedas en una racha.', need: { type: 'streak', goal: 5 } },
-  { id: 'marimba', name: 'Marimba', text: 'Gánale un duelo a Don Memo.', need: award('memo') },
-  { id: 'volcan', name: 'Volcán', text: 'Gana 10 monedas en una racha.', need: { type: 'streak', goal: 10 } },
-  { id: 'tren', name: 'Tren', text: 'Supera el reto del día 3 días seguidos.', need: { type: 'days', goal: 3 } },
-  { id: 'orquidea', name: 'Orquídea', text: 'Gánale un duelo a Abuela Luz.', need: award('luz') },
-  { id: 'sol', name: 'Sol de verano', text: 'Consigue 45 estrellas en Retos.', need: stars(45) },
-].map((coin, i) => ({ ...coin, type: 'coin', price: 0, group: i < 5 ? 'Se ganan jugando' : 'Grandes hazañas' }));
+  { id: 'cuarta', name: t('La Cuarta'), text: t('Tu primera moneda.'), need: stars(0) },
+  { id: 'colibri', name: t('Colibrí'), text: t('Consigue 3 estrellas en Retos.'), need: stars(3) },
+  { id: 'carreta', name: t('Carreta'), text: t('Supera los cinco primeros retos de un lugar.'), need: award('yard') },
+  { id: 'cafe', name: t('Cafetal'), text: t('Gánale un duelo a Beto.'), need: award('beto') },
+  { id: 'tucan', name: t('Tucán'), text: t('Gana 5 monedas en una racha.'), need: { type: 'streak', goal: 5 } },
+  { id: 'marimba', name: t('Marimba'), text: t('Gánale un duelo a Don Memo.'), need: award('memo') },
+  { id: 'volcan', name: t('Volcán'), text: t('Gana 10 monedas en una racha.'), need: { type: 'streak', goal: 10 } },
+  { id: 'tren', name: t('Tren'), text: t('Supera el reto del día 3 días seguidos.'), need: { type: 'days', goal: 3 } },
+  { id: 'orquidea', name: t('Orquídea'), text: t('Gánale un duelo a Abuela Luz.'), need: award('luz') },
+  { id: 'sol', name: t('Sol de verano'), text: t('Consigue 45 estrellas en Retos.'), need: stars(45) },
+].map((coin, i) => ({ ...coin, type: 'coin', price: 0, groupId: i < 5 ? 'play' : 'feats', group: i < 5 ? t('Se ganan jugando') : t('Grandes hazañas') }));
 
 const rewards = {
   trail: [
-    ['abejitas', 'Abejitas'],
-    ['plumitas', 'Plumitas'],
-    ['lunas', 'Lunas'],
-    ['lluvia', 'Lluvia'],
-    ['rayitos', 'Rayitos'],
-    ['diamantes', 'Diamantes'],
-    ['cerezas', 'Cerezas'],
-    ['planetas', 'Planetas'],
-    ['caracoles', 'Caracoles'],
-    ['peces', 'Peces'],
+    ['abejitas', t('Abejitas')],
+    ['plumitas', t('Plumitas')],
+    ['lunas', t('Lunas')],
+    ['lluvia', t('Lluvia')],
+    ['rayitos', t('Rayitos')],
+    ['diamantes', t('Diamantes')],
+    ['cerezas', t('Cerezas')],
+    ['planetas', t('Planetas')],
+    ['caracoles', t('Caracoles')],
+    ['peces', t('Peces')],
   ],
   graffiti: [
-    ['apodo', 'Tu apodo'],
-    ['solcito', 'Solcito'],
-    ['nube', 'Nube'],
-    ['celeste', 'Arco celeste'],
-    ['flor', 'Flor'],
-    ['tambor', 'Tambor'],
-    ['casete', 'Casete'],
-    ['trompeta', 'Trompeta'],
-    ['patineta', 'Patineta'],
-    ['papalote', 'Papalote'],
+    ['apodo', t('Tu apodo')],
+    ['solcito', t('Solcito')],
+    ['nube', t('Nube')],
+    ['celeste', t('Arco celeste')],
+    ['flor', t('Flor')],
+    ['tambor', t('Tambor')],
+    ['casete', t('Casete')],
+    ['trompeta', t('Trompeta')],
+    ['patineta', t('Patineta')],
+    ['papalote', t('Papalote')],
   ],
   footprint: [
-    ['herradura', 'Herradura'],
-    ['escalera', 'Escalera'],
-    ['ruedas', 'Ruedas'],
-    ['lapiz', 'Lápiz'],
-    ['tenedor', 'Tenedor'],
-    ['martillo', 'Martillo'],
-    ['llave', 'Llave'],
-    ['garras', 'Garras'],
-    ['dragon', 'Dragón'],
-    ['momia', 'Momia'],
+    ['herradura', t('Herradura')],
+    ['escalera', t('Escalera')],
+    ['ruedas', t('Ruedas')],
+    ['lapiz', t('Lápiz')],
+    ['tenedor', t('Tenedor')],
+    ['martillo', t('Martillo')],
+    ['llave', t('Llave')],
+    ['garras', t('Garras')],
+    ['dragon', t('Dragón')],
+    ['momia', t('Momia')],
   ],
 };
 
@@ -66,17 +67,17 @@ const milestones = {
 const earned = Object.entries(rewards).flatMap(([type, designs]) =>
   designs.map(([id, name], i) => {
     if (id === 'apodo') return SHOP.find(item => item.id === id);
-    const { group, text, need } = COINS[i];
-    const design = { id, name, type, group, price: 0, text, need };
+    const { group, groupId, text, need } = COINS[i];
+    const design = { id, name, type, group, groupId, price: 0, text, need };
     const [first, next, short, long, last] = milestones[type];
     if (need.type === 'stars') {
       const goal = i === 0 ? first : i === 1 ? next : last;
       design.need = stars(goal);
-      design.text = goal === 1 ? 'Consigue una estrella en Retos.' : `Consigue ${goal} estrellas en Retos.`;
+      design.text = goal === 1 ? t('Consigue una estrella en Retos.') : t`Consigue ${goal} estrellas en Retos.`;
     } else if (need.type === 'streak') {
       const goal = i < 5 ? short : long;
       design.need = { type: 'streak', goal };
-      design.text = `Gana ${goal} monedas en una racha.`;
+      design.text = t`Gana ${goal} monedas en una racha.`;
     }
     return design;
   }));

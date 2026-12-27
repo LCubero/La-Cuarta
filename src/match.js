@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { bonuses, judge, points } from './shot.js';
 
 export function duel(draw, goal = 5) {
@@ -42,6 +43,6 @@ export function play(game, shot, coin, from) {
 export function advice(coin, target) {
   const x = coin.p.x - target.p.x;
   const z = coin.p.z - target.p.z;
-  if (Math.abs(x) > Math.abs(z)) return `Apunta más a la ${x > 0 ? 'izquierda' : 'derecha'}.`;
-  return z > 0 ? 'Un poco más suave.' : 'Un poco más fuerte.';
+  if (Math.abs(x) > Math.abs(z)) return x > 0 ? t('Apunta más a la izquierda.') : t('Apunta más a la derecha.');
+  return z > 0 ? t('Un poco más suave.') : t('Un poco más fuerte.');
 }

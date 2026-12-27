@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { songbird } from './art.js';
 
 export function groupIndex(size, initial, remembered) {
@@ -53,10 +54,10 @@ export function street(parent, groups, { initial, title, label, corner, preview,
   const prev = node(nav, 'button', 'step', '‹');
   const cable = node(nav, 'div', 'cable');
   const next = node(nav, 'button', 'step', '›');
-  prev.setAttribute('aria-label', `${label} anterior`);
-  next.setAttribute('aria-label', `${label} siguiente`);
+  prev.setAttribute('aria-label', t`${label} anterior`);
+  next.setAttribute('aria-label', t`${label} siguiente`);
   const all = node(corner, 'button', 'see-all');
-  all.title = 'Ver todo';
+  all.title = t('Ver todo');
   all.setAttribute('aria-label', all.title);
   all.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>';
   node(all, 'span', '', all.title);
@@ -64,7 +65,7 @@ export function street(parent, groups, { initial, title, label, corner, preview,
   dialog.setAttribute('aria-label', title);
   node(dialog, 'h2', '', title);
   const close = node(dialog, 'button', '', '×');
-  close.setAttribute('aria-label', 'Cerrar');
+  close.setAttribute('aria-label', t('Cerrar'));
   close.onclick = () => dialog.close();
   all.onclick = () => dialog.showModal();
   const grid = node(dialog, 'div', 'street-grid');
@@ -116,7 +117,7 @@ export function street(parent, groups, { initial, title, label, corner, preview,
         { translate: `${dx}px 0` }, { translate: `${dx / 2}px -11px` }, { translate: '0 0' },
       ], { duration: 250, easing: 'ease-in-out' });
     }
-    status.textContent = `${groups[index].name}, ${index + 1} de ${groups.length}`;
+    status.textContent = t`${groups[index].name}, ${index + 1} de ${groups.length}`;
     change?.(index);
   }
   // During a long glide, keys and announcements follow the destination, not the passing signs.

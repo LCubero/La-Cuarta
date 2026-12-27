@@ -1,3 +1,4 @@
+import { t, locale, translatePage } from './i18n.js';
 // Input, camera and turn flow. Rules live in match.js and shot.js, physics in physics.js, looks in scene.js.
 import * as THREE from 'three';
 import { COIN, CUARTA, FROM, MARK, TILT, aimedVelocity, arcPoint, autoMark, bonuses, judge, clamp, focusOpen, launch, panBy, pullPower, settle, swipeThrow, zoomAt } from './shot.js';
@@ -23,12 +24,13 @@ import { join, load, save, winnings } from './store.js';
 import { canFill, filled, onFill, toggleFill } from './fullscreen.js';
 import { ambience, audio, jolt, sound } from './sound.js';
 
+translatePage(document);
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 const court = canvas.parentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const touch = matchMedia('(pointer: coarse)');
-const cm = (m) => (m * 100).toLocaleString('es-CR', { maximumFractionDigits: 1 });
+const cm = (m) => (m * 100).toLocaleString(locale, { maximumFractionDigits: 1 });
 
 const prefs = load();
 const recovered = earned(prefs.awards, { ...prefs, ...wardrobe(prefs), type: 'records' });
@@ -42,28 +44,29 @@ let lesson = false;
 let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
 const fixed = () => Boolean(run || lesson || (streak && !streak.walking));
-const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
+const name = n => n === 2 && rival ? rival.name : t`Jugador ${n}`;
 const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill, syncProgress);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
 let tip = ''; // how to correct the last miss, kept in sight for the next try
 function instruction() {
-  if (tip) return `Corrige: ${tip[0].toLowerCase()}${tip.slice(1)}`;
-  if (lesson) return 'Jala la moneda hacia abajo y suelta.' + (touch.matches ? '' : ' Con teclado: mantén espacio y suelta.');
-  if (streak) return streak.walking ? 'Camina con las huellas o las flechas. Vale por un tiro.' : 'Toca o queda a 20 cm. Cada 5 monedas ganas una vida y Pasos.';
+  if (tip) return t`Corrige: ${tip[0].toLowerCase()}${tip.slice(1)}`;
+  if (lesson) return touch.matches ? t('Jala la moneda hacia abajo y suelta.')
+    : t('Jala la moneda hacia abajo y suelta. Con teclado: mantén espacio y suelta.');
+  if (streak) return streak.walking ? t('Camina con las huellas o las flechas. Vale por un tiro.') : t('Toca o queda a 20 cm. Cada 5 monedas ganas una vida y Pasos.');
   // The hints talk about marking and pulling, which control B does not do.
-  if (run) return state.mode === 'flick' && /jala|marca/i.test(run.level.hint) ? 'Desliza de la moneda a la pared.' : run.level.hint;
-  return state.mode === 'aim' ? 'Jala la moneda y suelta. Toca la pared si quieres afinar.'
-    : 'Muévete con las huellas. Desliza de la moneda a la pared.';
+  if (run) return state.mode === 'flick' && run.level.pullHint ? t('Desliza de la moneda a la pared.') : run.level.hint;
+  return state.mode === 'aim' ? t('Jala la moneda y suelta. Toca la pared si quieres afinar.')
+    : t('Muévete con las huellas. Desliza de la moneda a la pared.');
 }
 const RESULTS = {
-  opened: () => 'Ahí quedó la moneda.',
-  touch: () => '¡La tocaste!',
-  cuarta: (s) => `¡Cuarta! Quedó a ${cm(s.gap)} cm.`,
-  miss: (s) => s.gap <= 0.23 ? `¡Por poquito! A ${cm(s.gap)} cm.` : `Quedó a ${cm(s.gap)} cm. ${rival && state.shooter === 2 ? '' : advice(table.coin.now, table.rival.now)}`.trim(),
-  left: () => 'Se salió del patio.',
-  repeat: () => 'No pegó primero en la pared. Se repite.',
-  timeout: () => 'La moneda no paró. Se repite.',
+  opened: () => t('Ahí quedó la moneda.'),
+  touch: () => t('¡La tocaste!'),
+  cuarta: (s) => t`¡Cuarta! Quedó a ${cm(s.gap)} cm.`,
+  miss: (s) => s.gap <= 0.23 ? t`¡Por poquito! A ${cm(s.gap)} cm.` : t`Quedó a ${cm(s.gap)} cm. ${rival && state.shooter === 2 ? '' : advice(table.coin.now, table.rival.now)}`.trim(),
+  left: () => t('Se salió del patio.'),
+  repeat: () => t('No pegó primero en la pared. Se repite.'),
+  timeout: () => t('La moneda no paró. Se repite.'),
 };
 
 const look = new THREE.Vector3();
@@ -109,24 +112,24 @@ function showScore(coin = run?.coin) {
   if (lesson) return stats([]);
   if (streak) {
     return stats([
-      { label: 'Vidas', hearts: streak.lives },
-      { label: 'Seguidas', value: streak.wins, main: true },
-      { label: 'Récord', value: prefs.streak },
+      { label: t('Vidas'), hearts: streak.lives },
+      { label: t('Seguidas'), value: streak.wins, main: true },
+      { label: t('Récord'), value: prefs.streak },
     ]);
   }
   if (run) {
     const left = run.level.throws - run.used;
     return stats([
-      { label: 'Moneda', value: `${coin + 1} de ${run.level.coins.length}`, main: true },
-      { label: left === 1 ? 'Último tiro' : 'Tiros quedan', value: left, warn: left <= 1 },
-      { label: 'Puedes ganar', stars: reachable(run) },
+      { label: t('Moneda'), value: t`${coin + 1} de ${run.level.coins.length}`, main: true },
+      { label: left === 1 ? t('Último tiro') : t('Tiros quedan'), value: left, warn: left <= 1 },
+      { label: t('Puedes ganar'), stars: reachable(run) },
     ]);
   }
-  if (game.solo) return stats([{ label: 'Puntos', value: score, main: true }, { label: 'Récord', value: prefs.best }]);
+  if (game.solo) return stats([{ label: t('Puntos'), value: score, main: true }, { label: t('Récord'), value: prefs.best }]);
   const active = state.phase === 'done' ? state.shooter : game.turn;
   stats([
-    { label: 'Jugador 1', value: game.scores[0], main: active === 1, copper: true },
-    { label: 'Gana con', value: game.goal },
+    { label: t('Jugador 1'), value: game.scores[0], main: active === 1, copper: true },
+    { label: t('Gana con'), value: game.goal },
     { label: name(2), value: game.scores[1], main: active === 2, silver: true },
   ]);
 }
@@ -134,23 +137,23 @@ function showScore(coin = run?.coin) {
 function showBoard() {
   $('turn').classList.toggle('silver', game.turn === 2);
   $('goal').hidden = !run && !lesson;
-  $('goal').textContent = run?.level.need === 'touch' ? 'Toca la moneda' : 'Toca o queda a 20 cm o menos';
-  if (run) $('turn').textContent = day ? 'Reto del día' : `Reto ${LEVELS.indexOf(run.level) + 1} · ${run.level.name}`;
-  else if (lesson) $('turn').textContent = 'Aprende a jugar';
-  else if (streak) $('turn').textContent = 'Racha · ' + YARDS[options.yard].name;
-  else if (game.solo) $('turn').textContent = 'Práctica';
-  else if (game.winner) $('turn').textContent = `¡Ganó ${name(game.winner)}!`;
-  else $('turn').textContent = `Turno de ${name(game.turn)}`;
+  $('goal').textContent = run?.level.need === 'touch' ? t('Toca la moneda') : t('Toca o queda a 20 cm o menos');
+  if (run) $('turn').textContent = day ? t('Reto del día') : t`Reto ${LEVELS.indexOf(run.level) + 1} · ${run.level.name}`;
+  else if (lesson) $('turn').textContent = t('Aprende a jugar');
+  else if (streak) $('turn').textContent = t`Racha · ${YARDS[options.yard].name}`;
+  else if (game.solo) $('turn').textContent = t('Práctica');
+  else if (game.winner) $('turn').textContent = t`¡Ganó ${name(game.winner)}!`;
+  else $('turn').textContent = t`Turno de ${name(game.turn)}`;
   showScore();
   $('skip').hidden = !lesson;
   $('adjust').hidden = $('modes').hidden = !!lesson;
   $('steps').hidden = !streak?.steps || streak.walking;
-  $('steps').textContent = `Pasos · ${streak?.steps}`;
+  $('steps').textContent = t`Pasos · ${streak?.steps}`;
   $('again').hidden = !!lesson || !!streak || !!run || !game.solo;
   $('again').disabled = state.phase !== 'done';
   $('next').disabled = false;
   $('next').hidden = !!lesson || !!streak || !!run || !game.solo && !game.winner;
-  $('next').textContent = game.solo ? 'Nueva' : 'Otra partida';
+  $('next').textContent = game.solo ? t('Nueva') : t('Otra partida');
   $('walk').hidden = fixed();
   canvas.style.cursor = '';
   for (const button of $('walk').querySelectorAll('button')) {
@@ -185,7 +188,8 @@ function reset(newRival, message, glide = false) {
   $('previous').hidden = previous === undefined;
   if (previous !== undefined) $('previous').style.top = `${100 * (1 - previous)}%`;
   greet(bot && rival, 'start');
-  say(bot ? rival.name + (game.kind ? ' prepara el tiro…' : ' ganó el sorteo.') + ' Toca el patio para adelantar.' : message);
+  say(bot ? game.kind ? t`${rival.name} prepara el tiro… Toca el patio para adelantar.`
+    : t`${rival.name} ganó el sorteo. Toca el patio para adelantar.` : message);
   showBoard();
   autoAim();
   endCloseUp();
@@ -215,7 +219,7 @@ function start() {
     strengths.delete(1);
     strengths.delete(2);
     game = duel(Math.random(), goal);
-    reset(false, `${name(game.turn)} ganó el sorteo. Camina y abre.`);
+    reset(false, t`${name(game.turn)} ganó el sorteo. Camina y abre.`);
   }
 }
 
@@ -267,7 +271,7 @@ function enter(choice) {
   Object.assign(mark, { x: 0, y: 0.6 });
   aimedAt = null;
   start();
-  if (level?.id === 'barrio-1' && !prefs.progress[level.id]) say(state.mode === 'flick' ? 'Posición fija. Desliza de la moneda a la pared.' : 'Posición fija. Jala la moneda y suelta.');
+  if (level?.id === 'barrio-1' && !prefs.progress[level.id]) say(state.mode === 'flick' ? t('Posición fija. Desliza de la moneda a la pared.') : t('Posición fija. Jala la moneda y suelta.'));
   resize();
   pause(false);
 }
@@ -344,7 +348,7 @@ function throwCoin(vel) {
   const ringed = state.focus !== null;
   state.focus = null;
   table.throwCoin(vel, { ...setup.from }, tilt, spin, obstacleClock);
-  say(!ringed ? 'En el aire…' : steady ? 'En el aire: ¡pulso firme!' : 'En el aire: tembló la mano.');
+  say(!ringed ? t('En el aire…') : steady ? t('En el aire: ¡pulso firme!') : t('En el aire: tembló la mano.'));
   $('again').disabled = !game.solo;
 }
 
@@ -352,8 +356,8 @@ function updateResult() {
   const s = table.shot;
   if (!s.done) {
     if (s.invalid) say(RESULTS.repeat());
-    else if (s.touch) say(bot ? '¡Toque!' : RESULTS.touch());
-    else if (s.wall && s.time > 1.5) say('Toca el patio o pulsa espacio para adelantar.');
+    else if (s.touch) say(bot ? t('¡Toque!') : RESULTS.touch());
+    else if (s.wall && s.time > 1.5) say(t('Toca el patio o pulsa espacio para adelantar.'));
     return;
   }
   obstacleClock += s.time;
@@ -366,7 +370,7 @@ function updateResult() {
     // In a duel the ruler would cover the active player's score.
     if (game.solo && gap <= 0.31) {
       $('gap-marker').setAttribute('cx', 4 + gap * 500);
-      $('gap-value').textContent = s.touch ? '¡Moneda con moneda!' : gap <= CUARTA + 1e-9 ? '¡Cabe en la cuarta!' : `Faltaron ${cm(gap - CUARTA)} cm`;
+      $('gap-value').textContent = s.touch ? t('¡Moneda con moneda!') : gap <= CUARTA + 1e-9 ? t('¡Cabe en la cuarta!') : t`Faltaron ${cm(gap - CUARTA)} cm`;
       $('ruler').hidden = false;
       rulerTime = HOLD_S;
     }
@@ -381,7 +385,7 @@ function updateResult() {
     if (streak) {
       streak = playStreak(streak, s);
       if (streak.over && finishRanking) standing = finishRanking(streak.wins);
-      if (streak.steps > had) say(`${RESULTS[kind](s)} Ganaste Pasos: camina en un tiro.`);
+      if (streak.steps > had) say(t`${RESULTS[kind](s)} Ganaste Pasos: camina en un tiro.`);
       prefs.streak = Math.max(streak.wins, prefs.streak);
     } else if (captured) prefs.tutorial = true;
     game.paid = captured;
@@ -396,7 +400,7 @@ function updateResult() {
     run = playLevel(run, s);
     const captured = run.coin > before.coin;
     const kind = judge(s);
-    say(kind === 'cuarta' && !captured ? '¡Cerca! Necesitas tocarla.' : RESULTS[kind](s));
+    say(kind === 'cuarta' && !captured ? t('¡Cerca! Necesitas tocarla.') : RESULTS[kind](s));
     if (captured && prefs.sound) sound(kind === 'touch' ? 'touchWin' : 'win');
     if (day && run.won) prefs.daily = finishDaily(prefs.daily, day, run.stars);
     else if (saves && run.won) prefs.progress[run.level.id] = Math.max(run.stars, prefs.progress[run.level.id] || 0);
@@ -421,10 +425,11 @@ function updateResult() {
   if (!bot) record(owned, game.kind, game.award > 0, target);
   else if (game.award) cheer();
   if (rival) greet(rival, game.winner ? game.winner === 1 ? 'lose' : 'win' : game.award ? 'good' : game.kind === 'opened' ? 'start' : 'miss');
-  const award = `+${game.award} ${game.award === 1 ? 'pt' : 'pts'}${extra.length ? `: ${extra.join(', ')}` : ''}.`;
-  if (game.winner) say(`¡${name(game.winner)} gana el duelo! ${award}`);
-  else if (game.award) say(game.solo ? `${result} ${award}` : `${name(state.shooter)} gana por ${game.kind === 'touch' ? 'toque' : 'cuarta'} ${award}`);
-  else say(won && (s.touch || game.kind === 'cuarta') ? `${result} Ya ganaste esta moneda.` : result);
+  const bonus = extra.length ? `: ${extra.join(', ')}` : '';
+  const award = game.award === 1 ? t`+1 pt${bonus}.` : t`+${game.award} pts${bonus}.`;
+  if (game.winner) say(t`¡${name(game.winner)} gana el duelo! ${award}`);
+  else if (game.award) say(game.solo ? `${result} ${award}` : game.kind === 'touch' ? t`${name(state.shooter)} gana por toque ${award}` : t`${name(state.shooter)} gana por cuarta ${award}`);
+  else say(won && (s.touch || game.kind === 'cuarta') ? t`${result} Ya ganaste esta moneda.` : result);
   if (game.solo || game.winner) showBoard();
   else {
     showScore();
@@ -502,13 +507,14 @@ function nextTurn() {
   }
   const again = game.kind === 'repeat' || game.kind === 'timeout';
   if (handoff(game, state.shooter, rival)) {
-    reset(false, `${name(game.turn)}: ${game.target ? 'acércate a la moneda' : 'te toca abrir'}.`);
-    $('toast').textContent = `Pasa el dispositivo · ${name(game.turn)}`;
+    reset(false, game.target ? t`${name(game.turn)}: acércate a la moneda.` : t`${name(game.turn)}: te toca abrir.`);
+    $('toast').textContent = t`Pasa el dispositivo · ${name(game.turn)}`;
     passing = true;
     toastTime = HOLD_S;
     return;
   }
-  reset(false, `${name(game.turn)}, ${again ? 'repite el tiro' : game.target ? 'acércate a la moneda' : 'te toca abrir'}.`);
+  reset(false, again ? t`${name(game.turn)}, repite el tiro.`
+    : game.target ? t`${name(game.turn)}, acércate a la moneda.` : t`${name(game.turn)}, te toca abrir.`);
 }
 
 // --- Camera ----------------------------------------------------------------
@@ -652,10 +658,10 @@ function editMural(item, finish) {
   }
   function controls() {
     const list = keys();
-    $('choose').textContent = 'Copia ' + (list.indexOf(id) + 1) + ' de ' + list.length + (list.length > 1 ? ' · Cambiar' : '');
+    $('choose').textContent = list.length > 1 ? t`Copia ${list.indexOf(id) + 1} de ${list.length} · Cambiar` : t`Copia ${list.indexOf(id) + 1} de ${list.length}`;
     $('choose').disabled = list.length < 2;
     $('duplicate').disabled = !canAdd(prefs.murals, design);
-    $('duplicate').textContent = list.length === 5 ? 'Máx. 5 copias' : $('duplicate').disabled ? 'Pared llena (12)' : 'Añadir copia';
+    $('duplicate').textContent = list.length === 5 ? t('Máx. 5 copias') : $('duplicate').disabled ? t('Pared llena (12)') : t('Añadir copia');
   }
   function layout() {
     scale = Math.min((wall.clientWidth - 68) / (2 * MARK.x), (wall.clientHeight - 68) / MARK.maxY);
@@ -673,8 +679,7 @@ function editMural(item, finish) {
     const { x, y, size } = current;
     prefs.murals[id] = current;
     save(prefs);
-    $('position').textContent = name + ': ' + Math.round((x + MARK.x) * 100) +
-      ' cm desde la izquierda, altura ' + Math.round(y * 100) + ' cm, tamaño ' + Math.round(size * 100) + ' cm, giro ' + (current.turn ?? 0) + '°.';
+    $('position').textContent = t`${name}: ${Math.round((x + MARK.x) * 100)} cm desde la izquierda, altura ${Math.round(y * 100)} cm, tamaño ${Math.round(size * 100)} cm, giro ${current.turn ?? 0}°.`;
   }
   function close(remove) {
     if (remove) {
@@ -784,7 +789,7 @@ function editMural(item, finish) {
     },
   };
   $('editor').hidden = false;
-  $('wall-name').textContent = 'Colocar: ' + name;
+  $('wall-name').textContent = t`Colocar: ${name}`;
   wall.setAttribute('aria-label', name);
   wall.focus();
   const observer = new ResizeObserver(layout);
@@ -889,7 +894,7 @@ function wallPoint(e) {
 
 function showDistance() {
   const { z } = setup.from;
-  $('distance').textContent = `${(z / STEP).toLocaleString('es-CR', { maximumFractionDigits: 1 })} pasos\n${num(z, 2)} m`;
+  $('distance').textContent = t`${(z / STEP).toLocaleString(locale, { maximumFractionDigits: 1 })} pasos\n${num(z, 2)} m`;
 }
 
 const walkKeys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'closer', ArrowDown: 'further', a: 'left', d: 'right', w: 'closer', s: 'further' };
@@ -939,7 +944,7 @@ document.addEventListener('keydown', e => {
 
 function moveMark(x, y) {
   chosen = true;
-  if (Math.abs(x) > MARK.x + 0.05) say('El punto queda dentro de las rayas de la pared.');
+  if (Math.abs(x) > MARK.x + 0.05) say(t('El punto queda dentro de las rayas de la pared.'));
   mark.x = clamp(x, -MARK.x, MARK.x);
   mark.y = clamp(y, MARK.minY, MARK.maxY);
 }
@@ -997,7 +1002,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (kind === 'mark') moveMark(hit.x, hit.y);
   if (kind === 'feet') {
     Object.assign(drag, { from: { ...setup.from }, floor: floorPoint(e) });
-    say(game.spot ? 'Arrastra las huellas hacia un lado.' : 'Arrastra las huellas a donde quieras pararte.');
+    say(game.spot ? t('Arrastra las huellas hacia un lado.') : t('Arrastra las huellas a donde quieras pararte.'));
   }
 });
 
@@ -1039,8 +1044,8 @@ canvas.addEventListener('pointermove', (e) => {
     // The ring starts once there is strength to throw with, and only for a hard shot.
     if (!state.power || !isHard()) state.focus = null;
     else state.focus ??= 0;
-    const ready = state.focus === null ? 'Suelta para tirar.' : `Bono +${bonuses(setup.from, game.target?.p ?? { z: 0 }).length}: suelta con el aro cerrado.`;
-    say(state.power ? `${ready} Sube para cancelar.` : 'Jala más hacia abajo para tirar.');
+    const ready = state.focus === null ? t('Suelta para tirar.') : t`Bono +${bonuses(setup.from, game.target?.p ?? { z: 0 }).length}: suelta con el aro cerrado.`;
+    say(state.power ? t`${ready} Sube para cancelar.` : t('Jala más hacia abajo para tirar.'));
   } else {
     const hit = wallPoint(e);
     if (hit) moveMark(hit.x, hit.y);
@@ -1084,11 +1089,11 @@ canvas.addEventListener('pointerup', (e) => {
     const vel = velocity();
     mark.x = aim;
     if (state.power) throwCoin(vel);
-    else say('Jala la moneda hacia abajo y suelta, como una resortera.');
+    else say(t('Jala la moneda hacia abajo y suelta, como una resortera.'));
   } else if (kind === 'swipe') {
     const end = { x: e.clientX, y: e.clientY, t: e.timeStamp };
     const thrown = swipeThrow([...trail, end], court.clientHeight, () => wallPoint(e));
-    if (!thrown) return say('Muy suave. Desliza más rápido hacia arriba.');
+    if (!thrown) return say(t('Muy suave. Desliza más rápido hacia arriba.'));
     if (thrown.mark) moveMark(thrown.mark.x, thrown.mark.y);
     chosen = false; // a swipe aims anew every time
     state.power = thrown.power;
@@ -1106,7 +1111,7 @@ function cancel() {
   const placing = drag?.kind === 'feet';
   dropDrag();
   Object.assign(state, { power: 0, charging: false, focus: null });
-  say(placing ? instruction() : 'Tiro cancelado.');
+  say(placing ? instruction() : t('Tiro cancelado.'));
 }
 canvas.addEventListener('pointercancel', (e) => {
   lift(e);
@@ -1142,7 +1147,7 @@ function onKey(e) {
     walking.clear();
     state.power = 0;
     state.charging = true;
-    say('Suelta espacio para tirar. Escape cancela.');
+    say(t('Suelta espacio para tirar. Escape cancela.'));
   } else moveMark(mark.x + step[0] * 0.03, mark.y - step[1] * 0.03);
 }
 canvas.addEventListener('keydown', onKey);
@@ -1161,7 +1166,7 @@ canvas.addEventListener('keyup', (e) => {
   // A hard shot with the keyboard: strength first, then concentration.
   state.charging = false;
   state.focus = 0;
-  say('Presiona espacio con el aro cerrado. Escape cancela.');
+  say(t('Presiona espacio con el aro cerrado. Escape cancela.'));
 });
 
 function pause(on) {
@@ -1192,19 +1197,19 @@ function entry(id, icon, label) {
 function rest() {
   pause(true);
   $('playing').textContent = $('turn').textContent;
-  entry('restart', 'reiniciar', lesson ? 'Reiniciar tutorial' : streak ? 'Reiniciar racha' : run ? 'Reiniciar reto' : game.solo ? 'Nueva moneda' : 'Reiniciar duelo');
-  entry('change', 'elegir', fixed() || streak ? 'Elegir reto' : game.solo ? 'Elegir lugar' : 'Otro duelo');
+  entry('restart', 'reiniciar', lesson ? t('Reiniciar tutorial') : streak ? t('Reiniciar racha') : run ? t('Reiniciar reto') : game.solo ? t('Nueva moneda') : t('Reiniciar duelo'));
+  entry('change', 'elegir', fixed() || streak ? t('Elegir reto') : game.solo ? t('Elegir lugar') : t('Otro duelo'));
   $('customize').hidden = lesson;
   $('rest').returnValue = '';
   $('rest').showModal();
 }
 function after() {
-  $('after-title').textContent = game.solo ? '¿Qué sigue?' : `¡Ganó ${name(game.winner)}!`;
+  $('after-title').textContent = game.solo ? t('¿Qué sigue?') : t`¡Ganó ${name(game.winner)}!`;
   $('final-score').hidden = game.solo;
-  $('final-score').textContent = game.solo ? '' : `Jugador 1: ${game.scores[0]} · ${name(2)}: ${game.scores[1]}`;
+  $('final-score').textContent = game.solo ? '' : t`Jugador 1: ${game.scores[0]} · ${name(2)}: ${game.scores[1]}`;
   pause(true);
   $('after-again').hidden = !game.solo;
-  $('after-next').textContent = game.solo ? 'Nueva moneda' : 'Otra partida';
+  $('after-next').textContent = game.solo ? t('Nueva moneda') : t('Otra partida');
   $('after').returnValue = '';
   $('after').showModal();
 }
@@ -1237,7 +1242,7 @@ function restart() {
   if (game.solo && !run && !streak && !lesson) return another();
   const again = () => enter(entered);
   // A challenge is short; a streak or a duel already under way is worth a question.
-  if (streak ? streak.wins : !run && !lesson && !game.winner && game.scores.some(Boolean)) ask('¿Empezar de nuevo?', 'Reiniciar', again);
+  if (streak ? streak.wins : !run && !lesson && !game.winner && game.scores.some(Boolean)) ask(t('¿Empezar de nuevo?'), t('Reiniciar'), again);
   else again();
 }
 document.addEventListener('keyup', e => {
@@ -1304,15 +1309,15 @@ syncProgress();
 
 function showSound() {
   soundFace($('sound'), prefs.sound);
-  $('vibration').textContent = prefs.vibrate ? 'Vibración activada' : 'Activar vibración';
+  $('vibration').textContent = prefs.vibrate ? t('Vibración activada') : t('Activar vibración');
 }
 showSound();
-face($('exit'), 'inicio', 'Salir al inicio');
+face($('exit'), 'inicio', t('Salir al inicio'));
 $('exit').onpointerdown = e => e.preventDefault();
 $('exit').onclick = () => leave();
-face($('pause'), 'menu', 'Menú');
-$('pause').insertAdjacentHTML('beforeend', '<span>Menú</span>');
-entry('home', 'inicio', 'Salir al inicio');
+face($('pause'), 'menu', t('Menú'));
+add($('pause'), 'span', t('Menú'));
+entry('home', 'inicio', t('Salir al inicio'));
 let asked = false; // full screen left with its button or F, not with Escape
 function fill() {
   asked = filled();
@@ -1373,7 +1378,7 @@ function ask(question, label, action) {
 function leave(then = () => {}) {
   if (lesson) return skipLesson(), then();
   if (browsing() || game.winner || (game.solo && !streak && (!run || run.won !== null))) return home(), then();
-  ask('¿Volver al inicio?', 'Salir', () => { home(); then(); });
+  ask(t('¿Volver al inicio?'), t('Salir'), () => { home(); then(); });
 }
 $('leave').onclose = () => {
   if ($('leave').returnValue === 'leave') onConfirm();
@@ -1403,7 +1408,7 @@ for (const input of modes) {
 }
 
 // --- Tuning ----------------------------------------------------------------
-const num = (v, digits) => v.toLocaleString('es-CR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const num = (v, digits) => v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const STEP = 0.5; // metres, docs/reglas.md
 const SLIDERS = {
   hand: (v) => { setup.from.y = v; return `${num(v, 2)} m`; },
@@ -1712,5 +1717,5 @@ try {
 } catch (error) {
   console.error(error);
   $('loading').className = 'failed';
-  $('loading-text').textContent = 'No se pudo abrir el juego. Este navegador necesita WebGL 2.';
+  $('loading-text').textContent = t('No se pudo abrir el juego. Este navegador necesita WebGL 2.');
 }

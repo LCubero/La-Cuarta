@@ -1,10 +1,11 @@
+import { t } from './i18n.js';
 import { aimedVelocity, clamp, FROM, judge, MARK, SIDE } from './shot.js';
 import { createTable } from './physics.js';
 
 export const RIVALS = [
-  { id: 'beto', name: 'Beto', text: 'El vecino que apenas empieza.', error: 0.28 },
-  { id: 'memo', name: 'Don Memo', text: 'El pulpero practica todas las tardes.', error: 0.16 },
-  { id: 'luz', name: 'Abuela Luz', text: 'La campeona del barrio.', error: 0.08 },
+  { id: 'beto', name: 'Beto', text: t('El vecino que apenas empieza.'), error: 0.28 },
+  { id: 'memo', name: 'Don Memo', text: t('El pulpero practica todas las tardes.'), error: 0.16 },
+  { id: 'luz', name: 'Abuela Luz', text: t('La campeona del barrio.'), error: 0.08 },
 ];
 
 function* simulate({ from, mark, power }, options) {

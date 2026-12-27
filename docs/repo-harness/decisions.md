@@ -11,6 +11,8 @@
 - **Moneda ficticia:** el Banco Central regula la reproducción de sus diseños.
 - **Técnica:** JavaScript, Vite, Three.js con WebGL 2 y Rapier, sin React. El único backend es el ranking (`server/`). No se pasa a TypeScript: el código es pequeño, está probado y convertirlo no mejora el juego.
 - **Ranking:** decidido por Luis Diego el 25 de diciembre de 2026: apodo libre, sin cuentas, por Racha, semanal e histórico. El juego funciona igual sin el servidor. No impide que alguien con conocimientos invente una racha: se borra a mano.
+- **Mismo usuario en varios dispositivos:** decidido el 26 de diciembre de 2026, delegado por Luis Diego: código corto de un solo uso, sin correo ni contraseña. El avance sale del dispositivo solo al conectar otro. El servidor guarda de cada jugador su mejor racha y la mejor de la semana. El correo puede agregarse después.
+- **Idiomas:** español por defecto y como fuente; inglés en un solo diccionario, `src/en.js`, sin librería. Todo texto visible pasa por `t` de `src/i18n.js`, y una prueba falla si falta su traducción. Cambiar de idioma recarga la página, por eso el botón está solo en Inicio.
 - **Dominio:** `l4.ld9.dev`; `dl9.dev` no resolvía el 21 de diciembre de 2026.
 - **Repositorio público:** decidido por Luis Diego el 26 de diciembre de 2026. Código MIT, recursos originales CC BY 4.0 y atribuciones en [CREDITS.md](../../CREDITS.md). La guía de Sculta conserva la GPL-3.0 en su carpeta y no se publica con el juego.
 - La documentación del repositorio permanece como fuente visible del estado del proyecto.
