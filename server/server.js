@@ -27,9 +27,7 @@ function identity(game, header) {
   return { id: match[1], key: match[2] };
 }
 
-async function route(game, req) {
-  if (!URL.canParse(req.url, 'http://localhost')) throw 400;
-  const { pathname, searchParams } = new URL(req.url, 'http://localhost');
+async function route(game, req, { pathname, searchParams }) {
   const action = `${req.method} ${pathname}`;
   const auth = req.headers.authorization;
   if (action === 'GET /api/ranking') {
@@ -71,11 +69,13 @@ export function createServer(game, { trustProxy = false, limit = 120 } = {}) {
       }
       const forwarded = trustProxy && req.headers['x-forwarded-for']?.split(',').at(-1).trim();
       const address = forwarded && isIP(forwarded) ? forwarded : req.socket.remoteAddress;
+      if (!URL.canParse(req.url, 'http://localhost')) throw 400;
+      const target = new URL(req.url, 'http://localhost');
       const count = counts.get(address) || 0;
       if (count >= limit || (!count && counts.size >= 10000)) throw 429;
       // A code can be guessed: an attempt costs as much as twelve requests.
-      counts.set(address, count + (/\/join\b/.test(req.url) ? 12 : 1));
-      res.end(JSON.stringify(await route(game, req)));
+      counts.set(address, count + (target.pathname === '/api/join' ? 12 : 1));
+      res.end(JSON.stringify(await route(game, req, target)));
     } catch (error) {
       const invalid = error instanceof Invalid;
       if (!invalid && typeof error !== 'number') console.error(error);

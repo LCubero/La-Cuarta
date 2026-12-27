@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { once } from 'node:events';
+import http from 'node:http';
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -225,6 +226,25 @@ it('stores the progress of its owner alone, with a limit of size', async () => {
 it('allows ten attempts at a code per minute', async () => {
   for (let i = 0; i < 10; i++) await call('join', { code: 'AAAA-AAAA' }, null, 400);
   await call('join', { code: 'AAAA-AAAA' }, null, 429);
+});
+
+it('counts the attempts however the address is written', async () => {
+  const attempt = path => new Promise((resolve, reject) => {
+    const req = http.request(url, { path, method: 'POST', headers: { 'Content-Type': 'application/json' } }, res => {
+      res.resume();
+      resolve(res.statusCode);
+    });
+    req.on('error', reject);
+    req.end('{"code":"AAAA-AAAA"}');
+  });
+  for (const path of ['/api\\join', '/api/./join', '/api/join?x=1']) {
+    await new Promise(resolve => server.close(resolve));
+    server = createServer(game).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    url = `http://127.0.0.1:${server.address().port}/api/`;
+    for (let i = 0; i < 10; i++) expect(await attempt(path)).toBe(400);
+    expect(await attempt(path)).toBe(429);
+  }
 });
 
 it('backs up to three files in turn, each a whole database', () => {
