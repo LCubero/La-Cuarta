@@ -74,13 +74,13 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Completado:** textos en inglés, botón de idioma en Inicio a la izquierda del de sonido, español por defecto y una prueba que falla si falta una traducción. Publicado en la 0.11.0.
 - **Restante:** que Luis Diego lo pruebe; que lo lea una persona de habla inglesa.
 - **Evidencia:** pedido y captura de Luis Diego; `src/i18n.js`, `src/en.js` y `src/i18n.test.js`.
-- **Condición del siguiente avance:** todas las pantallas se leen en los dos idiomas sin textos cortados.
+- **Condición del siguiente avance:** Luis Diego lo prueba y una persona de habla inglesa confirma que se lee natural. Las pantallas ya se midieron en los dos idiomas sin textos cortados.
 
 ### RH-W-0012: Ranking entre personas
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `active`. **Dependencias:** RH-W-0008.
-- **Completado:** publicado el 25 de diciembre de 2026 (0.8.0): servidor con SQLite en su propio contenedor, apodo libre con filtro, tabla semanal e histórica de Racha, y página de Ranking en el juego.
-- **Restante:** que Luis Diego lo pruebe; revisión externa del servidor, incompleta en su parte de seguridad porque el modelo revisor se negó; una copia de la base fuera del servidor. La 0.11.0 trae conectar varios dispositivos con un código, reenvío de rachas y copia diaria.
+- **Completado:** publicado el 25 de diciembre de 2026 (0.8.0): servidor con SQLite en su propio contenedor, apodo libre con filtro, tabla semanal e histórica de Racha, y página de Ranking en el juego. En la 0.11.0 y la 0.11.1: varios dispositivos con un código, personalización que viaja con el usuario, reenvío de rachas y copia diaria.
+- **Restante:** que Luis Diego lo pruebe en dos dispositivos reales; revisión externa del servidor, incompleta en su parte de seguridad porque el modelo revisor se negó; una copia de la base fuera del servidor.
 - **Evidencia:** `server/`, `src/ranking.js` y sus pruebas.
 - **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.
 

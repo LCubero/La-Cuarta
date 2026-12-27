@@ -6,7 +6,7 @@
 
 <!-- doc-role:verified-state -->
 
-El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en `main`, y publicado en <https://l4.ld9.dev/> sin aparecer en buscadores: interfaz nueva de estilo tico, seis lugares, 54 retos con estrellas, ranking de Racha con servidor propio, reto a un amigo por enlace, obstáculos, tienda y Personalizar, estadísticas, pantalla completa, Práctica, Duelo de dos personas o contra tres rivales, Racha, Reto del día, colección, 42 logros, tutorial, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
+El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfiles de Playwright, las reglas y el harness existen. El juego está en `src/`, en `main`, y publicado en <https://l4.ld9.dev/> sin aparecer en buscadores: interfaz nueva de estilo tico, seis lugares, 54 retos con estrellas, en español e inglés, ranking de Racha con servidor propio, el mismo usuario en varios dispositivos, reto a un amigo por enlace, obstáculos, tienda y Personalizar, estadísticas, pantalla completa, Práctica, Duelo de dos personas o contra tres rivales, Racha, Reto del día, colección, 42 logros, tutorial, pausa, guardado y sonido. Este archivo proyecta solo hechos verificados del proyecto: registros activos, bloqueos, IDs completados recientemente y la siguiente condición accionable. El propietario canónico es [roadmap.md](roadmap.md).
 
 ## Trabajo reciente completado
 
@@ -56,7 +56,7 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 - Faltan de Luis Diego: años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
 - De lo publicado faltan por probar: celular y iPad reales, texto al 200 %, lector de pantalla y 60 fps. En iPhone y iPad la pantalla completa solo se simuló.
-- Las comprobaciones de pantalla son locales e ignoradas por Git: `.repo-harness/tmp/t11/` (pruebas) y `.repo-harness/tmp/t12/` (`all.sh` las corre todas; `tour.mjs` captura cada pantalla). El repositorio solo guarda las pruebas de reglas y física.
+- Las comprobaciones de pantalla son locales e ignoradas por Git: `.repo-harness/tmp/calle/` (`audit.mjs` mide 35 pantallas en 37 tamaños; `keys.mjs`, el teclado; `link.mjs`, los dispositivos; `shot.mjs` y `link-live.mjs`, el sitio publicado). El repositorio solo guarda las pruebas de reglas y física.
 
 ## Siguiente paso
 
@@ -64,7 +64,7 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en `main` y publicadas en <https://l4.ld9.dev/>. Al retomar:
 
-1. Que Luis Diego pruebe la 0.11.1 en su celular y su iPad. Después, RH-W-0013: juego en inglés, con el botón de idioma a la izquierda del de sonido, en computadora y en celular. Los números de versión están en [versiones.md](../versiones.md).
+1. Que Luis Diego pruebe la 0.11.1 en su celular y su iPad: enlazar los dos dispositivos con el código (RH-W-0012) y jugar en inglés (RH-W-0013). Los números de versión están en [versiones.md](../versiones.md).
 2. Que juegue un duelo real en su celular (RH-W-0004) y pruebe el enlace a un amigo (RH-W-0011).
 3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación (RH-W-0007).
 4. Saber cuál es el celular de referencia para medir 60 fps (RH-W-0006).
