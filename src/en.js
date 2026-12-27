@@ -186,7 +186,7 @@ export default {
 
   // Collection
   "Tu primera moneda.": "Your first coin.",
-  "Colibrí": "Hummingbird",
+  "Colibrí": "Humming\u00adbird",
   "Consigue 3 estrellas en Retos.": "Earn 3 stars in Challenges.",
   "Carreta": "Oxcart",
   "Supera los cinco primeros retos de un lugar.": "Beat the first five challenges in one place.",

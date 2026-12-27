@@ -951,7 +951,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .collection .categories :is(img,canvas) { width: 22px; height: 22px; }
   .market .street-grid { grid-template-columns: 1fr 1fr; }
 }
-@media (min-width: 760px) and (orientation: landscape) {
+@media (min-width: 760px) and (orientation: landscape), (orientation: landscape) and (max-height: 530px) {
   #choices.collection { display: grid; grid-template: auto minmax(0,1fr) / 28% minmax(0,1fr); gap: 0; }
   .collection .categories { grid-column: 1/-1; }
   .market { grid-column: 2; }
@@ -1004,7 +1004,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .selection .primary:has(+ button:not([hidden])) { font-size: 13px; }
 }
 
-@media (max-width: 759px), (orientation: portrait) {
+@media (max-width: 759px) and (min-height: 531px), (orientation: portrait) {
   .selection { flex: 0 0 112px; line-height: 1.16; }
   .selection.flight canvas { width: 92px; height: 92px; }
   .selection.historical > div:first-child { display: none; }
@@ -1101,3 +1101,27 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .utilities #guide-link svg { display: block; margin: auto; }
 }
 #choices.ranking .rank-profile > p:first-child ~ button { flex: 1; width: auto; }
+
+/* High contrast replaces every colour: what is chosen, and how far the power goes, must still show. */
+@media (forced-colors: active) {
+  :is([aria-pressed=true], .modes input:checked + span, .cards input:checked + span) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  #power, #power * { forced-color-adjust: none; }
+}
+
+/* The smallest phones, lying down: names before pictures. */
+@media (orientation: landscape) and (max-height: 530px) and (max-width: 700px) {
+  .collection .categories :is(img,canvas) { display: none; }
+  .designs b { overflow-wrap: anywhere; }
+  #menu .panel:has(.collection) #title { font-size: 16px; }
+  .selection .primary { font-size: 15px; }
+  .scene div { padding-inline: 46px; font-size: 12px; text-wrap: balance; }
+}
+@media (orientation: landscape) and (max-height: 530px) and (max-width: 600px) {
+  #menu .panel:has(.collection) #title { font-size: 0; }
+  .selection { font-size: 12px; line-height: 1.15; gap: 4px; padding-block: 4px; overflow: hidden; }
+  .selection b { font-size: 14px; }
+  .selection > small { display: none; }
+  .selection :is(img,canvas), .selection.historical canvas { width: 40px; height: 40px; }
+  .selection.flight canvas { width: 76px; height: 76px; }
+  #choices.collection .categories { width: 60%; }
+}
