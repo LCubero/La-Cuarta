@@ -2,10 +2,11 @@ import { t } from './i18n.js';
 import { aimedVelocity, clamp, FROM, judge, MARK, SIDE } from './shot.js';
 import { createTable } from './physics.js';
 
+// Each one plays with the coin and footprints won by beating them, and no trail.
 export const RIVALS = [
-  { id: 'beto', name: 'Beto', text: t('El vecino que apenas empieza.'), error: 0.28 },
-  { id: 'memo', name: 'Don Memo', text: t('El pulpero practica todas las tardes.'), error: 0.16 },
-  { id: 'luz', name: 'Abuela Luz', text: t('La campeona del barrio.'), error: 0.08 },
+  { id: 'beto', name: 'Beto', text: t('El vecino que apenas empieza.'), error: 0.28, coin: 'cafe', footprint: 'lapiz' },
+  { id: 'memo', name: 'Don Memo', text: t('El pulpero practica todas las tardes.'), error: 0.16, coin: 'marimba', footprint: 'martillo' },
+  { id: 'luz', name: 'Abuela Luz', text: t('La campeona del barrio.'), error: 0.08, coin: 'orquidea', footprint: 'dragon' },
 ];
 
 function* simulate({ from, mark, power }, options) {

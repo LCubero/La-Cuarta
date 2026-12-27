@@ -179,6 +179,7 @@ function reset(newRival, message, glide = false) {
     plan: planShot(rival, { ...options, target: game.target, spot: game.spot }, Math.random),
     elapsed: 0, mark: { ...mark },
   } : null;
+  dress();
   Object.assign(state, { phase: 'aim', power: 0, charging: false, focus: null, hold: 0 });
   dropDrag();
   const goal = `${game.turn} ${game.target?.p.x} ${game.target?.p.z}`;
@@ -238,6 +239,14 @@ function invitation() {
   history.replaceState(history.state, '', location.pathname + location.search);
 }
 
+/** Everyone plays with their own coin and footprints; two people share the footprints. */
+function dress() {
+  setCoin(1, prefs.coin);
+  setCoin(2, rival?.coin ?? 'cuarta');
+  if (bot) wearFootprint(rival.footprint, prefs.footprint);
+  else wearFootprint(prefs.footprint, rival?.footprint);
+}
+
 let opponent = null;
 let saves = true;
 let entered; // what was asked for, to start it over
@@ -257,12 +266,10 @@ function enter(choice) {
   finishRanking = endless ? ranking.start() : null;
   standing = null;
   recordToBeat = prefs.streak;
-  wearFootprint(prefs.footprint);
-  setCoin(1, prefs.coin);
-  setCoin(2, 'cuarta');
   setGraffiti(prefs.murals);
   run = level ? startLevel(level) : null;
   rival = RIVALS.find(r => r.id === id);
+  if (rival) wearFootprint(rival.footprint, prefs.footprint); // painted now, not when its turn comes
   prefs.mode = duel ? 'duel' : 'practice';
   if (duel) prefs.rival = id;
   save(prefs);
@@ -1221,8 +1228,7 @@ $('after').onclose = () => {
 /** Opens a page over the game, which stays in pause; its way out comes back to the menu. */
 function browse(id) {
   const back = () => {
-    wearFootprint(prefs.footprint);
-    setCoin(1, prefs.coin);
+    dress();
     setGraffiti(prefs.murals);
     resize();
     rest();
@@ -1279,8 +1285,7 @@ function refreshPrefs() {
   Object.assign(prefs, load(), { mode: prefs.mode }); // each tab keeps the game it is playing
   showSound();
   audio(prefs.sound && !paused && !document.hidden);
-  wearFootprint(prefs.footprint);
-  setCoin(1, prefs.coin);
+  dress();
   if (editing) editing.sync();
   else setGraffiti(game && prefs.murals);
   for (const input of modes) input.checked = input.value === prefs.control;
@@ -1534,7 +1539,7 @@ function cheer() {
   point.copy(p).project(camera);
   const x = r.left + (1 + point.x) * r.width / 2;
   const y = r.top + (1 - point.y) * r.height / 2;
-  flyCoin(state.shooter === 1 ? 'cuarta' : prefs.coin, x, y);
+  flyCoin(state.shooter === 1 ? rival?.coin ?? 'cuarta' : prefs.coin, x, y);
 }
 
 // One short easing envelope per throw. The physics clock still ticks at table.hz.

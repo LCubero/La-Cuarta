@@ -170,11 +170,12 @@ function showArrows(ways, open, calm) {
   });
 }
 const prints = new Map([[null, feet.children[0].material.map]]);
-export function wearFootprint(id) {
+/** spare: the other pair in this game, kept ready so changing turns paints nothing. */
+export function wearFootprint(id, spare = null) {
   if (!prints.has(id) && (id === 'arena' || id === 'sandalias' || Object.hasOwn(soles, id))) {
-    // Only keep the selected pair and the original chalk in GPU memory.
+    // Only keep the pairs in this game and the original chalk in GPU memory.
     for (const [key, texture] of prints) {
-      if (key) {
+      if (key && key !== spare) {
         texture.dispose();
         prints.delete(key);
       }

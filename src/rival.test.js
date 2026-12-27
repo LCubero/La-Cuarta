@@ -2,6 +2,7 @@ import { beforeAll, expect, test } from 'vitest';
 import { createTable, initPhysics } from './physics.js';
 import { aimedVelocity, judge } from './shot.js';
 import { RIVALS, planShot } from './rival.js';
+import { catalogue } from './collection.js';
 
 beforeAll(initPhysics);
 function plan(rival, options) {
@@ -12,6 +13,16 @@ function plan(rival, options) {
   while (!step.done) step = gen.next();
   return step.value;
 }
+test('each rival plays with the coin and footprints won by beating it', () => {
+  for (const type of ['coin', 'footprint']) {
+    const own = RIVALS.map(r => r[type]);
+    expect(new Set(own).size).toBe(RIVALS.length);
+    for (const r of RIVALS) {
+      const item = catalogue(type).find(i => i.id === r[type]);
+      expect(item?.need, r.id).toMatchObject({ type: 'award', id: r.id });
+    }
+  }
+});
 // The hand trembles after deciding, so an opening may leave the yard; it never throws short of the wall here.
 test.each(RIVALS)('$name opens by reaching the wall', rival => {
   const { from, mark, power } = plan(rival, {});
