@@ -719,6 +719,7 @@ export default {
   "Activar vibración": "Turn vibration on",
   "¿Volver al inicio?": "Go home?",
   "Salir": "Exit",
+  "No se pudo descargar el juego. Revisa tu conexión y recarga la página.": "Couldn’t download the game. Check your connection and reload the page.",
   "No se pudo abrir el juego. Este navegador necesita WebGL 2.": "Couldn’t open the game. This browser needs WebGL 2.",
   "Turno de {0}": "{0}’s turn",
   "+1 pt{0}.": "+1 pt{0}.",

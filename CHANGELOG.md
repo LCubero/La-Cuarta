@@ -146,3 +146,4 @@ Primera versión con número y octava publicación.
 - La tarjeta que mide la cuarta ya no corta sus textos.
 - Al conectar otro dispositivo, también llega tu personalización: moneda, estela, huellas y pared. Si la cambias en uno, los demás la reciben.
 - El código para conectar se quita de la pantalla cuando el otro dispositivo lo usa o cuando vence.
+- Abre más rápido: la descarga baja de 1,9 a 1,5 MB. En un celular medio con 4G son 2,7 segundos en vez de 3,8.

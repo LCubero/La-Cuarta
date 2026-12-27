@@ -1697,8 +1697,10 @@ function frame(now) {
 
 }
 
+let arrived = false;
 try {
   await initPhysics();
+  arrived = true;
   rivalShot(Math.random); // compiles the physics now: on a slow phone it would freeze the first throw
   renderer = buildScene(canvas);
   prepareTrails(renderer);
@@ -1717,5 +1719,6 @@ try {
 } catch (error) {
   console.error(error);
   $('loading').className = 'failed';
-  $('loading-text').textContent = t('No se pudo abrir el juego. Este navegador necesita WebGL 2.');
+  $('loading-text').textContent = arrived ? t('No se pudo abrir el juego. Este navegador necesita WebGL 2.')
+    : t('No se pudo descargar el juego. Revisa tu conexión y recarga la página.');
 }
