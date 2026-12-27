@@ -666,6 +666,8 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes land { from { opacity: 0; transform: translateY(-50px) scale(1.7) rotate(-20deg); } }
 @keyframes hop { 0%, 86%, 94%, 100% { transform: translateY(0); } 90% { transform: translateY(-10px); } }
+@keyframes beat { from { opacity: 1; transform: scale(.96); } 70%, to { opacity: 0; transform: scale(1.3); } }
+@keyframes nudge { 0%, 40%, 100% { transform: none; } 20% { transform: translateY(-3px); } }
 @keyframes fall { 0% { opacity: 1; } 85% { opacity: 1; } to { opacity: 0; transform: translateY(105vh) rotate(540deg); } }
 
 /* Keep navigation outside the scrolling surface, including when zoomed. */
@@ -873,7 +875,9 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 /* Personalizar */
 .wide .panel:has(.collection) { height: 100%; width: min(100%,1280px); background: #9ddff5; border-radius: 20px; overflow: hidden; }
 #choices.collection { flex: 1; margin-top: 0; gap: 6px; }
-#choices.collection .categories { grid-template-columns: repeat(4,minmax(0,1fr)); }
+/* Title, tabs and panel are one dark piece: no sky between them. */
+#menu:not(:has(.home)) .panel:has(.collection) > .row { border-radius: 20px 20px 0 0; }
+#choices.collection .categories { grid-template-columns: repeat(4,minmax(0,1fr)); padding: 2px 6px 10px; background: var(--ink); }
 .collection .categories button { display: flex; align-items: center; justify-content: center; gap: 4px; padding-block: 2px; }
 .collection .categories :is(img,canvas) { width: 28px; height: 28px; }
 .market { display: flex; flex-direction: column; min-height: 0; min-width: 0; flex: 1; }
@@ -933,7 +937,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .market .street-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 760px) and (orientation: landscape) {
-  #choices.collection { display: grid; grid-template: auto minmax(0,1fr) / 28% minmax(0,1fr); gap: 8px 0; }
+  #choices.collection { display: grid; grid-template: auto minmax(0,1fr) / 28% minmax(0,1fr); gap: 0; }
   .collection .categories { grid-column: 1/-1; }
   .market { grid-column: 2; }
   .selection { grid-area: 2 / 1; z-index: 1; border-radius: 0; box-shadow: 3px 0 var(--deep); flex-direction: column; text-align: center; font-size: 17px; gap: 16px; }
@@ -952,7 +956,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .panel:has(.collection) .see-all span { display: none; }
   .panel:has(.collection) { position: relative; }
   #menu .panel:has(.collection) #title { text-align: left; }
-  #choices.collection .categories { position: absolute; top: 0; right: 70px; width: 52%; }
+  #choices.collection .categories { position: absolute; top: 0; right: 70px; width: 52%; padding: 0; background: none; }
   .collection .categories :is(img,canvas) { width: 20px; height: 20px; }
   #choices.collection { grid-template-rows: minmax(0,1fr); }
   .selection { grid-row: 1; }
@@ -997,10 +1001,19 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 @media (max-width: 360px) {
   .selection { flex-basis: 96px; font-size: 12px; line-height: 1.1; padding-block: 3px; }
   .selection.flight canvas { width: 60px; height: 60px; }
+  #choices.collection .categories { padding: 0 6px 4px; }
+  #choices.collection { gap: 3px; }
   .selection.historical { font-size: 12px; }
   .market .designs { height: calc(100% - 88px); padding-block: 3px; }
   .market .street-group p { font-size: 12px; }
   .designs strong { padding-block: 0; }
+}
+/* A phone with the bars of its browser: the drawings need the room of the hint, which the guide repeats. */
+@media (max-width: 480px) and (max-height: 740px) {
+  .market .street-nav { --top: 40px; --drop: 11px; }
+  .market .cable .sign div { display: none; }
+  .market .street-group p { display: none; }
+  .market .designs { height: calc(100% - 62px); }
 }
 @media (max-height: 530px) {
   .selection.historical canvas { width: 48px; }
@@ -1035,7 +1048,15 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .challenges li button.primary { box-shadow: inset 0 2px #fff3b8, 0 2px #d97b1d, 0 4px var(--deep); }
 .challenges li svg { width: 15px; height: 15px; }
 .challenges li small { position: relative; z-index: 1; padding-inline: 3px; background: var(--place); font-size: var(--label); line-height: 1.15; text-align: center; }
-.challenges .primary + small { background: var(--paper); color: var(--ink); padding-inline: 4px; border-radius: 5px; }
+/* The next challenge: a ring that beats around it and a flag that points at it. */
+.challenges li .primary { outline: 3px solid var(--paper); outline-offset: 1px; }
+.challenges li .primary::after { content: ''; position: absolute; inset: -5px; border: 4px solid var(--yellow); border-radius: 50%; opacity: 0; pointer-events: none; }
+.challenges .primary + small { padding-inline: 9px; border-radius: 7px; box-shadow: 0 0 0 2px var(--red); background: var(--red); color: #fff; white-space: nowrap; }
+.challenges .primary + small::before { content: ''; position: absolute; bottom: calc(100% + 1px); left: calc(50% - 6px); border: 6px solid #0000; border-top: 0; border-bottom-color: var(--red); }
+@media (prefers-reduced-motion: no-preference) {
+  .challenges li .primary::after { animation: beat 1.6s ease-out infinite; }
+  .challenges .primary + small { animation: nudge 1.6s ease-in-out infinite; }
+}
 @media (max-height: 700px) {
   .cable img { height: 24px; }
   .challenges .street { gap: 5px; }

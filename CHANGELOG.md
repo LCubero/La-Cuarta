@@ -124,3 +124,9 @@ Primera versión con número y octava publicación.
 - El cable de los letreros está fijo: solo se mueve el yigüirro, que mira hacia donde salta. Al pasar el ratón por un lugar se ven sus estrellas.
 - Al terminar un reto se ve el tramo del camino y cuál sigue.
 - Publicada en `l4.ld9.dev`, commit `328763f`.
+
+## Sin publicar
+
+- Personalizar: el título, las pestañas y el panel forman un solo bloque, sin fondo celeste entre ellos.
+- El reto que sigue se nota más: un anillo que late y una etiqueta roja que lo señala.
+- En celulares bajitos, los diseños de Personalizar se ven más grandes.

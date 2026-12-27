@@ -572,7 +572,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
             item.className = 'primary';
             item.setAttribute('aria-current', 'step');
           }
-          add(li, 'small', l === next ? 'Sigue aquí' : l.name);
+          add(li, 'small', l === next ? '¡Sigue aquí!' : l.name);
         });
       },
     });
