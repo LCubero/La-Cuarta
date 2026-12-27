@@ -35,7 +35,7 @@ Punto de partida aprobado el 22 de diciembre de 2026. No es un reglamento oficia
 ## Modos
 
 - **Práctica:** el compañero virtual deja su moneda con un tiro real de la misma física. Se puede repetir sin castigo.
-- **Duelo:** dos jugadores por turnos en el mismo dispositivo o contra uno de tres rivales virtuales. Todos tiran con la misma física. Cada rival usa la moneda y las huellas que ganas al vencerlo.
+- **Duelo:** dos jugadores por turnos en el mismo dispositivo o contra uno de tres rivales virtuales. Todos tiran con la misma física. Cada rival usa la moneda que ganas al vencerlo y sus propias huellas: elefante para Beto, momia para Don Memo y zuecos para Abuela Luz.
 - **Retos (reglas de la casa):** doce por lugar, en seis lugares: Barrio, Escuela, Pulpería, Estación, Playa e Iglesia. El balde, el cono y la maceta están fijos. La bola y el carrito van de lado a lado mientras apuntas y durante el tiro; se detienen en pausa. Cada piso cambia el deslizamiento, el rebote y la resistencia a rodar. En todos los retos se tira desde un lugar fijo, que puede cambiar de una moneda a otra.
 - Gana las monedas en orden antes de agotar los tiros. Vale una cuarta o un toque, salvo cuando se pide tocar. Salir del patio gasta un tiro; repetir por un tiro inválido o que no se detuvo no lo gasta.
 - Cada reto superado abre el siguiente y da de una a tres estrellas según los tiros usados. El quinto de cada patio abre también el patio siguiente. Se conserva la mejor marca. Los logros solo recuerdan lo conseguido; los de patio cuentan los cinco primeros retos.

@@ -154,7 +154,7 @@ Primera versión con número y octava publicación.
 
 ## Sin publicar
 
-- Beto, Don Memo y Abuela Luz juegan con su propia moneda y sus propias huellas: las que ganas al vencerlos. No llevan estela.
+- Beto, Don Memo y Abuela Luz juegan con su propia moneda, la que ganas al vencerlos, y sus propias huellas: elefante, momia y zuecos. No llevan estela.
 - Tu progreso separa las estrellas, que son solo de los retos, de los logros, que tienen su propia barra. Cada logro sigue dando 2 estrellas para gastar.
 - Con todas las estrellas ganadas, el botón principal de Inicio, el de Retos y el del resultado llevan a un duelo nuevo.
 - 18 retos más: doce por lugar, 72 en total y 216 estrellas. Lo que ya estaba abierto o ganado se conserva.
