@@ -142,4 +142,5 @@ Primera versión con número y octava publicación.
 
 ## Sin publicar
 
-- Personalizar: «Nuevo» se quita al ver el diseño, y de su grupo y su pestaña cuando ya no queda nada nuevo. Se recuerda entre tus dispositivos.
+- Personalizar: «Nuevo» se quita al ver el diseño, y de su grupo y su pestaña cuando ya no queda nada nuevo. Se recuerda entre tus dispositivos. Por ahora solo Píxeles, en Estelas, sale como nuevo.
+- La tarjeta que mide la cuarta ya no corta sus textos.

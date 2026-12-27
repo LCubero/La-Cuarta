@@ -45,15 +45,27 @@ Si fallas en un duelo, tu moneda se queda y pasa a ser la que hay que alcanzar.
 2. Juega **Racha**. Solo cuentan las rachas que empiezas con apodo.
 3. Tu mejor racha sale en «Esta semana» y en «Histórico». La semana empieza el lunes. **Ver mi puesto** te lleva al tuyo.
 
-Guardamos tu apodo, tus rachas con su fecha y un código que reconoce tu navegador. Sin correo ni contraseña. Si borras los datos del navegador, puedes usar el mismo apodo, pero empiezas de cero. Puedes borrar todo desde **Cambiar apodo**.
+Guardamos tu apodo, tu mejor racha y la mejor de la semana con su fecha, y un código que reconoce tu navegador. Sin correo ni contraseña. Si borras los datos del navegador, empiezas de cero, salvo que tengas otro dispositivo conectado. Puedes borrar todo desde **Cambiar apodo**.
+
+### Jugar con el mismo usuario en otro dispositivo
+
+1. Donde ya tienes apodo: **Ranking**, **Conectar otro dispositivo** y **Dame un código**.
+2. En el otro: **Ranking**, **Conectar otro dispositivo**, escribe el código y toca **Conectar**. Sirve una vez y vence en 10 minutos.
+
+Se juntan tus estrellas, compras, logros y récords. La moneda en uso, la pared y los ajustes siguen en cada uno. Al conectar, tu avance también se guarda en el servidor. **Desconectar los demás** deja solo el dispositivo que tienes en la mano.
+
+## Idioma
+
+En Inicio, toca **EN**, a la izquierda del sonido, para jugar en inglés. Con **ES** vuelves al español.
 
 ## Personalizar
 
-![Tienda de grafitis con el apodo pintado](img/personalizar.jpg)
+![Estelas del grupo Destellos, con un diseño nuevo](img/personalizar.jpg)
 
 - Ganas estrellas en Retos, y **dos por cada logro**.
 - Se gastan en monedas, estelas, huellas y grafitis: 55 de cada uno, en grupos de cinco.
 - Diez de cada uno **se ganan jugando** y no cuestan estrellas.
+- **Nuevo** marca los diseños recién agregados. Se quita al tocarlos.
 - Las monedas del grupo **Costa Rica** cuentan la historia del dinero del país. El dibujo es nuestro; los años son reales.
 - Desliza para pasar de un grupo a otro, o toca **Ver todo**. Toca un diseño para elegirlo y úsalo o cómpralo desde la barra.
 - Cada grafiti se puede repetir hasta cinco veces, con doce en la pared.

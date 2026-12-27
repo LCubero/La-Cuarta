@@ -4,19 +4,22 @@
 
 **[Jugar en l4.ld9.dev](https://l4.ld9.dev/)** · [Guía de juego](docs/guia-de-juego.md) · [Qué cambió](CHANGELOG.md)
 
-![Inicio de La Cuarta: el logo frente al patio y los modos de juego](docs/img/inicio.jpg)
+![Un tiro: la moneda rebota en la pared, cae a 13 cm de la otra y la mano mide la cuarta](docs/img/jugar.gif)
 
-| Tirar | Duelo | Retos | Ranking |
-|---|---|---|---|
-| ![Apuntando un tiro en la playa](docs/img/tiro.jpg) | ![Duelo en la pulpería](docs/img/duelo.jpg) | ![Mapa de retos](docs/img/retos.jpg) | ![Podio semanal de rachas](docs/img/ranking.jpg) |
+| Tirar | Duelo | Retos | Ranking | Personalizar |
+|---|---|---|---|---|
+| ![Apuntando un tiro en la playa](docs/img/tiro.jpg) | ![Duelo en la pulpería](docs/img/duelo.jpg) | ![Mapa de retos](docs/img/retos.jpg) | ![Podio semanal de rachas](docs/img/ranking.jpg) | ![Estelas del grupo Destellos](docs/img/personalizar.jpg) |
+
+![Inicio de La Cuarta: el logo frente al patio y los modos de juego](docs/img/inicio.jpg)
 
 ## Qué trae
 
 - **Cinco modos:** Retos, Racha, Duelo, Práctica y Reto del día.
 - **54 retos** en seis lugares, iglesia incluida, cada uno con su piso, su pared y sus obstáculos.
 - **Duelo** de dos personas en el mismo aparato, o contra Beto, Don Memo y Abuela Luz.
-- **Ranking** semanal e histórico, solo con un apodo. Un código corto une tus dispositivos, sin correo.
-- **Español e inglés.**
+- **Ranking** semanal e histórico, solo con un apodo.
+- **El mismo usuario en varios dispositivos:** un código corto junta tu avance, sin correo ni contraseña.
+- **En español y en inglés.**
 - **Personalizar:** 220 diseños: 55 monedas, 55 estelas, 55 huellas y 55 grafitis que giras y agrandas. Todo se consigue jugando. Nada cuesta dinero ni cambia el tiro.
 
 ## Correrlo en tu computadora
