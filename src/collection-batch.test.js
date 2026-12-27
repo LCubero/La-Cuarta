@@ -34,7 +34,7 @@ test('0.8.0 wardrobe, records and money survive a round trip', () => {
 for (const [id, key, n] of [['inferno','streak',20],['legend','streak',25],['vault','wins',250],['resonance','touches',100],['collector','purchases',10],['outfit','worn',3],['bells','church',1],['choir','church',9],['universe','stars',162]]) {
   test(id + ' threshold', () => {
     for (const value of [n-1,n]) {
-      const levels = key === 'stars' ? {...progress, 'iglesia-9': value-159} : Object.fromEntries(Array.from({length:value}, (_,i)=>['iglesia-'+(i+1),1]));
+      const levels = key === 'stars' ? Object.fromEntries(LEVELS.slice(0, Math.ceil(value / 3)).map((l, i) => [l.id, Math.min(3, value - 3 * i)])) : Object.fromEntries(Array.from({length:value}, (_,i)=>['iglesia-'+(i+1),1]));
       const ids = earned([], {type:'records', counts:{[key]:value}, [key]:value, progress:levels});
       expect(ids.includes(id)).toBe(value === n);
     }

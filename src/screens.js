@@ -585,8 +585,10 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         const list = add(place, 'ol');
         group.levels.forEach((l, i) => {
           const li = add(list, 'li');
-          const [column, row] = pathPoint(i);
-          li.style.gridArea = `${row} / ${column}`;
+          for (const columns of [3, 4]) {
+            const [column, row] = pathPoint(i, columns);
+            li.style.setProperty(`--path-${columns}`, `${row} / ${column}`);
+          }
           const item = button(li, '', () => level(l));
           item.disabled = !open(l);
           item.title = l.name;
@@ -948,7 +950,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     page(run.won ? t('¡Lo lograste!') : t('¡Otro intento!'), false, run.won ? 'won' : 'lost');
     choices.className = 'result';
     if (run.stars === 3) confetti();
-    add(choices, 'h2', run.level.name);
+    add(choices, 'h2', date ? `${t('Reto del día')} · ${run.level.name}` : run.level.name);
     const rating = add(choices, 'p');
     rating.innerHTML = run.won ? [0,1,2].map(i => i < run.stars ? ICONS.estrella :
       ICONS.estrella.replace('#ffcc36', '#9bb4c6')).join('') : ICONS.practica;
@@ -982,7 +984,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     button(choices, date && date !== today() ? t('Reto de hoy') : t('Repetir'), date ? daily : () => level(run.level, friend));
     if (!date && run.won) share(t`Superé «${run.level.name}» en ${shots(run.used)} en La Cuarta. ¿Me ganas?`,
       friendLink(address, run.level, run.used), t('Retar a un amigo'));
-    if (date && run.won) share(t`La Cuarta, reto del ${shortDay(date)}: ${stars(run.stars)}. ¿Lo logras?`);
+    if (date && run.won) share(t`La Cuarta, reto del ${shortDay(date)} «${run.level.name}»: ${stars(run.stars)}. ¿Lo logras?`);
     button(choices, t('Retos'), () => levels());
     const main = choices.querySelector('button');
     main.className = 'primary';

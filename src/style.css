@@ -1050,12 +1050,22 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .challenges li button:disabled { pointer-events: none; }
 .challenges li button > * { pointer-events: none; }
 .scene div { background: var(--place); min-height: 51px; padding: 4px 48px; text-align: center; font-size: 14px; }
-.challenges ol { background: var(--place); border-radius: 0 0 18px 18px; display: grid; list-style: none; padding: 3px; grid-template: repeat(3,1fr)/repeat(3,minmax(0,1fr)); }
+.challenges ol { background: var(--place); border-radius: 0 0 18px 18px; display: grid; list-style: none; padding: 3px; grid-template: repeat(4,1fr)/repeat(3,minmax(0,1fr)); }
 .challenges li { --gap: 7px; --label: clamp(12px,1.7vh,16px); display: grid; justify-items: center; align-content: center; position: relative; padding-block: 2px; gap: var(--gap); scroll-snap-align: end; }
 .challenges li::before { content: ''; position: absolute; top: calc(50% - (var(--gap) + 1.15 * var(--label)) / 2 - 2px); width: 100%; left: 50%; border-top: 4px dotted white; }
-.challenges li:nth-child(4)::before, .challenges li:nth-child(5)::before { left: -50%; }
-.challenges li:nth-child(3n)::before { width: 42%; box-sizing: border-box; height: calc(100% + 4px); border: 4px dotted white; border-left: none; border-radius: 0 30px 30px 0; }
-.challenges li:nth-child(6)::before { left: auto; right: 50%; transform: rotate(180deg); }
+@media (width < 540px) {
+  .challenges li { grid-area: var(--path-3); }
+  .challenges li:is(:nth-child(4), :nth-child(5), :nth-child(10), :nth-child(11))::before { left: -50%; }
+  .challenges li:nth-child(3n)::before { width: 42%; height: calc(100% + 4px); border: 4px dotted white; border-left: none; border-radius: 0 30px 30px 0; box-sizing: border-box; }
+  .challenges li:nth-child(6)::before { left: auto; right: 50%; transform: rotate(180deg); }
+}
+@media (min-width: 540px) {
+  .challenges ol { grid-template: repeat(3,1fr)/repeat(4,minmax(0,1fr)); }
+  .challenges li { grid-area: var(--path-4); }
+  .challenges li:nth-child(n+5):nth-child(-n+7)::before { left: -50%; }
+  .challenges li:nth-child(4n)::before { width: 42%; height: calc(100% + 4px); border: 4px dotted white; border-left: none; border-radius: 0 30px 30px 0; box-sizing: border-box; }
+  .challenges li:nth-child(8)::before { left: auto; right: 50%; transform: rotate(180deg); }
+}
 .challenges li:last-child::before { display: none; }
 .challenges li button { position: relative; z-index: 1; padding: 0; width: clamp(48px,8vh,76px); aspect-ratio: 1; box-shadow: 0 3px var(--deep); border-radius: 50%; align-content: center; }
 .challenges li .won { background: #ffe293; }
@@ -1081,6 +1091,12 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .challenges li button { width: 46px; }
   .challenges li b { font-size: 18px; }
   .challenges li { --label: 12px; --gap: 6px; }
+}
+@media (max-height: 635px) and (width < 540px) {
+  .challenges .street-nav { --top: 3px; }
+  .challenges .street-nav::before, .challenges .cable .sign::before, .challenges .perch { display: none; }
+  .challenges .street-group { grid-template-rows: minmax(55px,1fr) minmax(min-content,1.3fr); }
+  .challenges li button { width: 44px; }
 }
 @media (max-height: 530px) and (min-width: 540px) {
   .challenges .street-group { grid-template: 1fr / 40% 60%; }

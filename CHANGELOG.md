@@ -151,3 +151,11 @@ Primera versión con número y octava publicación.
 - Con el alto contraste del sistema, se distingue qué opción está elegida.
 - Cambiar de aplicación mientras el juego carga ya no causa un error, y si falla la conexión el mensaje lo dice.
 - Publicada en `l4.ld9.dev`, commit `26e4ca3`.
+
+## Sin publicar
+
+- Beto, Don Memo y Abuela Luz juegan con su propia moneda y sus propias huellas: las que ganas al vencerlos. No llevan estela.
+- Tu progreso separa las estrellas, que son solo de los retos, de los logros, que tienen su propia barra. Cada logro sigue dando 2 estrellas para gastar.
+- Con todas las estrellas ganadas, el botón principal de Inicio, el de Retos y el del resultado llevan a un duelo nuevo.
+- 18 retos más: doce por lugar, 72 en total y 216 estrellas. Lo que ya estaba abierto o ganado se conserva.
+- El reto del día sale de 60 retos propios, con nombre, que no están en el mapa. Antes se armaba solo y no pasaba por la playa ni la iglesia.

@@ -45,7 +45,7 @@ test('old and new awards pay once without changing challenge unlocks', () => {
   expect(balance({ owned, awards: ['first'] })).toBe(0);
   const full = Object.fromEntries(LEVELS.map(l => [l.id, 3]));
   const prefs = { progress: full, owned, awards: AWARDS.map(a => a.id) };
-  expect(balance(prefs)).toBe(162 + 2 * AWARDS.length - 24);
+  expect(balance(prefs)).toBe(216 + 2 * AWARDS.length - 24);
   for (const item of SHOP) if (item.price && !owned.includes(item.id)) expect(buy(prefs, item.id)).toBe(true);
   expect(prefs.owned).toEqual(expect.arrayContaining(owned));
 });

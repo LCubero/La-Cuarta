@@ -5,9 +5,9 @@ export function groupIndex(size, initial, remembered) {
   return Math.max(0, Math.min(size - 1, remembered ?? initial));
 }
 
-export function pathPoint(i) {
-  const row = Math.floor(i / 3);
-  return [row % 2 ? 3 - i % 3 : 1 + i % 3, row + 1];
+export function pathPoint(i, columns = 3) {
+  const row = Math.floor(i / columns);
+  return [row % 2 ? columns - i % columns : 1 + i % columns, row + 1];
 }
 
 function node(parent, tag, name, text = '') {

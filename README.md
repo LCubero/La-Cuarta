@@ -15,8 +15,9 @@
 ## Qué trae
 
 - **Cinco modos:** Retos, Racha, Duelo, Práctica y Reto del día.
-- **54 retos** en seis lugares, iglesia incluida, cada uno con su piso, su pared y sus obstáculos.
-- **Duelo** de dos personas en el mismo aparato, o contra Beto, Don Memo y Abuela Luz.
+- **72 retos** en seis lugares, iglesia incluida, cada uno con su piso, su pared y sus obstáculos.
+- **60 retos del día** que no salen en el mapa, uno distinto cada fecha y el mismo para todos.
+- **Duelo** de dos personas en el mismo aparato, o contra Beto, Don Memo y Abuela Luz, cada uno con su moneda y sus huellas.
 - **Ranking** semanal e histórico, solo con un apodo.
 - **El mismo usuario en varios dispositivos:** un código corto junta tu avance, sin correo ni contraseña.
 - **En español y en inglés.**

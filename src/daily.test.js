@@ -21,6 +21,27 @@ test('repeatable, different challenges on adjacent days', () => {
   expect(seen).toEqual(new Set([1, 2, 3]));
 });
 
+const dayAt = n => new Date(n * 86400000).toISOString().slice(0, 10);
+
+test('each shuffled cycle deals the same sixty names, even across the epoch', () => {
+  let last, previous;
+  for (let cycle = -3; cycle <= 3; cycle++) {
+    const names = [];
+    for (let i = 0; i < 60; i++) {
+      const level = dailyLevel(dayAt(cycle * 60 + i));
+      expect(level.yard).not.toBe(last);
+      last = level.yard;
+      names.push(level.name);
+    }
+    expect(new Set(names).size).toBe(60);
+    if (previous) {
+      expect(names).not.toEqual(previous);
+      expect(new Set(names)).toEqual(new Set(previous));
+    }
+    previous = names;
+  }
+});
+
 const d = { last: '2028-02-29', stars: 2, streak: 4, best: 4 };
 test('only best win per day', () => {
   expect(finishDaily(d, d.last, 1)).toEqual(d);

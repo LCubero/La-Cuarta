@@ -26,7 +26,7 @@ const records = [
   ['collector', t('Coleccionista'), t('Compra 10 diseños con estrellas.'), 'purchases', 10],
   ['outfit', t('De estreno'), t('Usa a la vez una moneda distinta de La Cuarta, una estela y unas huellas.'), 'worn', 3],
   ['bells', t('En voz baja'), t('Supera un reto de Iglesia.'), 'church', 1],
-  ['choir', t('Coro'), t('Supera los 9 retos de Iglesia.'), 'church', 9],
+  ['choir', t('Coro'), t('Supera 9 retos de Iglesia.'), 'church', 9],
   ['universe', t('Universo'), t('Consigue 162 estrellas en Retos.'), 'stars', 162],
 ].map(([id, name, text, key, goal]) => ({ id, name, text, key, goal }));
 

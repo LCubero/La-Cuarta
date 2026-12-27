@@ -138,7 +138,7 @@ function showBoard() {
   $('turn').classList.toggle('silver', game.turn === 2);
   $('goal').hidden = !run && !lesson;
   $('goal').textContent = run?.level.need === 'touch' ? t('Toca la moneda') : t('Toca o queda a 20 cm o menos');
-  if (run) $('turn').textContent = day ? t('Reto del día') : t`Reto ${LEVELS.indexOf(run.level) + 1} · ${run.level.name}`;
+  if (run) $('turn').textContent = day ? t`Hoy · ${run.level.name}` : t`Reto ${LEVELS.indexOf(run.level) + 1} · ${run.level.name}`;
   else if (lesson) $('turn').textContent = t('Aprende a jugar');
   else if (streak) $('turn').textContent = t`Racha · ${YARDS[options.yard].name}`;
   else if (game.solo) $('turn').textContent = t('Práctica');

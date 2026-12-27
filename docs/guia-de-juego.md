@@ -22,7 +22,7 @@ Si prefieres empujar la moneda hacia la pared, cambia **Jalar** por **Deslizar**
 | **Retos** | Avanzar y ganar estrellas | Gana las monedas con pocos tiros |
 | **Racha** | Medirte y salir en el ranking | Gana monedas seguidas; tienes tres vidas |
 | **Duelo** | Jugar con alguien | Llega primero a 5 o a 10 puntos |
-| **Reto del día** | Un rato corto | Todos juegan el mismo; cambia a medianoche |
+| **Reto del día** | Un rato corto | No está en el mapa; todos juegan el mismo y cambia a medianoche |
 | **Práctica** | Probar sin presión | No se pierde nunca |
 
 ## Puntos en Duelo y Práctica
