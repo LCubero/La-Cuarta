@@ -50,6 +50,7 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 
 <!-- doc-role:pending-work -->
 
+- RH-W-0008, sin publicar, en la rama `feat/retos-y-rivales`: rivales con su moneda y sus huellas, estrellas solo de retos en Tu progreso, duelo nuevo al completar el mapa, 72 retos y 60 retos del día propios. Pasan 338 pruebas. Falta que Luis Diego lo pruebe y diga si se publica.
 - RH-W-0004, RH-W-0006, RH-W-0007, RH-W-0008, RH-W-0009, RH-W-0011 y RH-W-0012 están activos. RH-W-0011 (reto a un amigo) está publicado y espera la prueba de Luis Diego. RH-W-0012 (ranking) está publicado y espera que Luis Diego lo pruebe. El resto está en [roadmap.md](roadmap.md).
 - El servidor guarda cuatro copias anteriores y la meta es tres: preguntar antes de borrar la más vieja. Luis Diego dejó para después la limpieza de archivos de prueba, ramas viejas y dependencias sin uso.
 - Monedas reales de Costa Rica: necesitan permiso del Banco Central. La carta está lista y la envía Luis Diego.
@@ -64,9 +65,10 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 
 Luis Diego aclaró el 24 de diciembre de 2026 que para él lo publicado es apenas una demo y pidió más contenido. La primera tanda (RH-W-0008) y la interfaz nueva (RH-W-0009) están en `main` y publicadas en <https://l4.ld9.dev/>. Al retomar:
 
-1. Que Luis Diego pruebe la 0.11.1 en su celular y su iPad: enlazar los dos dispositivos con el código (RH-W-0012) y jugar en inglés (RH-W-0013). Los números de versión están en [versiones.md](../versiones.md).
-2. Que juegue un duelo real en su celular (RH-W-0004) y pruebe el enlace a un amigo (RH-W-0011).
-3. Ver a alguien que no conoce el juego hacer el tutorial sin explicación (RH-W-0007).
-4. Saber cuál es el celular de referencia para medir 60 fps (RH-W-0006).
+1. Que Luis Diego pruebe en local los retos nuevos y los rivales, y decida si se publica (RH-W-0008).
+2. Que pruebe la 0.11.1 en su celular y su iPad: enlazar los dos dispositivos con el código (RH-W-0012) y jugar en inglés (RH-W-0013). Los números de versión están en [versiones.md](../versiones.md).
+3. Que juegue un duelo real en su celular (RH-W-0004) y pruebe el enlace a un amigo (RH-W-0011).
+4. Ver a alguien que no conoce el juego hacer el tutorial sin explicación (RH-W-0007).
+5. Saber cuál es el celular de referencia para medir 60 fps (RH-W-0006).
 
 Cada publicación nueva necesita su permiso.
