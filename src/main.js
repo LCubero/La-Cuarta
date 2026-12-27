@@ -19,7 +19,7 @@ import { renderWall, setGraffiti, setCoin, setYard, rollObstacles, showLimits, a
 import { walk, steer } from './walk.js';
 import { prepareTrails, wearFootprint, magnify, showTrail, celebrate, clash, feet, showAim, showSteps, holdCoin, measure, pointer, puff, updateEffects } from './effects.js';
 import { advice, duel, handoff, play, practice } from './match.js';
-import { load, save } from './store.js';
+import { join, load, save, winnings } from './store.js';
 import { canFill, filled, onFill, toggleFill } from './fullscreen.js';
 import { ambience, audio, jolt, sound } from './sound.js';
 
@@ -43,7 +43,7 @@ let options = { yard: 'barrio' };
 const browsing = () => !$('menu').hidden;
 const fixed = () => Boolean(run || lesson || (streak && !streak.walking));
 const name = n => n === 2 && rival ? rival.name : 'Jugador ' + n;
-const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill);
+const ui = screens(prefs, enter, home, toggleSound, leave, editMural, fill, syncProgress);
 let score = 0; // practice points of this visit; only the record is saved
 let paused = false;
 let tip = ''; // how to correct the last miss, kept in sight for the next try
@@ -273,6 +273,7 @@ function enter(choice) {
 }
 
 function home() {
+  syncProgress();
   bot?.plan.return();
   table?.free();
   table = null;
@@ -1268,7 +1269,7 @@ function help() {
 }
 $('guide').onclose = () => { if (!document.hidden && !browsing()) pause(false); };
 // What another tab wins or chooses is known here at once, so this one never saves it away.
-window.addEventListener('storage', () => {
+function refreshPrefs() {
   Object.assign(prefs, load(), { mode: prefs.mode }); // each tab keeps the game it is playing
   showSound();
   audio(prefs.sound && !paused && !document.hidden);
@@ -1284,7 +1285,21 @@ window.addEventListener('storage', () => {
   }
   if (browsing() && $('challenges')) ui.index();
   else ui.syncCollection();
-});
+}
+function syncProgress() {
+  ranking.sync(() => winnings(prefs), remote => {
+    // A full store must not replace an in-memory record with an older save.
+    if (!save(prefs)) return false;
+    const before = JSON.stringify(load());
+    if (!join(remote)) return false;
+    if (JSON.stringify(load()) !== before) refreshPrefs();
+  });
+}
+window.addEventListener('storage', refreshPrefs);
+document.addEventListener('visibilitychange', syncProgress);
+ranking.retry();
+syncProgress();
+
 function showSound() {
   soundFace($('sound'), prefs.sound);
   $('vibration').textContent = prefs.vibrate ? 'Vibración activada' : 'Activar vibración';

@@ -60,3 +60,79 @@ test('failed start, malformed response, rate limit and blocked storage are ordin
   expect(await client.list('week')).toEqual({ error: 429 });
   expect(createRanking(request, {}).start()).toBeNull();
 });
+
+test('sync is opt-in, serialized, takes before sending and survives rename', async () => {
+  const { client, request } = setup(player, { code: 'ABC' }, { ok: true }, { save: { best: 4 } }, { ok: true }, { save: { best: 5 } });
+  await client.save('Sol');
+  let best = 0;
+  const sync = () => client.sync(() => ({ best }), remote => { best = remote.best + 1; });
+  await sync();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(await client.link()).toEqual({ code: 'ABC' });
+  await client.save('Luna');
+  expect(client.synced()).toBe(true);
+  await Promise.all([sync(), sync()]);
+  expect(request.mock.lastCall).toMatchObject(['/api/save', { method: 'PUT', body: '{"save":{"best":5}}' }]);
+  await client.sync(() => ({ best }), () => {});
+  expect(request).toHaveBeenCalledTimes(6);
+});
+
+test('join sends the old identity and stale saves cannot cross identities', async () => {
+  const { client, request } = setup(player, { code: 'ABC' }, { id: 'new', key: 'other', name: 'Mar' }, { ok: true });
+  await client.save('Sol');
+  await client.link();
+  let respond;
+  request.mockImplementationOnce(() => new Promise(resolve => { respond = resolve; }));
+  const take = vi.fn();
+  const syncing = client.sync(() => ({}), take);
+  await client.join('XYZ');
+  respond(Response.json({ save: { best: 2 } }));
+  await syncing;
+  expect(take).not.toHaveBeenCalled();
+  expect(request.mock.calls[3]).toMatchObject(['/api/join', { headers: { Authorization: 'Bearer abc:xyz' } }]);
+  expect(client.name()).toBe('Mar');
+  expect(client.synced()).toBe(true);
+  await client.alone();
+  expect(request.mock.lastCall).toMatchObject(['/api/devices', { method: 'DELETE' }]);
+});
+
+test.each([429, 503, 'offline'])('retry a pending score after %s until definitive rejection', async status => {
+  const { client, request, storage } = setup(player, { run: 'one' }, { top: [], me: null });
+  await client.save('Sol');
+  const finish = client.start();
+  if (status === 'offline') request.mockRejectedValueOnce(new Error());
+  else request.mockResolvedValueOnce(new Response(null, { status }));
+  expect(await finish(4)).toEqual({ pending: true });
+  request.mockResolvedValueOnce(new Response(null, { status: 400 }));
+  await client.list('week');
+  expect(request.mock.calls[3]).toMatchObject(['/api/score', { body: '{"run":"one","wins":4}' }]);
+  expect(storage.size).toBe(2);
+});
+
+test('only the strongest pending run survives retries and deleting the profile clears it', async () => {
+  const { client, request, storage } = setup(player, { run: 'first' }, { run: 'second' }, { ok: true });
+  await client.save('Sol');
+  const first = client.start();
+  const second = client.start();
+  request.mockRejectedValueOnce(new Error()).mockRejectedValueOnce(new Error());
+  await first(8);
+  await second(3);
+  request.mockRejectedValueOnce(new Error());
+  await client.retry();
+  expect(request.mock.lastCall[1].body).toBe('{"run":"first","wins":8}');
+  await client.remove();
+  expect(storage).toEqual(new Map([['la-cuarta', 'game']]));
+});
+
+test('a new device joins anonymously and uploads its first save only after success', async () => {
+  const { client, request } = setup({ ...player, name: 'Sol' }, { save: null }, { ok: true });
+  request.mockResolvedValueOnce(new Response(null, { status: 400 }));
+  expect(await client.join('wrong')).toEqual({ error: 400 });
+  expect(client.synced()).toBe(false);
+  expect(await client.join('ABC')).toEqual({ ok: true });
+  expect(request.mock.lastCall[1].headers.Authorization).toBeUndefined();
+  const take = vi.fn();
+  await client.sync(() => ({ best: 3 }), take);
+  expect(take).not.toHaveBeenCalled();
+  expect(request.mock.lastCall[1].body).toBe('{"save":{"best":3}}');
+});

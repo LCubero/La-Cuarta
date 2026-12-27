@@ -1,5 +1,8 @@
 import { test, expect } from 'vitest';
-import { load, save } from './store.js';
+import { load, save, winnings, join } from './store.js';
+import { LEVELS } from './levels.js';
+import { AWARDS } from './awards.js';
+import { saveOrder } from './shop.js';
 
 const defaults = {
   owned: [], trail: null, footprint: null, murals: {},
@@ -168,4 +171,26 @@ test('legacy chalk feet, only bought footprints override them', () => {
   expect(read({ owned: ['olas'] }).footprint).toBeNull();
   expect(read({ footprint: 'arena' }).footprint).toBeNull();
   expect(read({ owned: ['arena'], footprint: 'arena' }).footprint).toBe('arena');
+});
+
+test('both directions combine winnings without changing local choices', () => {
+  const id = LEVELS[0].id;
+  const a = { sound: true, control: 'flick', best: 7, progress: { [id]: 1 }, awards: ['beto'] };
+  const b = { streak: 5, progress: { [id]: 3 }, owned: [saveOrder[0].id], tutorial: true };
+  for (const [local, remote] of [[a,b], [b,a]]) {
+    let raw = JSON.stringify(local);
+    const storage = { getItem: () => raw, setItem: (_, v) => { raw = v; } };
+    join(remote, storage);
+    join({ owned: {}, awards: [null], best: -2, daily: {}, progress: { [id]: 99 } }, storage);
+    expect(load(storage)).toEqual({ ...defaults, ...local, ...b, best: 7, awards: ['beto'] });
+  }
+});
+
+test('all winnings fit in the save request without device preferences', () => {
+  const save = winnings({ ...defaults, progress: Object.fromEntries(LEVELS.map(l => [l.id, 3])),
+    awards: AWARDS.map(a => a.id), owned: saveOrder.map(i => i.id), tutorial: true,
+    counts: { throws: 999999, wins: 999999, touches: 999999, duels: 999999 },
+    daily: { last: '2028-02-29', stars: 3, streak: 999, best: 999 }, best: 999999, streak: 999999 });
+  expect(Object.keys(save).sort()).toEqual(['awards','best','counts','daily','owned','progress','streak','tutorial']);
+  expect(new TextEncoder().encode(JSON.stringify({ save })).length).toBeLessThanOrEqual(8192);
 });

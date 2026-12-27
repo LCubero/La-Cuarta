@@ -362,7 +362,17 @@ footer { grid-template-columns: minmax(0, 1fr); justify-items: center; max-width
 .podium li:first-child i { height: 96px; background: var(--yellow); font-size: 2.8rem; }
 .podium li:nth-child(2) i { height: 72px; background: #cfe3ee; }
 .podium .mine b { padding: 1px 8px; border-radius: 9px; background: var(--ink); color: var(--paper); }
-#nickname { display: block; margin-top: 4px; width: 100%; min-height: 44px; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 2px solid; border-radius: 12px; padding: 6px 10px; }
+#choices.ranking .devices :is(label, .categories) { order: 0; }
+.devices strong { display: block; text-align: center; font: bold clamp(24px, 7vw, 36px) monospace; color: var(--deep); }
+.devices [role=status]:empty, .rank-profile [role=status]:empty { display: none; }
+.rank-profile [role=status] { overflow-wrap: anywhere; }
+#choices.ranking .rank-profile button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+#choices.ranking .devices .categories:not(:has(button + button:not([hidden]))) { grid-template-columns: 1fr; }
+.devices > div:not(.categories) { padding: 8px; border-radius: 14px; background: var(--paper); text-align: center; }
+#choices.ranking .devices { grid-auto-rows: max-content; }
+#choices.ranking .sheet { overflow-y: auto; }
+#choices.ranking .standings { min-height: 120px; }
+#nickname, #device-code { display: block; margin-top: 4px; width: 100%; min-height: 44px; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 2px solid; border-radius: 12px; padding: 6px 10px; }
 .standings { text-align: center; min-height: 90px; }
 .standings > button { margin: 10px auto; }
 .standings table { width: 100%; border-collapse: collapse; table-layout: fixed; }

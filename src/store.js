@@ -88,7 +88,20 @@ export function save(value, storage) {
   try {
     if ((storage ?? localStorage).getItem) gather(value, load(storage));
     (storage ?? localStorage).setItem(key, JSON.stringify(settings(value)));
+    return true;
   } catch {
-    // Storage may be disabled or full. Keep playing in memory.
+    return false; // Storage may be disabled or full. Keep playing in memory.
   }
+}
+
+export function winnings({ progress, owned, awards, counts, best, streak, daily, tutorial }) {
+  return { progress, owned, awards, counts, best, streak, daily, tutorial };
+}
+
+export function join(remote, storage) {
+  const local = load(storage);
+  try {
+    gather(local, settings(winnings(remote)));
+    return save(local, storage);
+  } catch { return false; }
 }

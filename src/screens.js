@@ -142,7 +142,7 @@ function button(parent, text, action, id) {
   return el;
 }
 
-export function screens(prefs, start, home, toggleSound, leave, editMural, fill) {
+export function screens(prefs, start, home, toggleSound, leave, editMural, fill, syncProgress) {
   const menu = $('menu');
   const choices = $('choices');
   const yards = Object.entries(YARDS);
@@ -610,7 +610,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
   });
 
   const rankIndex = {};
-  function leaderboard(edit = false, period = 'week') {
+  function leaderboard(edit = false, period = 'week', message = '') {
     page('Ranking', true);
     const corner = titleCorner();
     choices.className = 'ranking';
@@ -626,11 +626,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       mine = add(who, 'span', 'Buscando tu puesto…');
     } else add(profile, 'p', 'Ponte un apodo y compite con tus rachas.');
     const change = button(profile, name ? 'Cambiar apodo' : 'Unirme al ranking', () => {
-      corner.hidden = true;
-      form.hidden = false;
-      tabs.hidden = results.hidden = true;
-      profile.hidden = true;
-      input.focus();
+      panel(form, input);
     }, 'rank-edit');
     if (!name) change.className = 'primary';
     const form = add(box, 'form');
@@ -645,16 +641,12 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const accept = add(actions, 'button', 'Guardar');
     accept.className = 'primary';
     button(actions, 'Cancelar', () => {
-      form.hidden = true;
-      corner.hidden = false;
-      profile.hidden = false;
-      tabs.hidden = results.hidden = false;
+      panel(form, change, false);
       input.value = name ?? '';
       feedback.textContent = '';
-      change.focus();
     }).type = 'button';
     if (name) button(form, 'Borrar mis datos del ranking', () => {
-      if (confirm('¿Borrar tu apodo y todas tus rachas del ranking? No podrás recuperarlos.')) submit(true);
+      if (confirm('¿Borrar tu apodo, tus rachas y tu avance del servidor? Conservas el avance de este dispositivo. No se puede deshacer.')) submit(true);
     }, 'rank-delete').type = 'button';
     const feedback = add(form, 'p');
     feedback.setAttribute('role', 'alert');
@@ -681,6 +673,79 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       input.focus();
     }
     form.onsubmit = e => { e.preventDefault(); submit(false); };
+    function panel(view, focus, open = true) {
+      corner.hidden = profile.hidden = tabs.hidden = results.hidden = open;
+      view.hidden = !open;
+      focus.focus();
+    }
+    const connect = button(profile, 'Conectar otro dispositivo', () => panel(devices, name ? devices.querySelector('button') : code), 'rank-connect');
+    const notice = add(profile, 'p');
+    notice.setAttribute('role', 'status');
+    if (message) {
+      connect.focus();
+      requestAnimationFrame(() => { notice.textContent = message; });
+    }
+    const devices = add(box, 'form');
+    devices.hidden = true;
+    devices.className = 'devices';
+    const issued = add(devices, 'div');
+    issued.setAttribute('role', 'status');
+    if (name) {
+      const give = button(devices, 'Dame un código', () => perform('link'));
+      give.type = 'button';
+      give.className = 'primary';
+      devices.prepend(give);
+    }
+    const code = add(add(devices, 'label', 'Código del otro dispositivo'), 'input');
+    Object.assign(code, { id: 'device-code', autocapitalize: 'characters', autocomplete: 'off', spellcheck: false, maxLength: 12, required: true });
+    const enter = add(devices, 'button', 'Conectar');
+    if (!name) enter.className = 'primary';
+    const problem = add(devices, 'p');
+    problem.setAttribute('role', 'alert');
+    add(devices, 'p', (name ? '' : 'Para dar un código, primero ponte un apodo en este dispositivo. ') + 'Al conectar, guardamos también tu avance en el servidor. Sin correo.');
+    const controls = add(devices, 'div');
+    controls.className = 'categories';
+    const done = button(controls, 'Cancelar', () => {
+      code.value = problem.textContent = issued.textContent = '';
+      done.textContent = 'Cancelar';
+      panel(devices, connect, false);
+    });
+    done.type = 'button';
+    const disconnect = button(controls, 'Desconectar los demás', () => {
+      if (confirm('Los demás dispositivos dejarán de usar tu apodo. Conservan su avance.')) perform('alone');
+    });
+    disconnect.hidden = !ranking.synced();
+    disconnect.type = 'button';
+    devices.onsubmit = e => {
+      e.preventDefault();
+      if (!name || confirm('Este dispositivo pasará a usar el apodo del otro. Tus rachas y tu avance se juntan. No se puede deshacer.')) perform('join');
+    };
+    async function perform(action) {
+      if (code.readOnly) return;
+      problem.textContent = '';
+      code.readOnly = true;
+      for (const el of devices.querySelectorAll('button')) el.disabled = true;
+      const result = await (action === 'join' ? ranking.join(code.value) : ranking[action]());
+      if (!result.error && action !== 'alone') syncProgress();
+      if (!box.isConnected) return;
+      if (result.error === 401) return leaderboard(false, period);
+      code.readOnly = false;
+      for (const el of devices.querySelectorAll('button')) el.disabled = false;
+      if (result.error) {
+        problem.textContent = result.error === 400 ? 'Ese código no sirve. Pide uno nuevo en el otro dispositivo.' : failure(result.error);
+        code.focus();
+      } else if (result.code) {
+        issued.replaceChildren();
+        add(issued, 'strong', result.code);
+        add(issued, 'p', 'Escríbelo en el otro dispositivo, en Ranking. Sirve una vez y vence en 10 minutos.');
+        disconnect.hidden = false;
+        done.textContent = 'Listo';
+        issued.scrollIntoView({ block: 'nearest' });
+        devices.querySelector('button').focus();
+      } else {
+        leaderboard(false, period, action === 'join' ? `Listo: ahora eres ${ranking.name()} aquí también.` : 'Los demás dispositivos se desconectaron.');
+      }
+    }
     const tabs = add(box, 'div');
     tabs.className = 'categories';
     const week = button(tabs, 'Esta semana', () => load('week'), 'rank-week');
@@ -814,7 +879,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
     const join = !standing && !ranking.name();
     status.textContent = join ? 'Si te unes, contará tu próxima racha, no esta.' : 'Consultando tu puesto…';
     if (!join) Promise.resolve(standing).then(row => {
-      status.textContent = row ? `Esta semana: puesto ${row.place} · Mejor racha: ${row.wins}` : 'Esta racha no contó para el ranking.';
+      status.textContent = row?.pending ? 'Sin conexión. Tu racha se enviará sola cuando vuelvas.'
+        : row ? `Esta semana: puesto ${row.place} · Mejor racha: ${row.wins}` : 'Esta racha no contó para el ranking.';
     });
     button(choices, 'Otra racha', streak).className = 'primary';
     button(choices, join ? 'Unirme al ranking' : 'Ver ranking', () => leaderboard(join), 'rank-end');
@@ -923,7 +989,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill)
       add(box, 'dt', label);
       add(box, 'dd', String(value));
     }
-    add(box, 'small', 'Se guardan solo en este dispositivo. Los toques y los duelos se cuentan desde diciembre de 2026.');
+    add(box, 'small', (ranking.synced() ? 'Se juntan entre tus dispositivos.' : 'Se guardan solo en este dispositivo.') + ' Los toques y los duelos se cuentan desde diciembre de 2026.');
     const records = add(frame, 'div');
     box.tabIndex = records.tabIndex = 0;
     const totals = { ...prefs.counts, ...wardrobe(prefs), streak: prefs.streak, days: prefs.daily.best, stars,
