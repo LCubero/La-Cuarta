@@ -9,7 +9,7 @@ import { RIVALS } from './rival.js';
 import { AWARDS, earned } from './awards.js';
 
 import { logo, ICONS, PORTRAITS, HAPPY_PORTRAITS, YARD_IMAGES, PAGE_ICON } from './art.js';
-import { balance, buy } from './shop.js';
+import { balance, buy, isNew } from './shop.js';
 import { coinImage, decorate, mint } from './textures.js';
 import { playTrail } from './preview.js';
 import { ALL_COINS as COINS, available as canUse, catalogue, progressOf, unlocked, wardrobe } from './collection.js';
@@ -334,7 +334,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     const hint = add(bar, 'small');
     const status = add(bar, 'div');
     status.setAttribute('role', 'status');
-    let type, selected, pending, cards, headers;
+    let type, selected, arrived, pending, cards, headers;
+    const news = new Map(); // each tab with its mark
     const active = item => type === 'graffiti' ? copies(prefs.murals, item.id).length > 0 : prefs[type] === item.id;
     const has = item => canUse(item, prefs, item.id === 'apodo' && ranking.name());
 
@@ -360,23 +361,37 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       }
       thumbnails.observe(drawing);
     }
+    function novelty(parent) {
+      const mark = add(parent, 'em', t('Nuevo'));
+      mark.className = 'novelty';
+      return mark;
+    }
     function choose(item) {
       pending = false;
       selected = item;
+      // Its preview is on screen: that is having seen it. The preview itself still says so this time.
+      arrived = isNew(item, prefs) ? item : null;
+      if (arrived) {
+        prefs.seen.push(item.id);
+        save(prefs);
+      }
       refresh();
       status.textContent = name.textContent + '. ' + detail.textContent;
     }
     function refresh() {
       const available = balance(prefs);
       wallet.textContent = t`Estrellas para gastar: ${available}`;
+      const anyNew = items => items.some(item => isNew(item, prefs));
+      for (const [mark, items] of news) mark.hidden = !anyNew(items);
       for (const { group, badge } of headers) {
-        badge.hidden = !group.items.some(item => item.fresh && !has(item));
+        badge.hidden = group.mark.hidden = !anyNew(group.items);
         if (group.summary) {
-          const state = group.items.some(active) ? t(' · En uso') : badge.hidden ? '' : t(' · Nuevo');
+          const state = !badge.hidden ? t(' · Nuevo') : group.items.some(active) ? t(' · En uso') : '';
           group.summary.textContent = t`${group.items.length} diseños${state}`;
         }
       }
-      for (const { card, item, label } of cards) {
+      for (const { card, item, label, mark } of cards) {
+        mark.hidden = !isNew(item, prefs);
         const progress = item.need && progressOf(item, prefs);
         const locked = item.need && !has(item);
         const state = designState(item, {
@@ -396,7 +411,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
           film.className = 'plaster';
           playTrail(film, item.id, prefs.coin, matchMedia('(prefers-reduced-motion: reduce)').matches);
         } else picture(art, item);
-        name.textContent = item.name + ' · ' + state.badge;
+        name.textContent = item.name + ' · ' + state.badge + (item === arrived ? t(' · Nuevo') : '');
         bar.classList.toggle('historical', type === 'coin' && item.groupId === 'palmera');
         detail.textContent = state.detail;
         use.textContent = state.action;
@@ -454,7 +469,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
           const card = button(group.grid, '', () => choose(item), item.id);
           picture(card, item);
           add(card, 'b', item.name);
-          return { card, item, label: add(card, 'strong') };
+          return { card, item, label: add(card, 'strong'), mark: novelty(card) };
         });
         choose(group.items.find(active) ?? group.items[0]);
       }
@@ -485,6 +500,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
           if (full) group.summary = add(sign, 'small');
           const short = { play: t('Jugando'), feats: t('Hazañas'), aura: t('Anime'), energia: t('Anime'), llama: t('Anime') };
           add(sign, 'span', full ? group.name : short[group.id] ?? group.name);
+          if (!full) group.mark = novelty(sign);
         },
       });
     }
@@ -493,6 +509,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       const tab = button(tabs, '', () => openCategory(category, items, tab), 'show-' + category);
       picture(tab, items[0]);
       add(tab, 'span', title);
+      news.set(novelty(tab), items);
     }
     refreshCollection = refresh;
     tabs.firstChild.click();

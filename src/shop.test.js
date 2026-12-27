@@ -1,8 +1,8 @@
 import { AWARDS } from './awards.js';
 import { test, expect } from 'vitest';
-import { balance, buy, SHOP } from './shop.js';
+import { balance, buy, FRESH, isNew, SHOP } from './shop.js';
 import { LEVELS } from './levels.js';
-import { unlocked } from './collection.js';
+import { catalogue, unlocked } from './collection.js';
 
 const progress = Object.fromEntries(LEVELS.slice(0, 15).map(l => [l.id, 3]));
 
@@ -48,4 +48,13 @@ test('old and new awards pay once without changing challenge unlocks', () => {
   expect(balance(prefs)).toBe(162 + 2 * AWARDS.length - 24);
   for (const item of SHOP) if (item.price && !owned.includes(item.id)) expect(buy(prefs, item.id)).toBe(true);
   expect(prefs.owned).toEqual(expect.arrayContaining(owned));
+});
+
+test('only what was never looked at is new, and every new id exists', () => {
+  const items = ['coin', 'trail', 'graffiti', 'footprint'].flatMap(catalogue);
+  for (const id of FRESH) expect(items.filter(i => i.id === id), id).toHaveLength(1);
+  expect(items.filter(i => isNew(i, { seen: [] })).map(i => i.id)).toEqual(FRESH);
+  expect(items.filter(i => isNew(i, { seen: FRESH }))).toEqual([]);
+  // Owning it changes nothing: it stops being new when it is seen.
+  expect(isNew({ id: FRESH[0] }, { seen: [], owned: FRESH })).toBe(true);
 });

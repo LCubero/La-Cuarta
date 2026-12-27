@@ -139,3 +139,7 @@ Primera versión con número y octava publicación.
 - El ranking sigue rápido con miles de jugadores y se respalda solo cada día.
 - El juego también está en inglés: el botón «EN» está en Inicio, a la izquierda del de sonido. El español sigue siendo el idioma por defecto.
 - Publicada en `l4.ld9.dev`, commit `9c431e8`.
+
+## Sin publicar
+
+- Personalizar: «Nuevo» se quita al ver el diseño, y de su grupo y su pestaña cuando ya no queda nada nuevo. Se recuerda entre tus dispositivos.

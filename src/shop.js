@@ -3,11 +3,15 @@ import { AWARDS } from './awards.js';
 import { totalStars } from './levels.js';
 
 function series(type, group, items) {
-  return items.map(([id, name, price, text]) => ({ id, name, price, text, type, group, groupId: items[0][0], fresh: !classic.includes(id) }));
+  return items.map(([id, name, price, text]) => ({ id, name, price, text, type, group, groupId: items[0][0] }));
 }
 
 // Stable order for the original wardrobe in saved games.
 const classic = 'luna pez rayo gato estrella ancla violeta rosa arena sandalias hielo brasa menta apodo olas sierra brote alas sandia corazon chispa balon minino guitarra taza pico helado hongo puravida tuanis'.split(' ');
+
+/** The designs that say «Nuevo» until the player looks at them. With the next batch, put its ids here instead. */
+export const FRESH = ['pixeles'];
+export const isNew = (item, prefs) => FRESH.includes(item.id) && !prefs.seen.includes(item.id);
 
 export const SHOP = [
   { id: 'apodo', type: 'graffiti', groupId: 'play', group: t('Se ganan jugando'), name: t('Tu apodo'), price: 0,
@@ -56,7 +60,7 @@ export const SHOP = [
   ...series('footprint', t('Aventura'), [['astronauta',t('Astronauta'),1], ['patines',t('Patines'),1], ['raquetas',t('Raquetas de nieve'),1], ['vaqueras',t('Vaqueras'),1], ['payaso',t('Payaso'),1]]),
 ];
 
-export const saveOrder = [...classic.map(id => SHOP.find(i => i.id === id)), ...SHOP.filter(i => i.fresh)];
+export const saveOrder = [...classic.map(id => SHOP.find(i => i.id === id)), ...SHOP.filter(i => !classic.includes(i.id))];
 
 export function balance(prefs) {
   const spent = SHOP.reduce((sum, item) => sum + (prefs.owned?.includes(item.id) ? item.price : 0), 0);

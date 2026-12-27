@@ -2,10 +2,10 @@ import { test, expect } from 'vitest';
 import { load, save, winnings, join } from './store.js';
 import { LEVELS } from './levels.js';
 import { AWARDS } from './awards.js';
-import { saveOrder } from './shop.js';
+import { FRESH, saveOrder } from './shop.js';
 
 const defaults = {
-  owned: [], trail: null, footprint: null, murals: {},
+  owned: [], seen: [], trail: null, footprint: null, murals: {},
   coin: 'cuarta', tutorial: false, streak: 0, daily: { last: null, stars: 0, streak: 0, best: 0 },
   mode: 'practice', control: 'aim', sound: false, vibrate: true, best: 0, progress: {}, awards: [], counts: { throws: 0, wins: 0, touches: 0, duels: 0 }, rival: null };
 test.each([null, '{', 'null', '[]', '{"mode":2,"sound":"true","control":0,"best":3.5}'])('safe defaults for %s', raw => {
@@ -191,6 +191,20 @@ test('all winnings fit in the save request without device preferences', () => {
     awards: AWARDS.map(a => a.id), owned: saveOrder.map(i => i.id), tutorial: true,
     counts: { throws: 999999, wins: 999999, touches: 999999, duels: 999999 },
     daily: { last: '2028-02-29', stars: 3, streak: 999, best: 999 }, best: 999999, streak: 999999 });
-  expect(Object.keys(save).sort()).toEqual(['awards','best','counts','daily','owned','progress','streak','tutorial']);
+  expect(Object.keys(save).sort()).toEqual(['awards','best','counts','daily','owned','progress','seen','streak','tutorial']);
   expect(new TextEncoder().encode(JSON.stringify({ save })).length).toBeLessThanOrEqual(8192);
+});
+
+test('what was seen is remembered, joins between devices and forgets what is no longer new', () => {
+  const box = new Map();
+  const storage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) };
+  expect(load(storage).seen).toEqual([]);
+  save({ ...load(storage), seen: ['old', FRESH[0]] }, storage);
+  expect(load(storage).seen).toEqual([FRESH[0]]);
+  save({ ...load(storage), seen: [] }, storage); // another tab that had not seen it
+  expect(load(storage).seen).toEqual([FRESH[0]]);
+  const other = new Map();
+  const phone = { getItem: k => other.get(k) ?? null, setItem: (k, v) => other.set(k, v) };
+  join(JSON.parse(JSON.stringify(winnings(load(storage)))), phone);
+  expect(load(phone).seen).toEqual([FRESH[0]]);
 });

@@ -3,7 +3,7 @@ import { LEVELS } from './levels.js';
 import { AWARDS } from './awards.js';
 import { RIVALS } from './rival.js';
 import { available, catalogue, unlocked } from './collection.js';
-import { saveOrder } from './shop.js';
+import { FRESH, saveOrder } from './shop.js';
 
 const count = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
 const key = 'la-cuarta';
@@ -30,6 +30,7 @@ function settings(value) {
   const owned = saveOrder.filter(i => Array.isArray(value?.owned) && value.owned.includes(i.id));
   const records = {
     owned: owned.map(i => i.id),
+    seen: FRESH.filter(id => Array.isArray(value?.seen) && value.seen.includes(id)),
     progress,
     awards: AWARDS.map(a => a.id).filter(id => awards.includes(id)),
     streak: count(value?.streak),
@@ -76,6 +77,7 @@ function gather(value, saved) {
     progress,
     owned: [...new Set([...(value.owned ?? []), ...saved.owned])],
     awards: [...new Set([...(value.awards ?? []), ...saved.awards])],
+    seen: [...new Set([...(value.seen ?? []), ...saved.seen])],
     counts: Object.fromEntries(Object.entries(saved.counts).map(([id, n]) => [id, Math.max(value.counts?.[id] ?? 0, n)])),
     best: Math.max(value.best ?? 0, saved.best),
     streak: Math.max(value.streak ?? 0, saved.streak),
@@ -94,8 +96,8 @@ export function save(value, storage) {
   }
 }
 
-export function winnings({ progress, owned, awards, counts, best, streak, daily, tutorial }) {
-  return { progress, owned, awards, counts, best, streak, daily, tutorial };
+export function winnings({ progress, owned, seen, awards, counts, best, streak, daily, tutorial }) {
+  return { progress, owned, seen, awards, counts, best, streak, daily, tutorial };
 }
 
 export function join(remote, storage) {
