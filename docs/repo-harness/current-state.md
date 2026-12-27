@@ -50,7 +50,7 @@ El repositorio, público desde el 26 de diciembre de 2026, las skills, los perfi
 <!-- doc-role:pending-work -->
 
 - RH-W-0004, RH-W-0006, RH-W-0007, RH-W-0008, RH-W-0009, RH-W-0011 y RH-W-0012 están activos. RH-W-0011 (reto a un amigo) está publicado y espera la prueba de Luis Diego. RH-W-0012 (ranking) está publicado y espera que Luis Diego lo pruebe. El resto está en [roadmap.md](roadmap.md).
-- El servidor guarda cinco copias anteriores y la meta es tres: preguntar antes de borrar las dos más viejas.
+- El servidor guarda tres copias anteriores, que es la meta: preguntar antes de borrar la más vieja tras cada publicación.
 - Monedas reales de Costa Rica: necesitan permiso del Banco Central. La carta está lista y la envía Luis Diego.
 - Faltan de Luis Diego: años en que jugaba y celular de referencia. Ya lo jugó en su celular el 23 de diciembre de 2026 y sus observaciones están aplicadas.
 - Nadie ha oído todavía los sonidos de ambiente. Tampoco se ha medido la fluidez en un celular.
