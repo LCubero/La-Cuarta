@@ -1053,7 +1053,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
 .challenges ol { background: var(--place); border-radius: 0 0 18px 18px; display: grid; list-style: none; padding: 3px; grid-template: repeat(4,1fr)/repeat(3,minmax(0,1fr)); }
 .challenges li { --gap: 7px; --label: clamp(12px,1.7vh,16px); display: grid; justify-items: center; align-content: center; position: relative; padding-block: 2px; gap: var(--gap); scroll-snap-align: end; }
 .challenges li::before { content: ''; position: absolute; top: calc(50% - (var(--gap) + 1.15 * var(--label)) / 2 - 2px); width: 100%; left: 50%; border-top: 4px dotted white; }
-@media (width < 540px) {
+@media (max-width: 539.98px) {
   .challenges li { grid-area: var(--path-3); }
   .challenges li:is(:nth-child(4), :nth-child(5), :nth-child(10), :nth-child(11))::before { left: -50%; }
   .challenges li:nth-child(3n)::before { width: 42%; height: calc(100% + 4px); border: 4px dotted white; border-left: none; border-radius: 0 30px 30px 0; box-sizing: border-box; }
@@ -1092,7 +1092,7 @@ header, footer, .panel, dialog, #tools, #toast { zoom: var(--zoom); }
   .challenges li b { font-size: 18px; }
   .challenges li { --label: 12px; --gap: 6px; }
 }
-@media (max-height: 635px) and (width < 540px) {
+@media (max-height: 635px) and (max-width: 539.98px) {
   .challenges .street-nav { --top: 3px; }
   .challenges .street-nav::before, .challenges .cable .sign::before, .challenges .perch { display: none; }
   .challenges .street-group { grid-template-rows: minmax(55px,1fr) minmax(min-content,1.3fr); }
