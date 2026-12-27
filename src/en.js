@@ -920,7 +920,6 @@ export default {
   "Metas": "Goals",
   "Logros · {0} de {1}": "Awards · {0} of {1}",
   "Cada logro te da 2 estrellas para gastar en Personalizar.": "Each award gives you 2 stars to spend in Customize.",
-  "Logro: {0}": "Award: {0}",
   "Conseguido · {0} de {1}": "Earned · {0} of {1}",
   "Conseguido": "Earned",
   "Tu apodo no puede llevar «{0}».": "You can’t use “{0}” in your nickname.",

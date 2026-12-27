@@ -76,7 +76,7 @@ export function greet(rival, moment) {
 }
 
 export function announce(fresh, owned, prefs) {
-  const notices = fresh.map(id => t`Logro: ${AWARDS.find(a => a.id === id).name}`);
+  const notices = fresh.map(id => '★ ' + AWARDS.find(a => a.id === id).name);
   for (const id of unlocked(prefs)) {
     if (!owned.includes(id)) notices.push(t`¡Nueva moneda: ${COINS.find(c => c.id === id).name}!`);
   }
