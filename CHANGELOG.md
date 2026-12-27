@@ -159,3 +159,4 @@ Primera versión con número y octava publicación.
 - Con todas las estrellas ganadas, el botón principal de Inicio, el de Retos y el del resultado llevan a un duelo nuevo.
 - 18 retos más: doce por lugar, 72 en total y 216 estrellas. Lo que ya estaba abierto o ganado se conserva.
 - El reto del día sale de 60 retos propios, con nombre, que no están en el mapa. Antes se armaba solo y no pasaba por la playa ni la iglesia.
+- Publicada en `l4.ld9.dev`, commit `05de70a`.
