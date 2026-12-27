@@ -57,6 +57,8 @@ test('continue at the first playable unfinished challenge, then improve stars', 
   expect(continuation(progress)).toBe(LEVELS[1]);
   delete progress[LEVELS[9].id];
   expect(continuation(progress)).toBe(LEVELS[9]);
+  progress[LEVELS[9].id] = progress[LEVELS[1].id] = 3;
+  expect(continuation(progress)).toBeUndefined();
 });
 test('won first, then nearest by fraction, then unmeasured', () => {
   const list = nearest([{ id: 'a' }, { id: 'b', key: 'wins', goal: 100 }, { id: 'c', key: 'wins', goal: 25 }, { id: 'd' }], ['d'], { wins: 7 });

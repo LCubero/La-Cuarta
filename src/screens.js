@@ -76,7 +76,7 @@ export function greet(rival, moment) {
 }
 
 export function announce(fresh, owned, prefs) {
-  const notices = fresh.map(id => '★ ' + AWARDS.find(a => a.id === id).name);
+  const notices = fresh.map(id => t`Logro: ${AWARDS.find(a => a.id === id).name}`);
   for (const id of unlocked(prefs)) {
     if (!owned.includes(id)) notices.push(t`¡Nueva moneda: ${COINS.find(c => c.id === id).name}!`);
   }
@@ -231,11 +231,11 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     page(t('La Cuarta'), false, 'home');
     choices.className = 'home';
     const next = upcoming();
-    const resume = next ? () => level(next) : () => levels();
-    const main = button(choices, prefs.tutorial ? t('Seguir los retos') : t('Aprende a jugar'),
+    const resume = next ? () => level(next) : () => setup(true);
+    const main = button(choices, !prefs.tutorial ? t('Aprende a jugar') : next ? t('Seguir los retos') : t('Nuevo duelo'),
       prefs.tutorial ? resume : tutorial, 'launch');
     main.className = 'primary';
-    add(main, 'span', prefs.tutorial ? next ? t`Reto ${LEVELS.indexOf(next) + 1} de ${LEVELS.length} · ${next.name}` : t('Todos superados') : t('Un tiro y listo'));
+    add(main, 'span', prefs.tutorial ? next ? t`Reto ${LEVELS.indexOf(next) + 1} de ${LEVELS.length} · ${next.name}` : t('Ya tienes todas las estrellas') : t('Un tiro y listo'));
     main.insertAdjacentHTML('afterbegin', ICONS.seguir);
     const brand = add(choices, 'div');
     brand.className = 'brand';
@@ -606,7 +606,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       },
     });
     if (next) button(choices, t`Seguir: reto ${LEVELS.indexOf(next) + 1} · ${next.name}`, () => level(next), 'continue').focus();
-    else track.focus();
+    else button(choices, t('Nuevo duelo'), () => setup(true, back), 'continue').focus();
   }
   /** Only a text and the address of the game: nothing about the player leaves the device by itself. */
   const address = location.origin + location.pathname;
@@ -977,7 +977,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         else point.insertAdjacentHTML('beforeend', LOCK);
       }
     }
-    if (run.won && next) add(button(choices, t('Siguiente'), () => level(next)), 'small', retoLabel(next));
+    if (run.won && saves && !date && !upcoming()) button(choices, t('Nuevo duelo'), () => setup(true));
+    else if (run.won && next) add(button(choices, t('Siguiente'), () => level(next)), 'small', retoLabel(next));
     button(choices, date && date !== today() ? t('Reto de hoy') : t('Repetir'), date ? daily : () => level(run.level, friend));
     if (!date && run.won) share(t`Superé «${run.level.name}» en ${shots(run.used)} en La Cuarta. ¿Me ganas?`,
       friendLink(address, run.level, run.used), t('Retar a un amigo'));
@@ -1001,15 +1002,16 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     image(profile, coinImage(prefs.coin));
     const info = add(profile, 'div');
     add(info, 'b', ranking.name() || t('Tu colección'));
-    const count = stars + prefs.awards.length * 2;
-    const max = LEVELS.length * 3 + AWARDS.length * 2;
-    add(info, 'span', t`${count} de ${max} estrellas`);
     function bar(parent, value, max, label) {
       const meter = add(parent, 'progress');
       Object.assign(meter, { max, value });
       meter.setAttribute('aria-label', label);
     }
-    bar(info, count, max, t('Estrellas totales'));
+    const max = LEVELS.length * 3;
+    add(info, 'span', t`Estrellas de retos: ${stars} de ${max}`);
+    bar(info, stars, max, t('Estrellas de retos'));
+    add(info, 'span', t`Logros: ${prefs.awards.length} de ${AWARDS.length}`);
+    bar(info, prefs.awards.length, AWARDS.length, t('Logros'));
     const places = add(box, 'div');
     places.className = 'yard-stars';
     for (const [id, yard] of yards) {
@@ -1029,8 +1031,6 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       [t('Mejor racha'), prefs.streak],
       [t('Récord en Práctica'), prefs.best],
       [t('Días seguidos, mejor'), prefs.daily.best],
-      [t('Estrellas de logros'), t`${prefs.awards.length * 2} de ${AWARDS.length * 2}`],
-      [t('Estrellas de retos'), t`${totalStars(prefs.progress)} de ${LEVELS.length * 3}`],
       [t('Duelos ganados'), duels],
     ]) {
       const box = add(table, 'div');
@@ -1057,7 +1057,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
       if (!items) return;
       records.replaceChildren();
       add(records, 'h2', t`Logros · ${items.filter(a => a.own).length} de ${items.length}`);
-      add(records, 'small', t('Ganas 2 estrellas por cada logro.'));
+      add(records, 'small', t('Cada logro te da 2 estrellas para gastar en Personalizar.'));
       const list = add(records, 'ul');
       for (const a of items) {
         const card = add(list, 'li');
@@ -1069,7 +1069,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
         else medal.innerHTML = LOCK;
         add(card, 'h2', a.name);
         add(card, 'p', a.text);
-        add(card, 'strong', own ? a.goal ? t`★ Conseguido · ${a.goal} de ${a.goal}` : t('★ Conseguido') : a.goal ? t`${a.now} de ${a.goal}` : t('Pendiente'));
+        add(card, 'strong', own ? a.goal ? t`Conseguido · ${a.goal} de ${a.goal}` : t('Conseguido') : a.goal ? t`${a.now} de ${a.goal}` : t('Pendiente'));
         if (a.goal) bar(card, own ? a.goal : a.now, a.goal, a.name);
       }
     }
