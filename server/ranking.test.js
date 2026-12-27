@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { once } from 'node:events';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { ranking } from './ranking.js';
-import { createServer } from './server.js';
+import { backup, createServer } from './server.js';
 
 let db, game, now, server, url;
 beforeEach(async () => {
@@ -138,4 +141,108 @@ it('limits by socket unless the proxy is explicitly trusted', async () => {
       await call('ranking?period=all', undefined, null, trustProxy || ip.endsWith('1') ? 200 : 429, 'GET', 'application/json', { 'X-Forwarded-For': ip });
     }
   }
+});
+
+const play = (id, wins) => {
+  const { run } = game.open(id);
+  now += wins * 1000;
+  return game.score(id, run, wins);
+};
+const total = table => db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
+
+it('keeps only the best streak ever and the best of the week of each player', () => {
+  const { id } = game.create('Ana');
+  now = Date.parse('2026-01-07T12:00:00Z');
+  for (const wins of [3, 9, 4, 9]) play(id, wins);
+  expect(total('scores')).toBe(1);
+  now += 7 * 86400000;
+  for (const wins of [2, 5, 1]) play(id, wins);
+  expect(total('scores')).toBe(2);
+  expect(game.board('all').top).toEqual([{ place: 1, name: 'Ana', wins: 9 }]);
+  expect(game.board('week').top).toEqual([{ place: 1, name: 'Ana', wins: 5 }]);
+});
+
+it('connects another device with a code of one use that lasts ten minutes', async () => {
+  const pc = await call('player', { name: 'Sol' });
+  await call('link', {}, null, 401);
+  const old = await call('link', {}, pc);
+  const { code } = await call('link', {}, pc);
+  expect(code).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
+  expect(JSON.stringify(db.prepare('SELECT * FROM links').all())).not.toContain(code);
+  for (const bad of [old.code, 'AAAA-AAAA', '', null]) await call('join', { code: bad }, null, 400);
+  await call('join', { code }, pc, 400); // its own code
+  const phone = await call('join', { code: ` ${code.toLowerCase().replace('-', ' ')} ` });
+  expect(phone).toEqual({ id: pc.id, key: expect.stringMatching(/^[a-f0-9]{64}$/), name: 'Sol' });
+  expect(phone).not.toMatchObject(pc);
+  await call('join', { code }, null, 400);
+  await call('player', { name: 'Luna' }, phone, 200, 'PATCH');
+  await call('player', { name: 'Sol' }, pc, 200, 'PATCH');
+  const late = await call('link', {}, pc);
+  now += 600000;
+  expect(() => game.join(late.code)).toThrow('code');
+});
+
+it('joins the streaks of a device that already had a nickname, and drops its old identity', async () => {
+  const a = await call('player', { name: 'Sol' });
+  const b = await call('player', { name: 'Luna' });
+  play(a.id, 3);
+  play(b.id, 8);
+  await call('join', await call('link', {}, a), b);
+  expect(game.list()).toEqual([{ id: a.id, name: 'Sol' }]);
+  expect(game.board('all').top).toEqual([{ place: 1, name: 'Sol', wins: 8 }]);
+  expect(total('scores')).toBe(1);
+  await call('run', {}, b, 401);
+});
+
+it('leaves only the device that asks connected, and deletes everything of the player', async () => {
+  const pc = await call('player', { name: 'Sol' });
+  const phone = await call('join', await call('link', {}, pc));
+  await call('link', {}, phone);
+  await call('devices', undefined, phone, 200, 'DELETE');
+  await call('run', {}, pc, 401);
+  await call('run', {}, phone);
+  expect(total('links')).toBe(0);
+  await call('save', { save: { best: 2 } }, phone, 200, 'PUT');
+  await call('link', {}, phone);
+  await call('player', undefined, phone, 200, 'DELETE');
+  for (const table of ['players', 'devices', 'links', 'saves', 'runs', 'scores']) expect(total(table)).toBe(0);
+});
+
+it('stores the progress of its owner alone, with a limit of size', async () => {
+  const p = await call('player', { name: 'Sol' });
+  const other = await call('player', { name: 'Luna' });
+  expect(await call('save', undefined, p)).toEqual({ save: null });
+  await call('save', { save: { best: 4 } }, p, 200, 'PUT');
+  await call('save', { save: { best: 5 } }, p, 200, 'PUT');
+  expect(await call('save', undefined, p)).toEqual({ save: { best: 5 } });
+  expect(await call('save', undefined, other)).toEqual({ save: null });
+  for (const save of [null, [], 'x', 3]) await call('save', { save }, p, 400, 'PUT');
+  await call('save', { save: { x: 'a'.repeat(9000) } }, p, 413, 'PUT');
+  await call('save', undefined, null, 401);
+  expect(await call('save', undefined, p)).toEqual({ save: { best: 5 } });
+});
+
+it('allows ten attempts at a code per minute', async () => {
+  for (let i = 0; i < 10; i++) await call('join', { code: 'AAAA-AAAA' }, null, 400);
+  await call('join', { code: 'AAAA-AAAA' }, null, 429);
+});
+
+it('backs up to three files in turn, each a whole database', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'l4-backup-'));
+  try {
+    game.create('Sol');
+    for (let i = 0; i < 5; i++) {
+      backup(db, dir, now);
+      now += 86400000;
+    }
+    game.create('Luna');
+    backup(db, dir, now);
+    const counts = readdirSync(dir).map(f => {
+      const copy = new DatabaseSync(join(dir, f), { readOnly: true });
+      const { n } = copy.prepare('SELECT count(*) AS n FROM players').get();
+      copy.close();
+      return n;
+    });
+    expect(counts.sort()).toEqual([1, 1, 2]);
+  } finally { rmSync(dir, { recursive: true }); }
 });

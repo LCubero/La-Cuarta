@@ -27,11 +27,11 @@ Cuerpos JSON de hasta 1024 bytes con `Content-Type: application/json`.
 404 ruta, 413 tamaño, 415 formato, 429 límite, 500 error interno).
 
 - `POST /api/player {name}` devuelve `{id,key}`. Guarde ambos en el dispositivo.
-  No hay recuperación. Apodo no exclusivo de 2 a 16 caracteres: letras españolas,
+  No hay recuperación, salvo desde otro dispositivo conectado. Apodo no exclusivo de 2 a 16 caracteres: letras españolas,
   números, espacios, puntos de iniciales, guiones y guiones bajos. Hay filtro de insultos y enlaces.
 - Envíe `Authorization: Bearer ID:KEY` en adelante (opcional para consultar).
   `PATCH /api/player {name}` cambia el apodo y `DELETE /api/player` borra
-  jugador, partidas y resultados. Ambos devuelven `{ok:true}`.
+  jugador, partidas, resultados, dispositivos y avance. Ambos devuelven `{ok:true}`.
 - `POST /api/run` sin cuerpo devuelve `{run}`. Al terminar, envíe
   `POST /api/score {run,wins}` con un entero de 1 a 999. Devuelve
   `{week,all}`, una fila por período. Cuenta la fecha del cierre.
@@ -39,6 +39,17 @@ Cuerpos JSON de hasta 1024 bytes con `Content-Type: application/json`.
   Hasta 50 filas y la propia (null sin identidad o marca). Cada fila:
   `{place,name,wins}`. Gana el empate quien alcanzó la marca primero.
   La semana empieza el lunes a medianoche en Costa Rica (UTC−6).
+- `POST /api/link` devuelve `{code}`, como `K7Q4-MX2P`: sirve una vez, vence en
+  10 minutos y anula el anterior. Solo se guarda su huella.
+- `POST /api/join {code}` devuelve `{id,key,name}`: ese dispositivo pasa a ser el mismo
+  jugador. Si envía su identidad anterior, sus rachas se juntan y esa identidad se borra.
+  Cada intento cuenta como 12 solicitudes: diez por minuto.
+- `DELETE /api/devices` deja conectado solo al dispositivo que lo pide.
+- `PUT /api/save {save}` guarda el avance (hasta 8192 bytes) y `GET /api/save` lo devuelve,
+  o null. El servidor no lo interpreta: el juego lo limpia y lo junta al leerlo.
+
+De cada jugador se guardan solo su mejor racha y la mejor de la semana, las únicas que
+se muestran. Las demás se borran al registrar una nueva.
 
 Cada partida dura hasta seis horas y se cierra una sola vez. Se descartan
 resultados de menos de un segundo por moneda, pero el servidor no verifica los tiros: alguien que
@@ -49,7 +60,10 @@ espere puede inventar un resultado. El filtro de apodos tampoco es infalible.
 Con el mismo DB_PATH y directorio: `node admin.js list`,
 `node admin.js rename ID "Nuevo apodo"` o `node admin.js delete ID`
 (borrado definitivo). En Compose anteponga `docker exec l4-ranking`.
-Para respaldar, detenga el servidor y copie la base a un lugar privado.
+El servidor copia la base al arrancar y cada día en `auto-0`, `auto-1` y `auto-2.sqlite`,
+junto a la base y por turnos. Protege de un error o un archivo dañado, no de perder el servidor.
+Un jugador borrado puede seguir en esas copias hasta tres días.
+Para guardar una copia fuera, detenga el servidor y copie la base a un lugar privado.
 En Compose: `docker compose stop l4-ranking`, luego
 `docker compose cp l4-ranking:/data/ranking.sqlite ./respaldo.sqlite`
 (use un nombre nuevo) y `docker compose start l4-ranking`.
