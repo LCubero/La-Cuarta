@@ -278,7 +278,8 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     const language = button(choices, other.toUpperCase(), () => setLang(other), 'language');
     language.lang = other;
     language.title = other === 'en' ? 'English' : 'Español';
-    language.setAttribute('aria-label', language.title);
+    // Whoever speaks to the phone says what is written on the button.
+    language.setAttribute('aria-label', `${language.textContent}, ${language.title}`);
     const sound = button(choices, '', () => { toggleSound(); soundFace(sound, prefs.sound); }, 'menu-sound');
     soundFace(sound, prefs.sound);
     fillFace(button(choices, '', fill, 'menu-fill'));
