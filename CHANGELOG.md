@@ -130,3 +130,4 @@ Primera versión con número y octava publicación.
 - Personalizar: el título, las pestañas y el panel forman un solo bloque, sin fondo celeste entre ellos.
 - El reto que sigue se nota más: un anillo que late y una etiqueta roja que lo señala.
 - En celulares bajitos, los diseños de Personalizar se ven más grandes.
+- Publicada en `l4.ld9.dev`, commit `df1aadf`.
