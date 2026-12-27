@@ -127,7 +127,8 @@ export function ranking(db, clock = Date.now) {
       sql('DELETE FROM links WHERE player = ?').run(id);
       sql('INSERT INTO devices VALUES (?, ?)').run(hash(key), id);
       if (other) {
-        sql('UPDATE inherited SET player = ? WHERE player = ?').run(id, other);
+        // With new numbers: a device may be about to confirm the ones it has already read.
+        sql('INSERT INTO inherited(player, save) SELECT ?, save FROM inherited WHERE player = ? ORDER BY seq').run(id, other);
         sql('INSERT INTO inherited(player, save) SELECT ?, save FROM saves WHERE player = ?').run(id, other);
         sql('UPDATE scores SET player = ? WHERE player = ?').run(id, other);
         sql('DELETE FROM players WHERE id = ?').run(other);

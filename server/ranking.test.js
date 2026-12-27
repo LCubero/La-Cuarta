@@ -276,3 +276,15 @@ it('backs up to three files in turn, each a whole database', () => {
     expect(counts.sort()).toEqual([1, 1, 2]);
   } finally { rmSync(dir, { recursive: true }); }
 });
+
+it('a late confirmation never drops the progress of an identity that joined afterwards', async () => {
+  const [a, b, c, d] = await Promise.all(['Sol', 'Luna', 'Mar', 'Rey'].map(name => call('player', { name })));
+  for (const [i, who] of [b, c, d].entries()) await call('save', { save: { best: i + 1 } }, who, 200, 'PUT');
+  await call('join', await call('link', {}, c), b); // c inherits first, so with the lowest number
+  await call('join', await call('link', {}, a), d);
+  const { inherited: [{ seq }] } = await call('save', undefined, a);
+  await call('join', await call('link', {}, a), c);
+  await call('save', { save: { best: 3 }, joined: seq }, a, 200, 'PUT');
+  const { inherited } = await call('save', undefined, a);
+  expect(inherited.map(i => i.save.best).sort()).toEqual([1, 2]);
+});
