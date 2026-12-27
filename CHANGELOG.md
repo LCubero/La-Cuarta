@@ -152,7 +152,7 @@ Primera versión con número y octava publicación.
 - Cambiar de aplicación mientras el juego carga ya no causa un error, y si falla la conexión el mensaje lo dice.
 - Publicada en `l4.ld9.dev`, commit `26e4ca3`.
 
-## Sin publicar
+## 0.12.0 · 2026-12-27
 
 - Beto, Don Memo y Abuela Luz juegan con su propia moneda, la que ganas al vencerlos, y sus propias huellas: elefante, momia y zuecos. No llevan estela.
 - Tu progreso separa las estrellas, que son solo de los retos, de los logros, que tienen su propia barra. Cada logro sigue dando 2 estrellas para gastar.

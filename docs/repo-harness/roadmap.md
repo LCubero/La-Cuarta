@@ -47,7 +47,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P1, da motivos para seguir jugando. **Estado:** `active`. **Dependencias:** RH-W-0004.
 - **Completado:** publicado el 24 de diciembre de 2026: aro de estabilidad fuera del dedo; balde, cono, bola y carrito que se mueven; 28 retos; tienda con estrellas para monedas, estelas y grafitis; estadísticas del dispositivo.
 - **Adición:** publicado el 25 de diciembre de 2026 (0.8.0): 12 grafitis nuevos y varias copias de cada uno, huellas, dos monedas, dos estelas y 14 logros que dan estrellas.
-- **Adición, sin publicar:** pedida por Luis Diego el 28 de diciembre de 2026: cada rival con su moneda y sus huellas, estrellas solo de retos en Tu progreso, duelo nuevo cuando ya no quedan estrellas por ganar, 72 retos y 60 retos del día propios.
+- **Adición, sin publicar:** pedida por Luis Diego el 27 de diciembre de 2026: cada rival con su moneda y sus huellas, estrellas solo de retos en Tu progreso, duelo nuevo cuando ya no quedan estrellas por ganar, 72 retos y 60 retos del día propios.
 - **Restante:** que Luis Diego lo juegue y opine.
 - **Evidencia:** `src/obstacles.js`, `src/shop.js`, `src/levels.js`, `src/daily-levels.js`, `src/rival.js` y sus pruebas, ramas `feat/variedad-y-premios` y `feat/retos-y-rivales`.
 - **Condición del siguiente avance:** Luis Diego aprueba la tanda en su celular.
@@ -81,7 +81,7 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `active`. **Dependencias:** RH-W-0008.
 - **Completado:** publicado el 25 de diciembre de 2026 (0.8.0): servidor con SQLite en su propio contenedor, apodo libre con filtro, tabla semanal e histórica de Racha, y página de Ranking en el juego. En la 0.11.0 y la 0.11.1: varios dispositivos con un código, personalización que viaja con el usuario, reenvío de rachas y copia diaria.
-- **Restante:** que Luis Diego lo pruebe en dos dispositivos reales; revisión externa del servidor, incompleta en su parte de seguridad porque el modelo revisor se negó; una copia de la base fuera del servidor. Ranking de estrellas de retos: Luis Diego decidió el 28 de diciembre de 2026 dejarlo para otra versión; necesita cambiar la base de datos y resolver los empates.
+- **Restante:** que Luis Diego lo pruebe en dos dispositivos reales; revisión externa del servidor, incompleta en su parte de seguridad porque el modelo revisor se negó; una copia de la base fuera del servidor. Ranking de estrellas de retos: Luis Diego decidió el 27 de diciembre de 2026 dejarlo para otra versión; necesita cambiar la base de datos y resolver los empates.
 - **Evidencia:** `server/`, `src/ranking.js` y sus pruebas.
 - **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.
 
