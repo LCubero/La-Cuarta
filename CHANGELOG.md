@@ -140,7 +140,7 @@ Primera versión con número y octava publicación.
 - El juego también está en inglés: el botón «EN» está en Inicio, a la izquierda del de sonido. El español sigue siendo el idioma por defecto.
 - Publicada en `l4.ld9.dev`, commit `9c431e8`.
 
-## Sin publicar
+## 0.11.1 · 2026-12-26
 
 - Personalizar: «Nuevo» se quita al ver el diseño, y de su grupo y su pestaña cuando ya no queda nada nuevo. Se recuerda entre tus dispositivos. Por ahora solo Píxeles, en Estelas, sale como nuevo.
 - La tarjeta que mide la cuarta ya no corta sus textos.
