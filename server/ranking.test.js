@@ -144,6 +144,97 @@ it('limits by socket unless the proxy is explicitly trusted', async () => {
   }
 });
 
+async function behindProxy(options) {
+  await new Promise(resolve => server.close(resolve));
+  server = createServer(game, { trustProxy: true, ...options }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  url = `http://127.0.0.1:${server.address().port}/api/`;
+  return (ip, status, path = 'ranking?period=all', body) =>
+    call(path, body, null, status, undefined, undefined, { 'X-Forwarded-For': ip });
+}
+
+it('counts a whole IPv6 network as one address, and each IPv4 apart', async () => {
+  const from = await behindProxy({ limit: 1 });
+  await from('2001:db8:0:1::1', 200);
+  for (const same of ['2001:db8:0:1::2', '2001:0DB8:0000:0001:ffff:1:2:3', '2001:db8::1:0:0:0:9']) await from(same, 429);
+  await from('2001:db8:0:2::1', 200);
+  await from('::ffff:192.0.2.1', 200);
+  await from('192.0.2.1', 429);
+  await from('::ffff:192.0.2.2', 200);
+  // The same addresses, written in other valid ways.
+  for (const same of ['::ffff:c000:201', '0:0:0:0:0:ffff:192.0.2.1', '::FFFF:C000:0202']) await from(same, 429);
+  await from('::ffff:c000:203', 200);
+  await from('2001:db8::1:2:3:192.0.2.1', 429);
+  await from('::1', 200);
+  await from('::', 429);
+  await from('2001:db8::', 200);
+  await from('fe80::1%eth0', 200);
+  await from('fe80::2', 429);
+});
+
+it('allows twenty new players per address every ten minutes, without counting rejected names', async () => {
+  const from = await behindProxy();
+  await from('192.0.2.1', 400, 'player', { name: '?' });
+  // At once: none may slip in while the others are being read.
+  const made = await Promise.all(Array.from({ length: 25 }, () => fetch(url + 'player', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '192.0.2.1' }, body: '{"name":"Ana"}',
+  }).then(res => res.status)));
+  expect(made.filter(status => status === 200)).toHaveLength(20);
+  expect(made.filter(status => status === 429)).toHaveLength(5);
+  expect(total('players')).toBe(20);
+  await from('192.0.2.1', 200);
+  await from('192.0.2.2', 200, 'player', { name: 'Ana' });
+  const later = Date.now() + 600000;
+  const time = vi.spyOn(Date, 'now').mockReturnValue(later);
+  try { await from('192.0.2.1', 200, 'player', { name: 'Ana' }); } finally { time.mockRestore(); }
+});
+
+it('stops growing at its largest size, keeps what it had and still lets a player leave', () => {
+  game = ranking(db, () => now, 200000);
+  const { id } = game.create('Sol');
+  game.store(id, { best: 1 });
+  const others = [];
+  expect(() => {
+    for (let i = 0; i < 100; i++) {
+      others.push(game.create('Luna').id);
+      game.store(others.at(-1), { x: 'a'.repeat(8000) });
+    }
+  }).toThrow(/full/);
+  const { page_count: pages } = db.prepare('PRAGMA page_count').get();
+  const { page_size: bytes } = db.prepare('PRAGMA page_size').get();
+  expect(pages * bytes).toBeLessThanOrEqual(200000);
+  expect(game.saved(id).save).toEqual({ best: 1 });
+  game.remove(others[0]);
+  expect(game.list().some(player => player.id === others[0])).toBe(false);
+  const large = { x: 'b'.repeat(8000) };
+  game.store(id, large);
+  expect(game.saved(id).save).toEqual(large);
+});
+
+it('answers 500 when it is full, undoes a join halfway and goes on once there is room', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const p = await call('player', { name: 'Sol' });
+    const other = await call('player', { name: 'Luna' });
+    const save = { x: 'a'.repeat(8000) };
+    await call('save', { save }, other, 200, 'PUT');
+    const spare = await call('player', { name: 'Mar' });
+    await call('save', { save }, spare, 200, 'PUT');
+    const { code } = await call('link', {}, p);
+    const { page_count: pages } = db.prepare('PRAGMA page_count').get();
+    db.prepare(`PRAGMA max_page_count = ${pages}`).get();
+    expect(await call('save', { save }, p, 500, 'PUT')).toEqual({ error: 'Internal Server Error' });
+    await call('join', { code }, other, 500);
+    expect(await call('save', undefined, p)).toEqual({ save: null, inherited: [] });
+    expect(await call('save', undefined, other)).toEqual({ save, inherited: [] });
+    expect(total('devices')).toBe(0);
+    await call('ranking?period=all');
+    await call('player', undefined, spare, 200, 'DELETE');
+    const joined = await call('join', { code }, other);
+    expect((await call('save', undefined, joined)).inherited).toMatchObject([{ save }]);
+  } finally { log.mockRestore(); }
+});
+
 const play = (id, wins) => {
   const { run } = game.open(id);
   now += wins * 1000;

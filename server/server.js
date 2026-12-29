@@ -27,13 +27,27 @@ function identity(game, header) {
   return { id: match[1], key: match[2] };
 }
 
-async function route(game, req, { pathname, searchParams }) {
+/** One connection owns a whole IPv6 /64: its addresses count as one. */
+function network(address) {
+  if (isIP(address) !== 6) return address;
+  // The same address can be written in many ways: URL leaves one, in hexadecimal and without leading zeros.
+  const plain = new URL(`http://[${address.split('%')[0]}]`).hostname.slice(1, -1);
+  const [left, right] = plain.split('::').map(side => side.split(':').filter(Boolean));
+  const groups = right ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : left;
+  // An IPv4 address inside an IPv6 one is still a single visitor.
+  if (groups.slice(0, 6).join(':') === '0:0:0:0:0:ffff') {
+    return groups.slice(6).flatMap(group => [parseInt(group, 16) >> 8, parseInt(group, 16) & 255]).join('.');
+  }
+  return groups.slice(0, 4).join(':');
+}
+
+async function route(game, req, { pathname, searchParams }, create) {
   const action = `${req.method} ${pathname}`;
   const auth = req.headers.authorization;
   if (action === 'GET /api/ranking') {
     return game.board(searchParams.get('period'), auth === undefined ? null : identity(game, auth).id);
   }
-  if (action === 'POST /api/player') return game.create((await json(req)).name);
+  if (action === 'POST /api/player') return create((await json(req)).name);
   if (action === 'POST /api/join') {
     const { code } = await json(req);
     return game.join(code, auth === undefined ? null : identity(game, auth).id);
@@ -55,9 +69,22 @@ async function route(game, req, { pathname, searchParams }) {
   return { ok: true };
 }
 
-export function createServer(game, { trustProxy = false, limit = 120 } = {}) {
+export function createServer(game, { trustProxy = false, limit = 120, newcomers = 20 } = {}) {
   const counts = new Map();
   let reset = Date.now() + 60000;
+  const created = new Map();
+  let renewal = Date.now() + 600000;
+  function create(address, name) {
+    if (Date.now() >= renewal) {
+      created.clear();
+      renewal = Date.now() + 600000;
+    }
+    const count = created.get(address) || 0;
+    if (count >= newcomers) throw 429;
+    const player = game.create(name);
+    created.set(address, count + 1);
+    return player;
+  }
   const server = http.createServer({ requestTimeout: 15000, headersTimeout: 5000, connectionsCheckingInterval: 1000 }, async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
@@ -69,14 +96,14 @@ export function createServer(game, { trustProxy = false, limit = 120 } = {}) {
         reset = Date.now() + 60000;
       }
       const forwarded = trustProxy && req.headers['x-forwarded-for']?.split(',').at(-1).trim();
-      const address = forwarded && isIP(forwarded) ? forwarded : req.socket.remoteAddress;
+      const address = network(forwarded && isIP(forwarded) ? forwarded : req.socket.remoteAddress);
       if (!URL.canParse(req.url, 'http://localhost')) throw 400;
       const target = new URL(req.url, 'http://localhost');
       const count = counts.get(address) || 0;
       if (count >= limit || (!count && counts.size >= 10000)) throw 429;
       // A code can be guessed: an attempt costs as much as twelve requests.
       counts.set(address, count + (target.pathname === '/api/join' ? 12 : 1));
-      res.end(JSON.stringify(await route(game, req, target)));
+      res.end(JSON.stringify(await route(game, req, target, name => create(address, name))));
     } catch (error) {
       const invalid = error instanceof Invalid;
       if (!invalid && typeof error !== 'number') console.error(error);

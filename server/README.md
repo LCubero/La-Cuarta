@@ -18,7 +18,10 @@ handle /api/* {
 ```
 
 `TRUST_PROXY=1` solo es seguro porque nadie más llega a ese contenedor.
-Límite: 120 solicitudes por dirección por minuto, solo en memoria.
+Límites por dirección, solo en memoria: 120 solicitudes por minuto y 20 jugadores nuevos cada 10 minutos.
+Las direcciones IPv6 de una misma red (/64) cuentan como una.
+La base crece hasta 100 MB. Si se llena, lo guardado se conserva y se puede consultar o borrar,
+pero lo nuevo puede fallar con 500 hasta que se borre algo.
 
 ## API
 

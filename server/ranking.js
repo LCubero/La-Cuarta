@@ -7,6 +7,8 @@ const lifetime = 6 * 3600000;
 const msPerWin = 1000;
 const mostWins = 999;
 const codeLife = 10 * 60000;
+// Room for over ten thousand full saves. The disk also holds three copies and one in the making.
+const mostBytes = 100 * 1024 * 1024;
 // 32 signs, without the ones that look alike: 0 O 1 I.
 const signs = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const hash = key => createHash('sha256').update(key).digest();
@@ -24,10 +26,11 @@ function nickname(input) {
   return name;
 }
 
-export function ranking(db, clock = Date.now) {
+export function ranking(db, clock = Date.now, most = mostBytes) {
   const sql = text => db.prepare(text);
   sql('PRAGMA foreign_keys = ON').run();
   sql('PRAGMA busy_timeout = 3000').run();
+  sql(`PRAGMA max_page_count = ${Math.floor(most / sql('PRAGMA page_size').get().page_size)}`).get();
   sql(`CREATE TABLE IF NOT EXISTS players (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, digest BLOB NOT NULL
   )`).run();
@@ -64,7 +67,8 @@ export function ranking(db, clock = Date.now) {
       sql('COMMIT').run();
       return result;
     } catch (error) {
-      sql('ROLLBACK').run();
+      // A full database may have rolled back by itself.
+      if (db.isTransaction) sql('ROLLBACK').run();
       throw error;
     }
   }
