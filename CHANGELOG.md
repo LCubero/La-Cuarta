@@ -166,3 +166,4 @@ Primera versión con número y octava publicación.
 - Ranking más resistente a abusos: 20 jugadores nuevos por dirección cada 10 minutos, una red IPv6 cuenta como una sola dirección y la base tiene un tope de 100 MB.
 - Si haces demasiadas consultas al ranking, el mensaje pide esperar unos minutos.
 - A `l4.ld9.dev` solo se entra pasando por Cloudflare.
+- Publicada en `l4.ld9.dev`, commit `9a54e13`.

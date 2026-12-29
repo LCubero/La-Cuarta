@@ -80,8 +80,8 @@ Esta hoja de ruta es el propietario canónico del ciclo de vida. Registre solo t
 ### RH-W-0012: Ranking entre personas
 
 - **Origen:** pedido de Luis Diego el 24 de diciembre de 2026. **Prioridad:** P2, motiva a competir. **Estado:** `active`. **Dependencias:** RH-W-0008.
-- **Completado:** publicado el 25 de diciembre de 2026 (0.8.0): servidor con SQLite en su propio contenedor, apodo libre con filtro, tabla semanal e histórica de Racha, y página de Ranking en el juego. En la 0.11.0 y la 0.11.1: varios dispositivos con un código, personalización que viaja con el usuario, reenvío de rachas y copia diaria.
-- **Restante:** que Luis Diego lo pruebe en dos dispositivos reales; revisión externa del servidor, incompleta en su parte de seguridad porque el modelo revisor se negó; una copia de la base fuera del servidor. Ranking de estrellas de retos: Luis Diego decidió el 27 de diciembre de 2026 dejarlo para otra versión; necesita cambiar la base de datos y resolver los empates.
+- **Completado:** publicado el 25 de diciembre de 2026 (0.8.0): servidor con SQLite en su propio contenedor, apodo libre con filtro, tabla semanal e histórica de Racha, y página de Ranking en el juego. En la 0.11.0 y la 0.11.1: varios dispositivos con un código, personalización que viaja con el usuario, reenvío de rachas y copia diaria. El 29 de diciembre de 2026 (0.12.1): revisión interna de seguridad del código y topes de jugadores nuevos, de redes IPv6 y de tamaño de la base. Ese día a las 14:42 (Costa Rica), con permiso de Luis Diego, Caddy pasó a rechazar en `l4.ld9.dev` toda visita que no venga de Cloudflare.
+- **Restante:** que Luis Diego lo pruebe en dos dispositivos reales; revisión externa de la seguridad del servidor completo, porque el modelo revisor se negó y solo se revisaron los topes nuevos; una copia de la base fuera del servidor. Ranking de estrellas de retos: Luis Diego decidió el 27 de diciembre de 2026 dejarlo para otra versión; necesita cambiar la base de datos y resolver los empates.
 - **Evidencia:** `server/`, `src/ranking.js` y sus pruebas.
 - **Condición del siguiente avance:** Luis Diego lo prueba y comenta cómo se siente.
 
