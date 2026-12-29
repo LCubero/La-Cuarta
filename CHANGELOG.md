@@ -160,3 +160,9 @@ Primera versión con número y octava publicación.
 - 18 retos más: doce por lugar, 72 en total y 216 estrellas. Lo que ya estaba abierto o ganado se conserva.
 - El reto del día sale de 60 retos propios, con nombre, que no están en el mapa. Antes se armaba solo y no pasaba por la playa ni la iglesia.
 - Publicada en `l4.ld9.dev`, commit `05de70a`.
+
+## 0.12.1 · 2026-12-29
+
+- Ranking más resistente a abusos: 20 jugadores nuevos por dirección cada 10 minutos, una red IPv6 cuenta como una sola dirección y la base tiene un tope de 100 MB.
+- Si haces demasiadas consultas al ranking, el mensaje pide esperar unos minutos.
+- A `l4.ld9.dev` solo se entra pasando por Cloudflare.
