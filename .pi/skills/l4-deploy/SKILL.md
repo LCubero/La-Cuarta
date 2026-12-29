@@ -44,6 +44,7 @@ Use only when the owner asks to inspect the VPS for this game or explicitly asks
    - A CSP that starts from `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`. Remove any source the build does not need. Never add `'unsafe-eval'`.
    - Missing files return 404, never `index.html`: a missing WASM or GLB must fail visibly.
    - `handle /api/*` with the ranking proxy, and the static site in a second `handle`.
+   - `@direct not remote_ip <Cloudflare ranges>` and `respond @direct 403` inside each `handle` (outside, it never runs). Update the ranges from <https://www.cloudflare.com/ips/> if visitors get 403.
 6. Edit Caddy safely: back up the Caddyfile (`Caddyfile.bak-<stamp>-<reason>`), overwrite it in place (`cat new | tee Caddyfile`, never `mv` or `scp`), run `docker exec caddy-caddy-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`. Restore the backup if it fails; otherwise `caddy reload` with the same arguments. Never restart.
 7. Verify live:
    - `/` returns 200 and `/assets/missing.wasm` returns 404.
