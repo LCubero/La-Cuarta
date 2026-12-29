@@ -681,7 +681,7 @@ export function screens(prefs, start, home, toggleSound, leave, editMural, fill,
     }, 'rank-delete').type = 'button';
     const feedback = add(form, 'p');
     feedback.setAttribute('role', 'alert');
-    const failure = error => error === 429 ? t('Demasiadas consultas. Espera un minuto.') : t('Ranking no disponible.');
+    const failure = error => error === 429 ? t('Demasiadas consultas. Espera unos minutos.') : t('Ranking no disponible.');
     async function submit(remove) {
       if (input.readOnly) return;
       input.readOnly = true;

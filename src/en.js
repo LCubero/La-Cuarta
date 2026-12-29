@@ -982,7 +982,7 @@ export default {
   "Cancelar": "Cancel",
   "Borrar mis datos del ranking": "Delete my ranking data",
   "¿Borrar tu apodo, tus rachas y tu avance del servidor? Conservas el avance de este dispositivo. No se puede deshacer.": "Delete your nickname, streaks and progress from the server? This device keeps its progress. You can’t undo this.",
-  "Demasiadas consultas. Espera un minuto.": "Too many requests. Wait a minute.",
+  "Demasiadas consultas. Espera unos minutos.": "Too many requests. Wait a few minutes.",
   "Ranking no disponible.": "Ranking unavailable.",
   "Tu apodo debe tener de 2 a 16 letras o números.": "Use 2–16 letters or numbers in your nickname.",
   "Ese apodo parece un insulto o un enlace. Prueba con otro.": "That looks like an insult or link. Try another nickname.",
